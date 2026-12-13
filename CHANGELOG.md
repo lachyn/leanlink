@@ -10,7 +10,8 @@ adapter shows (*Build Number* `<version>.<project>.2.LL`).
   vendor program closed the connection and the car had to try again; some cars gave up and the adapter had to be
   unplugged. This was more likely when the phone took long to join, for example after the parking heater had been on.
   LeanLink now fixes this at every start (a two-byte change to the program in memory only, applied to the exact known
-  version; it can be switched off, see How it works).
+  version; it can be switched off, see
+  [How it works, fix 13](https://github.com/lachyn/leanlink/blob/main/docs/HOW-IT-WORKS.md#bugs-fixed-with-the-evidence)).
 
 ## 26122224-LL
 
