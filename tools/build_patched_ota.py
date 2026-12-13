@@ -87,7 +87,7 @@ PROFILES: dict[str, ModelProfile] = {
         testcp_flag="-c=4",
         led_cfg="107-5",
         patched_appver="26122222.5140.2.LL",
-        stock_relpath="stock/update_26101218.5140.2.img",
+        stock_relpath="stock/update_26120715.5140.2.img",
         out_relpath="build/update_5140_aa_fixed.img",
     ),
 }
@@ -253,6 +253,13 @@ else
 \tchmod 755 /tmp/app/rcpservice
 \ttouch /tmp/ly_logo_cp
 \ttouch /tmp/ly_tiph264_direct
+\t# Vendor 26120715.5140 and later ship part of the CarPlay files in a second package (lylink2); unpack it in
+\t# the background like the vendor does and wait for it before lylinkapp. Older stock images have no lylink2.
+\tlypack2_pid=
+\tif [ -f $WORKDIR/lylink2 ]; then
+\t\t$WORKDIR/lypack2 d $WORKDIR/lylink2 /tmp/app &
+\t\tlypack2_pid=$!
+\tfi
 \tlogwrapper mdnsd &
 \tcp -Hr $WORKDIR/libdns_sd.so \\
 \t\t$WORKDIR/my.ttf \\
@@ -279,6 +286,7 @@ else
 \t\tsleep 0.1
 \t\ttrial=$((trial + 1))
 \tdone
+\t[ -n "$lypack2_pid" ] && wait $lypack2_pid
 \tnice -n -15 $WORKDIR/lylinkapp -w &
 
 \t# CarPlay -> Android Auto switch. In CarPlay mode btapp reports an Android phone opening the AA RFCOMM

@@ -58,11 +58,11 @@ image names the version currently offered:
 | Project | Version manifest | Stock image | Save as |
 |---|---|---|---|
 | `ly6071` | <https://cpbox-abroad.oss-us-west-1.aliyuncs.com/6071/version.json> | <https://cpbox-abroad.oss-us-west-1.aliyuncs.com/6071/update.img> | `stock/update_26101215.6071.2.img` |
-| `ly5140` | <https://cpbox-abroad.oss-us-west-1.aliyuncs.com/5140/version.json> | <https://cpbox-abroad.oss-us-west-1.aliyuncs.com/5140/update.img> | `stock/update_26101218.5140.2.img` |
+| `ly5140` | <https://cpbox-abroad.oss-us-west-1.aliyuncs.com/5140/version.json> | <https://cpbox-abroad.oss-us-west-1.aliyuncs.com/5140/update.img> | `stock/update_26120715.5140.2.img` |
 
 ```bash
-curl -s https://cpbox-abroad.oss-us-west-1.aliyuncs.com/5140/version.json     # "appver": "26101218.5140.2"
-curl -o stock/update_26101218.5140.2.img https://cpbox-abroad.oss-us-west-1.aliyuncs.com/5140/update.img
+curl -s https://cpbox-abroad.oss-us-west-1.aliyuncs.com/5140/version.json     # "appver": "26120715.5140.2"
+curl -o stock/update_26120715.5140.2.img https://cpbox-abroad.oss-us-west-1.aliyuncs.com/5140/update.img
 curl -o stock/update_26101215.6071.2.img https://cpbox-abroad.oss-us-west-1.aliyuncs.com/6071/update.img
 sha256sum stock/*.img
 ```
@@ -72,7 +72,7 @@ LeanLink is built and tested against exactly these stock versions:
 | File | Size | SHA-256 |
 |---|---|---|
 | `update_26101215.6071.2.img` | 6,676,525 | `02d082a3463604af51f055049cb95a2f8baba13b105e80c758c6893d6c18c220` |
-| `update_26101218.5140.2.img` | 6,948,909 | `ab6b4962f1e31d423c21f02bcb5e191377db1eb7ea47bc0c59fd442a65e01442` |
+| `update_26120715.5140.2.img` | 6,987,821 | `927145ec555cdd81eeb46869228b55db9bae4e8e328fabbd8e2d18bdba2ff7b3` |
 
 If `version.json` offers a newer version than the one above, the vendor has changed the firmware. The builder
 still checks the image structure, but the replaced scripts were written for the versions listed here; test such

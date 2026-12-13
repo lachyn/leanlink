@@ -51,7 +51,7 @@ Owners of these adapters (the **project ID decides, not the name on the box**):
 | Retail product | Project ID | Stock firmware tested |
 |---|---|---|
 | Ottocast Mini Pico (`CA525-T`) | `ly6071` | `26101215.6071.2` |
-| Ottocast Mini Cube 3.0 (`CP88-T`) | `ly5140` | `26101218.5140.2` |
+| Ottocast Mini Cube 3.0 (`CP88-T`) | `ly5140` | `26120715.5140.2` |
 
 Where these are sold (search names, so you can recognise your box):
 
