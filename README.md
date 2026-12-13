@@ -148,4 +148,5 @@ The start screen JPEG decoder `tools/jpeg2bmp/` contains **stb_image** by Sean B
 LeanLink is an independent project, **not affiliated with, endorsed by or supported by** Shenzhen LiaoYuan,
 Ottocast, Google or Apple. "Android Auto" is a trademark of Google LLC, "CarPlay" is a trademark of Apple Inc.
 LeanLink release images contain the vendor's binaries unmodified, as shipped in the vendor's public update, with
-LeanLink's changes applied. Installing modified firmware is at your own risk.
+LeanLink's changes applied. One fix to the vendor's Android Auto program (two bytes) is applied only to its copy in
+memory at each start, and only when the program is exactly the known version; see [How it works](docs/HOW-IT-WORKS.md). Installing modified firmware is at your own risk.

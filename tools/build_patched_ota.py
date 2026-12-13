@@ -82,7 +82,7 @@ PROFILES: dict[str, ModelProfile] = {
         crypto_flag="-k4",
         testcp_flag="-c=1",
         led_cfg="7-5",
-        patched_appver="26122224.6071.2.LL",
+        patched_appver="26122225.6071.2.LL",
         stock_relpath="stock/update_26101215.6071.2.img",
         out_relpath="build/update_aa_fixed.img",
         # No newer stable firmware for ly6071 yet; take only the renewed Android Auto certificate (valid until
@@ -96,7 +96,7 @@ PROFILES: dict[str, ModelProfile] = {
         crypto_flag="-k55",
         testcp_flag="-c=4",
         led_cfg="107-5",
-        patched_appver="26122224.5140.2.LL",
+        patched_appver="26122225.5140.2.LL",
         stock_relpath="stock/update_26120715.5140.2.img",
         out_relpath="build/update_5140_aa_fixed.img",
     ),
@@ -224,6 +224,21 @@ if [ -f /mnt/UDISK/ly_linktype_aa ]; then
 \t\t$WORKDIR/liblylinkmw.so.1 \\
 \t\t$WORKDIR/libprotobuf-c.so.1 \\
 \t\t$WORKDIR/my.ttf /tmp/app/
+\t# raaservice fix, applied to the RAM copy only (the file in the image stays the vendor's): while its own start screen is
+\t# shown, the vendor program answers a car's video focus 3 (NATIVE_TRANSIENT) or 4 (PROJECTED_NO_INPUT_FOCUS) with an
+\t# error and closes the whole USB link, so the car has to start Android Auto again (often it gives up). Two bytes make it
+\t# ignore those messages. Applied only to the exact known binary; /mnt/logo/ll_nopatch switches it off.
+\tRAA=raaservice
+\tif [ ! -f /mnt/logo/ll_nopatch ] && [ "$(md5sum /tmp/app/raaservice 2>/dev/null | cut -d' ' -f1)" = "4eff52b2da0ad104f3927ce1c4ae86e4" ] \\
+\t\t&& [ "$(hexdump -s 131224 -n 2 -e '2/1 "%02x"' /tmp/app/raaservice 2>/dev/null)" = "e554" ]; then
+\t\tprintf '\\201\\104' | dd of=/tmp/app/raaservice bs=1 seek=131224 count=2 conv=notrunc 2>/dev/null
+\t\tif [ "$(hexdump -s 131224 -n 2 -e '2/1 "%02x"' /tmp/app/raaservice 2>/dev/null)" = "8144" ]; then
+\t\t\ttouch /tmp/ll_patch_focus
+\t\t\tRAA=/tmp/app/raaservice
+\t\telse
+\t\t\tcp -f $WORKDIR/raaservice /tmp/app/raaservice
+\t\tfi
+\tfi
 \t# Clean start screen (flag) and custom start screen picture (/mnt/logo/ll_splash/<WxH>.jpg), both set from the web
 \t# page, see docs/SETTINGS.md. /tmp/raaui is the vendor logo directory itself unless one of them needs changes.
 \t# The vendor converter has no JPEG decoder: ll_jpg2bmp makes a BMP in RAM (/tmp/ll_splash) before raaservice starts.
@@ -289,7 +304,7 @@ if [ -f /mnt/UDISK/ly_linktype_aa ]; then
 \t\tdone
 \t) &
 
-\traaservice -B -w -d {profile.crypto_flag}
+\t$RAA -B -w -d {profile.crypto_flag}
 else
 \techo "run carplay mode"
 \tlypack d $WORKDIR/lylink /tmp/app
@@ -604,9 +619,10 @@ for s in 1024x480 800x480 768x884; do
 done
 if [ -f "$F" ]; then C=1; else C=0; fi
 if [ -f /tmp/ll_restart_needed ]; then R=1; else R=0; fi
+if [ -f /tmp/ll_patch_focus ]; then P=1; else P=0; fi
 FK=$(freekb)
 case "$FK" in ''|*[!0-9]*) FK=0 ;; esac
-echo "{\\"clean\\":$C,\\"splash\\":[$SP],\\"free_kb\\":$FK,\\"restart\\":$R}"
+echo "{\\"clean\\":$C,\\"splash\\":[$SP],\\"free_kb\\":$FK,\\"restart\\":$R,\\"patch\\":$P}"
 """
 
 

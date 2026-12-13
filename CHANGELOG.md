@@ -3,6 +3,15 @@
 Release images and checksums: <https://github.com/lachyn/leanlink/releases>. Versions are the build number the
 adapter shows (*Build Number* `<version>.<project>.2.LL`).
 
+## 26122225-LL
+
+- **Android Auto no longer drops right after the car starts it.** Some cars send a short "show your own screen for a
+  moment" message right after start-up (logo, volume, reversing camera). If it came before the phone had joined, the
+  vendor program closed the connection and the car had to try again; some cars gave up and the adapter had to be
+  unplugged. This was more likely when the phone took long to join, for example after the parking heater had been on.
+  LeanLink now fixes this at every start (a two-byte change to the program in memory only, applied to the exact known
+  version; it can be switched off, see How it works).
+
 ## 26122224-LL
 
 - **The clean start screen stays on after a firmware update.** The vendor's update step clears the adapter's settings

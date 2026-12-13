@@ -77,7 +77,8 @@ update.swu = CPIO (newc with checksums): sw-description, customer (SquashFS), ke
 
 LeanLink takes the vendor's own update, changes files inside `customer` and packs it again in exactly the same
 format, so the adapter installs it like any vendor update. The kernel, bootloader, recovery and all vendor
-programs stay byte-for-byte the vendor's.
+programs stay byte-for-byte the vendor's in the image. One fix (13 below) is applied at start to the copy of the
+Android Auto program in memory.
 
 ## Boot flow
 
@@ -161,6 +162,15 @@ additions are in [`tools/webui/leanlink.js`](../tools/webui/leanlink.js).
 12. **The adapter could become invisible to the car.** The "Built-in" Android Auto certificate setting, and a
    certificate the phone rejects as expired, leave a mark in the stored certificate after which the adapter no longer
    appears to the car. LeanLink removed the setting and clears the mark at every start.
+
+13. **The car dropped the connection right after starting Android Auto.** While the adapter still shows its own
+   start screen (before the phone joins), the vendor program did not understand two normal messages from the car
+   ("show your own screen for a moment", "projection without touch focus"), treated them as an error and closed the
+   link; the car had to start Android Auto again and some cars give up. It happened more often when the phone took
+   long to join, for example after the car stood with the parking heater on. LeanLink changes two bytes of the
+   program's copy in memory at each start so these messages are accepted. It is applied only when the program is
+   exactly the known version; creating the file `/mnt/logo/ll_nopatch` switches it off. The settings page status
+   (`ll.cgi`) reports `"patch":1` when it is active.
 
 ## What LeanLink does not change
 
