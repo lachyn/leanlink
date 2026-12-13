@@ -9,7 +9,7 @@ import sys, re
 sys.path.insert(0, sys.argv[1] + "/tools")
 import build_patched_ota as b
 src = b.render_ly_link_sh(b.PROFILES["6071"]).decode()
-m = re.search(r'if \[ "\$\(head -c 1 /mnt/logo/raa\.crt.*?\nfi\n', src, re.S)
+m = re.search(r'b=\$\(head -c 1 /mnt/logo/raa\.crt.*?\nfi\n', src, re.S)
 assert m, "heal block not found in lyLink.sh"
 open(sys.argv[2] + "/heal.frag", "w").write(m.group(0).replace("/mnt/logo/raa.crt", "$CRT"))
 PY
@@ -19,6 +19,8 @@ run() { CRT=$W/raa.crt busybox sh -c ". $W/heal.frag" 2>&1; }
 printf '!0261223REST-OF-CERT\n' > "$W/raa.crt"; out=$(run)
 chk "'!' healed, rest unchanged" "20261223REST-OF-CERT" "$(cat "$W/raa.crt")"; chk "no output" "" "$out"
 chk "size unchanged" "21" "$(wc -c < "$W/raa.crt")"
+printf 'x0261223REST-OF-CERT\n' > "$W/raa.crt"; run >/dev/null
+chk "'x' (expired) healed" "20261223REST-OF-CERT" "$(cat "$W/raa.crt")"
 printf '20261223REST-OF-CERT\n' > "$W/raa.crt"; run >/dev/null
 chk "'2' untouched" "20261223REST-OF-CERT" "$(cat "$W/raa.crt")"
 rm -f "$W/raa.crt"; out=$(run); chk "missing file: no error" "" "$out"; chk "missing file: not created" "no" "$([ -e "$W/raa.crt" ] && echo yes || echo no)"

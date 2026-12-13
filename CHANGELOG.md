@@ -3,11 +3,14 @@
 Release images and checksums: <https://github.com/lachyn/leanlink/releases>. Versions are the build number the
 adapter shows (*Build Number* `<version>.<project>.2.LL`).
 
-## Unreleased
+## 26122223-LL
 
 - **Removed the "Android Auto certificate" setting.** Choosing *Built-in* made `raaservice` skip starting the USB
   function, so the adapter never appeared to the car and Android Auto was dead. Adapters that already have it set are
-  repaired at start.
+  repaired at start. The same repair covers the mark the vendor program writes itself when a phone rejects the
+  certificate as expired, which would also have left the adapter invisible to the car.
+- **Renewed Android Auto certificate** (valid until February 2027) on both models. The previous one expires on
+  23 December 2026; please update before then.
 - **Restart banner.** After any change of the clean start screen or the start screen image the settings page shows an
   amber bar "Changes take effect after the adapter restarts" with a *Restart now* button (confirmation first, vendor
   restart). `ll.cgi` reports it as `"restart":1` until the adapter reboots.
