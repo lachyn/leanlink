@@ -440,43 +440,95 @@ LL_CGI = b"""#!/bin/sh
 # LeanLink: clean start screen switch (flag /mnt/UDISK/ll_clean_splash) and custom start screen picture
 # (/mnt/UDISK/ll_splash/<WxH>.png). Only the exact query strings below change anything; the picture size name
 # comes from the case patterns, never from the request, and nothing from the request is executed or written
-# except the uploaded PNG bytes into a fixed file name.
+# except the uploaded PNG bytes into a staging file named by our own PID.
+# Every mutating request (upload, img=reset, clean=0/1) runs under the lock directory /mnt/UDISK/ll_splash.lock
+# (mkdir is atomic). A lock older than 120 s is stale (crashed request) and is taken over.
 MAXSIZE=700000
 F=/mnt/UDISK/ll_clean_splash
 D=/mnt/UDISK/ll_splash
+LK=/mnt/UDISK/ll_splash.lock
 T=
+HAVELOCK=
 hdr() { echo "Content-Type: application/json"; echo ""; }
-fail() { [ -n "$T" ] && rm -f "$T"; hdr; printf '{"ok":0,"err":"%s"}\\n' "$1"; exit 0; }
+cleanup() {
+	[ -n "$T" ] && rm -f "$T" "$T.t"
+	[ -n "$HAVELOCK" ] && rm -rf "$LK"
+}
+trap cleanup EXIT
+fail() { hdr; printf '{"ok":0,"err":"%s"}\\n' "$1"; exit 0; }
+# true if the existing lock is older than 120 s
+stale() {
+	n=$(date +%s 2>/dev/null)
+	s=$(cat "$LK/t" 2>/dev/null)
+	case "$n" in ''|*[!0-9]*) n= ;; esac
+	case "$s" in ''|*[!0-9]*) s= ;; esac
+	if [ -n "$n" ] && [ -n "$s" ]; then
+		[ $((n - s)) -gt 120 ]
+		return
+	fi
+	# no usable clock or stamp: fall back to the directory's mtime
+	[ -n "$(find /mnt/UDISK -maxdepth 1 -name ll_splash.lock -mmin +2 2>/dev/null)" ]
+}
+lock() {
+	if ! mkdir "$LK" 2>/dev/null; then
+		stale || fail busy
+		# atomic rename so only one of several racing requests removes the stale lock
+		mv "$LK" "$LK.old.$$" 2>/dev/null && rm -rf "$LK.old.$$"
+		mkdir "$LK" 2>/dev/null || fail busy
+	fi
+	HAVELOCK=1
+	date +%s > "$LK/t" 2>/dev/null
+}
+# hexhead FILE N: first N bytes of FILE as lowercase hex without separators; empty if no tool works
+hexhead() {
+	hf=$1
+	hn=$2
+	ho=$(od -An -v -tx1 -N "$hn" "$hf" 2>/dev/null) && [ -n "$ho" ] && { echo $ho | tr -d ' '; return; }
+	ho=$(hexdump -v -n "$hn" -e '1/1 "%02x"' "$hf" 2>/dev/null) && [ -n "$ho" ] && { echo "$ho"; return; }
+	ho=$(dd if="$hf" bs=1 count="$hn" 2>/dev/null | od -t x1 2>/dev/null | awk '{ for (i = 2; i <= NF; i++) printf "%s", $i }' 2>/dev/null) && [ -n "$ho" ] && { echo "$ho"; return; }
+	return 0
+}
 upload() {
 	S=${QUERY_STRING#img=}
 	case "$S" in
-	1024x480) WH="00 00 04 00 00 00 01 e0" ;;
-	800x480) WH="00 00 03 20 00 00 01 e0" ;;
-	768x884) WH="00 00 03 00 00 00 03 74" ;;
+	1024x480) WH=00000400000001e0 ;;
+	800x480) WH=00000320000001e0 ;;
+	768x884) WH=0000030000000374 ;;
 	esac
 	[ "$REQUEST_METHOD" = POST ] || fail "POST required"
 	case "$CONTENT_LENGTH" in ''|*[!0-9]*) fail "bad length" ;; esac
 	[ ${#CONTENT_LENGTH} -le 7 ] || fail "too large"
 	[ "$CONTENT_LENGTH" -ge 100 ] || fail "too small"
 	[ "$CONTENT_LENGTH" -le "$MAXSIZE" ] || fail "too large"
+	lock
 	FREE=$(df -k /mnt/UDISK 2>/dev/null | awk 'END { print $(NF-2) }' 2>/dev/null)
 	case "$FREE" in
-	''|*[!0-9]*) ;;
-	*) [ "$FREE" -ge $(( (CONTENT_LENGTH + 204800) / 1024 + 1 )) ] || fail "no space" ;;
+	''|*[!0-9]*) fail "no space info" ;;
 	esac
+	[ "$FREE" -ge $(( (CONTENT_LENGTH + 204800) / 1024 + 1 )) ] || fail "no space"
 	mkdir -p "$D" || fail "no storage"
-	T=$D/.$S.tmp
+	rm -f "$D"/.up.*
+	T=$D/.up.$$
+	# busybox without a usable "timeout" has no read deadline: a client that stalls mid-body keeps this
+	# request (and the lock, until it goes stale) until the web server drops the connection
+	TO=
+	if timeout 5 true 2>/dev/null; then TO="timeout 60"; fi
 	if head -c 0 </dev/null 2>/dev/null; then
-		head -c "$CONTENT_LENGTH" > "$T" || fail "write failed"
+		$TO head -c "$CONTENT_LENGTH" > "$T" || fail "write failed"
 	else
-		dd bs=1 count="$CONTENT_LENGTH" of="$T" 2>/dev/null || fail "write failed"
+		$TO dd bs=1 count="$CONTENT_LENGTH" of="$T" 2>/dev/null || fail "write failed"
 	fi
 	GOT=$(ls -l "$T" | awk '{ print $5 }')
 	[ "$GOT" = "$CONTENT_LENGTH" ] || fail "incomplete upload"
-	H=$(dd if="$T" bs=29 count=1 2>/dev/null | od -An -v -tx1)
-	set -- $H
-	H="$*"
-	[ "$H" = "89 50 4e 47 0d 0a 1a 0a 00 00 00 0d 49 48 44 52 $WH 08 02 00 00 00" ] || fail "not an 8-bit RGB PNG of this size"
+	H=$(hexhead "$T" 29)
+	[ -n "$H" ] || fail "no hex tool"
+	[ "$H" = "89504e470d0a1a0a0000000d49484452${WH}0802000000" ] || fail "not an 8-bit RGB PNG of this size"
+	dd if="$T" bs=1 skip=$((GOT - 12)) count=12 of="$T.t" 2>/dev/null
+	E=$(hexhead "$T.t" 12)
+	[ -n "$E" ] || fail "no hex tool"
+	[ "$E" = "0000000049454e44ae426082" ] || fail "truncated PNG"
+	rm -f "$T.t"
+	sync
 	mv -f "$T" "$D/$S.png" || fail "rename failed"
 	sync
 	hdr
@@ -484,9 +536,9 @@ upload() {
 	exit 0
 }
 case "$QUERY_STRING" in
-clean=1) touch "$F"; sync ;;
-clean=0) rm -f "$F"; sync ;;
-img=reset) rm -rf "$D"; sync ;;
+clean=1) lock; touch "$F"; sync ;;
+clean=0) lock; rm -f "$F"; sync ;;
+img=reset) lock; rm -rf "$D"; sync ;;
 img=1024x480|img=800x480|img=768x884) upload ;;
 esac
 hdr
