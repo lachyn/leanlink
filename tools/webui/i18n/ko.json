@@ -94,5 +94,10 @@
  "Upload rejected: {0}": "업로드가 거부되었습니다: {0}",
  "Uploading …": "업로드 중 …",
  "REPORT_SAVED": "✓ 보고서를 leanlink-report-{0}.txt로 저장했습니다(일련번호와 MAC 주소는 가려졌습니다).",
- "REPORT_NEXT": "다음: <a class=\"ll-link\" target=\"_blank\" href=\"{0}\">문제 보고 양식을 열고</a> 파일을 첨부하세요(인터넷이 필요합니다. 장치의 Wi-Fi에 연결된 상태에서 이 기기에 인터넷이 없다면 나중에 다운로드 폴더에서 여세요)."
+ "REPORT_NEXT": "다음: <a class=\"ll-link\" target=\"_blank\" href=\"{0}\">문제 보고 양식을 열고</a> 파일을 첨부하세요(인터넷이 필요합니다. 장치의 Wi-Fi에 연결된 상태에서 이 기기에 인터넷이 없다면 나중에 다운로드 폴더에서 여세요).",
+ "Clean start screen": "깔끔한 시작 화면",
+ "Hides the adapter's Bluetooth name, version and icons on the car screen while it waits for the phone. Useful with a custom background. Pair your phone first: the name is no longer shown.": "휴대폰을 기다리는 동안 차량 화면에 어댑터의 블루투스 이름, 버전, 아이콘을 표시하지 않습니다. 사용자 지정 배경과 함께 쓰면 좋습니다. 이름이 더 이상 표시되지 않으므로 먼저 휴대폰을 페어링하세요.",
+ "CLEAN_ON": "차량 화면에 어댑터의 블루투스 이름, 버전, 아이콘을 표시하지 않습니다. 어댑터를 다시 시작하면 적용됩니다. 뽑았다가 다시 꽂으세요. 이름이 더 이상 표시되지 않으므로 먼저 휴대폰을 페어링하세요.",
+ "CLEAN_OFF": "차량 화면에 블루투스 이름, 버전, 아이콘이 다시 표시됩니다. 어댑터를 다시 시작하면 적용됩니다. 뽑았다가 다시 꽂으세요.",
+ "after restart": "재시작 후"
 }

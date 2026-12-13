@@ -94,5 +94,10 @@
  "Upload rejected: {0}": "Upload rejected: {0}",
  "Uploading …": "Uploading …",
  "REPORT_SAVED": "✓ Report saved as leanlink-report-{0}.txt (serial number and MAC addresses masked).",
- "REPORT_NEXT": "Next: <a class=\"ll-link\" target=\"_blank\" href=\"{0}\">open the issue form</a> and attach the file (needs internet; if this device has none on the box Wi-Fi, open it later from your downloads)."
+ "REPORT_NEXT": "Next: <a class=\"ll-link\" target=\"_blank\" href=\"{0}\">open the issue form</a> and attach the file (needs internet; if this device has none on the box Wi-Fi, open it later from your downloads).",
+ "Clean start screen": "Clean start screen",
+ "Hides the adapter's Bluetooth name, version and icons on the car screen while it waits for the phone. Useful with a custom background. Pair your phone first: the name is no longer shown.": "Hides the adapter's Bluetooth name, version and icons on the car screen while it waits for the phone. Useful with a custom background. Pair your phone first: the name is no longer shown.",
+ "CLEAN_ON": "Hides the adapter's Bluetooth name, version and icons on the car screen. Takes effect after the adapter restarts: unplug it and plug it in again. Pair your phone first, the name is no longer shown.",
+ "CLEAN_OFF": "Shows the Bluetooth name, version and icons on the car screen again. Takes effect after the adapter restarts: unplug it and plug it in again.",
+ "after restart": "after restart"
 }

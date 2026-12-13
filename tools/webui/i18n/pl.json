@@ -94,5 +94,10 @@
  "Upload rejected: {0}": "Przesyłanie odrzucone: {0}",
  "Uploading …": "Przesyłanie …",
  "REPORT_SAVED": "✓ Raport zapisano jako leanlink-report-{0}.txt (numer seryjny i adresy MAC zamaskowane).",
- "REPORT_NEXT": "Dalej: <a class=\"ll-link\" target=\"_blank\" href=\"{0}\">otwórz formularz zgłoszenia</a> i dołącz plik (wymaga internetu; jeśli to urządzenie nie ma go przy Wi-Fi urządzenia, otwórz go później z pobranych)."
+ "REPORT_NEXT": "Dalej: <a class=\"ll-link\" target=\"_blank\" href=\"{0}\">otwórz formularz zgłoszenia</a> i dołącz plik (wymaga internetu; jeśli to urządzenie nie ma go przy Wi-Fi urządzenia, otwórz go później z pobranych).",
+ "Clean start screen": "Czysty ekran startowy",
+ "Hides the adapter's Bluetooth name, version and icons on the car screen while it waits for the phone. Useful with a custom background. Pair your phone first: the name is no longer shown.": "Ukrywa na ekranie samochodu nazwę Bluetooth, wersję i ikony adaptera, gdy czeka na telefon. Przydatne z własnym tłem. Najpierw sparuj telefon: nazwa nie jest już wyświetlana.",
+ "CLEAN_ON": "Ukrywa na ekranie samochodu nazwę Bluetooth, wersję i ikony adaptera. Zadziała po restarcie adaptera: odłącz go i podłącz ponownie. Najpierw sparuj telefon, nazwa nie jest już wyświetlana.",
+ "CLEAN_OFF": "Nazwa Bluetooth, wersja i ikony znów będą widoczne na ekranie samochodu. Zadziała po restarcie adaptera: odłącz go i podłącz ponownie.",
+ "after restart": "po restarcie"
 }

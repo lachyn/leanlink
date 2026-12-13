@@ -94,5 +94,10 @@
  "Upload rejected: {0}": "Nahrávanie odmietnuté: {0}",
  "Uploading …": "Nahrávam…",
  "REPORT_SAVED": "✓ Hlásenie uložené ako leanlink-report-{0}.txt (sériové číslo a adresy MAC zamaskované).",
- "REPORT_NEXT": "Ďalej: <a class=\"ll-link\" target=\"_blank\" href=\"{0}\">otvorte formulár na GitHube</a> a priložte súbor (potrebuje internet; ak ho toto zariadenie na Wi-Fi krabičky nemá, otvorte ho neskôr zo stiahnutých súborov)."
+ "REPORT_NEXT": "Ďalej: <a class=\"ll-link\" target=\"_blank\" href=\"{0}\">otvorte formulár na GitHube</a> a priložte súbor (potrebuje internet; ak ho toto zariadenie na Wi-Fi krabičky nemá, otvorte ho neskôr zo stiahnutých súborov).",
+ "Clean start screen": "Čistá úvodná obrazovka",
+ "Hides the adapter's Bluetooth name, version and icons on the car screen while it waits for the phone. Useful with a custom background. Pair your phone first: the name is no longer shown.": "Skryje na displeji auta Bluetooth názov, verziu a ikony adaptéra, kým čaká na telefón. Hodí sa s vlastným pozadím. Telefón najprv spárujte: názov sa už nezobrazuje.",
+ "CLEAN_ON": "Skryje na displeji auta Bluetooth názov, verziu a ikony adaptéra. Prejaví sa po reštarte adaptéra: odpojte ho a znova zapojte. Telefón najprv spárujte, názov sa už nezobrazuje.",
+ "CLEAN_OFF": "Na displeji auta sa znova zobrazí Bluetooth názov, verzia a ikony. Prejaví sa po reštarte adaptéra: odpojte ho a znova zapojte.",
+ "after restart": "po reštarte"
 }

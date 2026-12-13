@@ -94,5 +94,10 @@
  "Upload rejected: {0}": "アップロードが拒否されました: {0}",
  "Uploading …": "アップロード中 …",
  "REPORT_SAVED": "✓ レポートを leanlink-report-{0}.txt として保存しました(シリアル番号と MAC アドレスは伏せられています)。",
- "REPORT_NEXT": "次へ: <a class=\"ll-link\" target=\"_blank\" href=\"{0}\">問題報告フォームを開き</a>、ファイルを添付してください(インターネット接続が必要です。本体の Wi-Fi に接続中で使えない場合は、後でダウンロードから開いてください)。"
+ "REPORT_NEXT": "次へ: <a class=\"ll-link\" target=\"_blank\" href=\"{0}\">問題報告フォームを開き</a>、ファイルを添付してください(インターネット接続が必要です。本体の Wi-Fi に接続中で使えない場合は、後でダウンロードから開いてください)。",
+ "Clean start screen": "シンプルな起動画面",
+ "Hides the adapter's Bluetooth name, version and icons on the car screen while it waits for the phone. Useful with a custom background. Pair your phone first: the name is no longer shown.": "スマートフォンの接続待ちの間、車の画面にアダプターのBluetooth名、バージョン、アイコンを表示しません。オリジナルの背景画像と組み合わせると便利です。名前が表示されなくなるため、先にスマートフォンをペアリングしてください。",
+ "CLEAN_ON": "車の画面にアダプターのBluetooth名、バージョン、アイコンを表示しません。アダプターの再起動後に有効になります（一度抜いて、もう一度差し込んでください）。名前が表示されなくなるため、先にスマートフォンをペアリングしてください。",
+ "CLEAN_OFF": "車の画面にBluetooth名、バージョン、アイコンが再び表示されます。アダプターの再起動後に有効になります（一度抜いて、もう一度差し込んでください）。",
+ "after restart": "再起動後"
 }

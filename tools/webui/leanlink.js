@@ -215,6 +215,7 @@ function llSettings(j) {
 			});
 		};
 	}
+	llClean();
 	/* Vendor reset (index.cgi): rst=1 forgets pairings and the start mode, rst=2 wipes /mnt/UDISK (also the
 	   settings). The vendor picker offered only rst=1 and read its label from txt19, which llHelp removes. */
 	llHelp("div_rst", "Restore factory settings", "Forget the paired phones only, or reset everything including the settings above. LeanLink stays installed.");
@@ -245,6 +246,28 @@ function llSettings(j) {
 	}
 	var ph = { txt_brand: "E.g. Volkswagen", txt_model: "E.g. Tiguan", txt_year: "E.g. 2018" };
 	Object.keys(ph).forEach(function (id) { var e = document.getElementById(id); if (e) e.placeholder = T(ph[id]); });
+}
+
+/* Clean start screen: flag file on the box, read and set through /cgi-bin/ll.cgi (not the vendor index.cgi).
+   Takes effect at the next start of the box; no restart is triggered here. */
+function llClean() {
+	llHelp("div_clean", "Clean start screen", "Hides the adapter's Bluetooth name, version and icons on the car screen while it waits for the phone. Useful with a custom background. Pair your phone first: the name is no longer shown.");
+	var r = document.getElementById("div_clean");
+	if (!r) return;
+	var show = function (on) { llSet("ll_clean", T(on ? "On" : "Off")); };
+	fetch("/cgi-bin/ll.cgi", { cache: "no-store" }).then(function (x) { return x.json(); })
+		.then(function (j) { show(j.clean == 1); }).catch(function () { llSet("ll_clean", "?"); });
+	r.setAttribute("href", "javascript:;");
+	r.onclick = function (e) {
+		e.preventDefault();
+		llMenu("ll_clean", [{ label: T("On"), value: 1 }, { label: T("Off"), value: 0 }], function (v) {
+			llAsk(T("Clean start screen") + ": " + T(v ? "On" : "Off"), T(v ? "CLEAN_ON" : "CLEAN_OFF"), function () {
+				fetch("/cgi-bin/ll.cgi?clean=" + v).then(function (x) { return x.json(); })
+					.then(function (j) { llSet("ll_clean", T(j.clean == 1 ? "On" : "Off") + " \u00b7 " + T("after restart")); })
+					.catch(function () { llSet("ll_clean", T("failed ({0})", ["?"])); });
+			});
+		});
+	};
 }
 
 /* No online check: a phone on the box Wi-Fi has no internet, so the page only links to the newest release. */
