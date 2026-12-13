@@ -64,7 +64,7 @@
  "Forget phones": "Zapomenout telefony",
  "Everything": "Vše",
  "Forgets paired phones and the Android Auto / CarPlay start mode; the settings on this page stay. The box restarts; pair your phone again afterwards.": "Zapomene spárované telefony a režim startu Android Auto / CarPlay; nastavení na této stránce zůstanou. Krabička se restartuje, pak telefon znovu spárujte.",
- "Also resets the settings on this page to their defaults. LeanLink stays installed. The box restarts; pair your phone again afterwards.": "Navíc vrátí nastavení na této stránce na výchozí hodnoty. LeanLink zůstane nainstalovaný. Krabička se restartuje, pak telefon znovu spárujte.",
+ "Also resets the settings on this page to their defaults and removes the custom start screen picture. LeanLink stays installed. The box restarts; pair your phone again afterwards.": "Navíc vrátí nastavení na této stránce na výchozí hodnoty a odstraní vlastní obrázek úvodní obrazovky. LeanLink zůstane nainstalovaný. Krabička se restartuje, pak telefon znovu spárujte.",
  "Android Auto certificate": "Certifikát Android Auto",
  "Cloud (default)": "Cloudový (výchozí)",
  "Built-in": "Vestavěný",
@@ -119,5 +119,9 @@
  "Upload failed: {0}": "Nahrání selhalo: {0}",
  "Active after the adapter restarts": "Projeví se po restartu adaptéru",
  "Default restored. Active after the adapter restarts": "Výchozí obrázek obnoven. Projeví se po restartu adaptéru",
- "Please wait …": "Čekejte …"
+ "Please wait …": "Čekejte …",
+ "Restart now": "Restartovat",
+ "RESTART_BANNER": "Změny se projeví po restartu adaptéru.",
+ "RESTART_CONFIRM": "Adaptér se restartuje (asi 30 s). Telefon opustí jeho Wi-Fi; poté se k ní připojte znovu.",
+ "RESTARTING": "Restartuje se… asi za 30 s se znovu připojte k Wi-Fi adaptéru a obnovte tuto stránku."
 }

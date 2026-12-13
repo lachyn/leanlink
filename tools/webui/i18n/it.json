@@ -64,7 +64,7 @@
  "Forget phones": "Dimentica telefoni",
  "Everything": "Tutto",
  "Forgets paired phones and the Android Auto / CarPlay start mode; the settings on this page stay. The box restarts; pair your phone again afterwards.": "Dimentica i telefoni associati e la modalità di avvio Android Auto / CarPlay; le impostazioni di questa pagina restano. L'adattatore si riavvia; poi associa di nuovo il telefono.",
- "Also resets the settings on this page to their defaults. LeanLink stays installed. The box restarts; pair your phone again afterwards.": "Riporta inoltre le impostazioni di questa pagina ai valori predefiniti. LeanLink resta installato. L'adattatore si riavvia; poi associa di nuovo il telefono.",
+ "Also resets the settings on this page to their defaults and removes the custom start screen picture. LeanLink stays installed. The box restarts; pair your phone again afterwards.": "Riporta inoltre le impostazioni di questa pagina ai valori predefiniti e rimuove l'immagine personalizzata della schermata iniziale. LeanLink resta installato. L'adattatore si riavvia; poi associa di nuovo il telefono.",
  "Android Auto certificate": "Certificato Android Auto",
  "Cloud (default)": "Cloud (predefinito)",
  "Built-in": "Integrato",
@@ -119,5 +119,9 @@
  "Upload failed: {0}": "Caricamento non riuscito: {0}",
  "Active after the adapter restarts": "Ha effetto dopo il riavvio dell'adattatore",
  "Default restored. Active after the adapter restarts": "Immagine predefinita ripristinata. Ha effetto dopo il riavvio dell'adattatore",
- "Please wait …": "Attendi …"
+ "Please wait …": "Attendi …",
+ "Restart now": "Riavvia ora",
+ "RESTART_BANNER": "Le modifiche hanno effetto dopo il riavvio dell'adattatore.",
+ "RESTART_CONFIRM": "L'adattatore si riavvia (circa 30 s). Il telefono lascia il suo Wi-Fi; poi ricollegati.",
+ "RESTARTING": "Riavvio in corso… tra circa 30 s ricollegati al Wi-Fi dell'adattatore e ricarica questa pagina."
 }

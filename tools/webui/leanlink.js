@@ -156,11 +156,11 @@ function llHelp(row, title, help) {
 	}
 }
 
-function llAsk(title, text, yes) {
+function llAsk(title, text, yes, label) {
 	if (typeof weui != "undefined" && weui.confirm) {
 		weui.confirm(text, { title: title, buttons: [
 			{ label: T("Cancel"), type: "default", onClick: function () {} },
-			{ label: T("Apply"), type: "primary", onClick: yes }] });
+			{ label: T(label || "Apply"), type: "primary", onClick: yes }] });
 	} else { yes(); }
 }
 
@@ -175,13 +175,17 @@ function llMenu(key, items, onPick) {
 }
 
 /* opts: labels; vals (optional): values sent to the box; notes (optional): what each option does */
-function llPick(key, opts, vals, notes, title, restart) {
+function llPick(key, opts, vals, notes, title, restart, before) {
 	llMenu(key, opts.map(function (l, i) { return { label: T(l), value: i }; }), function (i) {
 		var v = vals ? vals[i] : i;
 		var text = (notes && notes[i] ? T(notes[i]) + " " : "") + (restart === false ? "" : T("RESTART"));
 		llAsk(T(title || "Change setting") + ": " + T(opts[i]), text, function () {
 			llSet(key, restart === false ? T(opts[i]) : T("{0} · restarting…", [T(opts[i])]));
-			fetch("/cgi-bin/index.cgi?id=set&" + key + "=" + v).then(function (r) { return r.json(); }).then(function (j) {
+			/* before(v): optional promise run first, errors ignored */
+			var pre = before ? before(v) : null;
+			Promise.resolve(pre).catch(function () {}).then(function () {
+				return fetch("/cgi-bin/index.cgi?id=set&" + key + "=" + v);
+			}).then(function (r) { return r.json(); }).then(function (j) {
 				llSet(key, j.code == 0 ? T(opts[i]) : T("failed ({0})", [j.code]));
 			}).catch(function () { llSet(key, T(opts[i])); });
 		});
@@ -227,8 +231,10 @@ function llSettings(j) {
 			e.preventDefault();
 			llPick("rst", ["Forget phones", "Everything"], [1, 2], [
 				"Forgets paired phones and the Android Auto / CarPlay start mode; the settings on this page stay. The box restarts; pair your phone again afterwards.",
-				"Also resets the settings on this page to their defaults. LeanLink stays installed. The box restarts; pair your phone again afterwards."],
-				"Restore factory settings", false);
+				"Also resets the settings on this page to their defaults and removes the custom start screen picture. LeanLink stays installed. The box restarts; pair your phone again afterwards."],
+				"Restore factory settings", false,
+				/* Everything also removes the custom start screen picture (before the vendor wipe) */
+				function (v) { return v == 2 ? fetch("/cgi-bin/ll.cgi?img=reset", { cache: "no-store" }) : null; });
 		};
 	}
 
@@ -249,6 +255,37 @@ function llSettings(j) {
 	Object.keys(ph).forEach(function (id) { var e = document.getElementById(id); if (e) e.placeholder = T(ph[id]); });
 }
 
+/* Restart-needed bar below the hero: ll.cgi reports "restart":1 after any change of ours (flag in tmpfs, gone after a reboot).
+   j = any ll.cgi status answer; "Restart now" uses the vendor restart (id=set&conn=aoa, the same call flash.sh makes). */
+function llRestartBar(j) {
+	var b = document.getElementById("ll_restart");
+	if (!j || j.restart == null) return;
+	if (j.restart != 1) { if (b && !b.getAttribute("data-busy") && b.parentNode) b.parentNode.removeChild(b); return; }
+	if (b) return;
+	var hero = document.querySelector(".ll-hero");
+	if (!hero || !hero.parentNode) return;
+	b = document.createElement("div");
+	b.id = "ll_restart";
+	b.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 16px 0;padding:12px 14px;border-radius:10px;background:#fffbeb;border:1px solid #f59e0b;color:#78350f;font-size:.9rem;line-height:1.4;font-weight:600";
+	var t = document.createElement("span");
+	t.textContent = T("RESTART_BANNER");
+	var a = document.createElement("a");
+	a.href = "javascript:;"; a.className = "weui-btn weui-btn_mini weui-btn_primary";
+	a.style.cssText = "margin:0";
+	a.textContent = T("Restart now");
+	a.onclick = function (e) {
+		e.preventDefault();
+		llAsk(T("Restart now"), T("RESTART_CONFIRM"), function () {
+			b.setAttribute("data-busy", "1");
+			t.textContent = T("RESTARTING");
+			if (a.parentNode) a.parentNode.removeChild(a);
+			fetch("/cgi-bin/index.cgi?id=set&conn=aoa").catch(function () {});
+		}, "Restart now");
+	};
+	b.appendChild(t); b.appendChild(a);
+	hero.parentNode.insertBefore(b, hero.nextSibling);
+}
+
 /* Clean start screen: flag file on the box, read and set through /cgi-bin/ll.cgi (not the vendor index.cgi).
    Takes effect at the next start of the box; no restart is triggered here. */
 function llClean() {
@@ -257,14 +294,14 @@ function llClean() {
 	if (!r) return;
 	var show = function (on) { llSet("ll_clean", T(on ? "On" : "Off")); };
 	fetch("/cgi-bin/ll.cgi", { cache: "no-store" }).then(function (x) { return x.json(); })
-		.then(function (j) { show(j.clean == 1); }).catch(function () { llSet("ll_clean", "?"); });
+		.then(function (j) { show(j.clean == 1); llRestartBar(j); }).catch(function () { llSet("ll_clean", "?"); });
 	r.setAttribute("href", "javascript:;");
 	r.onclick = function (e) {
 		e.preventDefault();
 		llMenu("ll_clean", [{ label: T("On"), value: 1 }, { label: T("Off"), value: 0 }], function (v) {
 			llAsk(T("Clean start screen") + ": " + T(v ? "On" : "Off"), T(v ? "CLEAN_ON" : "CLEAN_OFF"), function () {
 				fetch("/cgi-bin/ll.cgi?clean=" + v).then(function (x) { return x.json(); })
-					.then(function (j) { llSet("ll_clean", T(j.clean == 1 ? "On" : "Off") + " \u00b7 " + T("after restart")); })
+					.then(function (j) { llSet("ll_clean", T(j.clean == 1 ? "On" : "Off") + " \u00b7 " + T("after restart")); llRestartBar(j); })
 					.catch(function () { llSet("ll_clean", T("failed ({0})", ["?"])); });
 			});
 		});
@@ -438,6 +475,7 @@ function llSplashDialog() {
 		.then(function (j) {
 			busy = false;
 			if (j.clean == 1) llSet("ll_clean", T("On") + " · " + T("after restart"));
+			llRestartBar(j);
 			say("✓ " + T("Active after the adapter restarts") + " · " + sizes.join(", ") + (typeof j.free_kb == "number" ? " · " + T("Free space on the adapter: {0} kB", [j.free_kb]) : ""), "ll-ok");
 			llSet("ll_splash", T("Custom") + " · " + T("after restart"));
 		}).catch(function (e) { fail(T("Upload failed: {0}", [e && e.message ? e.message : e])); });
@@ -448,6 +486,7 @@ function llSplashDialog() {
 		fetch("/cgi-bin/ll.cgi?img=reset").then(function () { return fetch("/cgi-bin/ll.cgi?clean=0"); }).then(function (x) { return x.json(); }).then(function (j) {
 			busy = false; say("✓ " + T("Default restored. Active after the adapter restarts"), "ll-ok");
 			if (j.clean == 0) llSet("ll_clean", T("Off") + " · " + T("after restart"));
+			llRestartBar(j);
 			llSet("ll_splash", T("Default") + " · " + T("after restart"));
 		}).catch(function (e) { fail(T("Upload failed: {0}", [e && e.message ? e.message : e])); });
 	});

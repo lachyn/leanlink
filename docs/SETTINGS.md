@@ -162,6 +162,12 @@ It is not a vendor setting: the page writes a marker file `/mnt/UDISK/ll_clean_s
 adapter starts (unplug it and plug it in again). The marker survives updates and is removed by *Restore factory
 settings: Everything*.
 
+**Restart banner.** Every change the page writes through `ll.cgi` (clean start screen, start screen image, restore default)
+also creates `/tmp/ll_restart_needed` (tmpfs, gone after a reboot); the status answer then contains `"restart":1`. The page
+shows an amber bar below the title: *Changes take effect after the adapter restarts.* with a *Restart now* button. It asks
+for confirmation and then calls `/cgi-bin/index.cgi?id=set&conn=aoa` (the vendor restart that flash.sh also uses). The
+bar appears again after a page reload as long as the adapter has not restarted.
+
 **Pair your phone first**: with the option on, the adapter's Bluetooth name is no longer shown on the car screen.
 Idea and first test on ly5140: [issue #1](https://github.com/lachyn/leanlink/issues/1). Confidence: **verified**
 on ly5140 by the reporter (with hand-edited files); other models use the same method.
@@ -222,7 +228,7 @@ mode (an iPhone switches the adapter to CarPlay by itself). Pair your phone agai
 | Choice | Request | What it clears |
 |---|---|---|
 | **Forget phones** | `id=set&rst=1` | Paired phones and the stored Android Auto / CarPlay mode; the settings on this page stay |
-| **Everything** | `id=set&rst=2` | Everything the adapter stores in `/mnt/UDISK` (`rm -rf`): also the settings on this page |
+| **Everything** | `id=set&rst=2` | Everything the adapter stores in `/mnt/UDISK` (`rm -rf`): also the settings on this page. The page first removes the custom start screen picture (`ll.cgi?img=reset`, stored in `/mnt/logo`) |
 
 *Forget phones* is enough for pairing problems. Confidence: **verified** for *Forget phones*, **medium** for
 *Everything* (taken from the firmware code, not tried in a car).

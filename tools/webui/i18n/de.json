@@ -64,7 +64,7 @@
  "Forget phones": "Telefone vergessen",
  "Everything": "Alles",
  "Forgets paired phones and the Android Auto / CarPlay start mode; the settings on this page stay. The box restarts; pair your phone again afterwards.": "Vergisst gekoppelte Telefone und den Startmodus Android Auto / CarPlay; die Einstellungen auf dieser Seite bleiben. Das Gerät startet neu; koppeln Sie Ihr Telefon danach erneut.",
- "Also resets the settings on this page to their defaults. LeanLink stays installed. The box restarts; pair your phone again afterwards.": "Setzt zusätzlich die Einstellungen auf dieser Seite auf die Standardwerte zurück. LeanLink bleibt installiert. Das Gerät startet neu; koppeln Sie Ihr Telefon danach erneut.",
+ "Also resets the settings on this page to their defaults and removes the custom start screen picture. LeanLink stays installed. The box restarts; pair your phone again afterwards.": "Setzt zusätzlich die Einstellungen auf dieser Seite auf die Standardwerte zurück und entfernt das eigene Startbild. LeanLink bleibt installiert. Das Gerät startet neu; koppeln Sie Ihr Telefon danach erneut.",
  "Android Auto certificate": "Android-Auto-Zertifikat",
  "Cloud (default)": "Cloud (Standard)",
  "Built-in": "Integriert",
@@ -119,5 +119,9 @@
  "Upload failed: {0}": "Hochladen fehlgeschlagen: {0}",
  "Active after the adapter restarts": "Wirkt nach einem Neustart des Adapters",
  "Default restored. Active after the adapter restarts": "Standard wiederhergestellt. Wirkt nach einem Neustart des Adapters",
- "Please wait …": "Bitte warten …"
+ "Please wait …": "Bitte warten …",
+ "Restart now": "Jetzt neu starten",
+ "RESTART_BANNER": "Änderungen werden nach dem Neustart des Adapters wirksam.",
+ "RESTART_CONFIRM": "Der Adapter startet neu (ca. 30 s). Das Telefon verlässt sein WLAN; verbinden Sie sich danach erneut.",
+ "RESTARTING": "Neustart… verbinden Sie sich in ca. 30 s erneut mit dem WLAN des Adapters und laden Sie diese Seite neu."
 }

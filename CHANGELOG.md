@@ -5,6 +5,11 @@ adapter shows (*Build Number* `<version>.<project>.2.LL`).
 
 ## Unreleased
 
+- **Restart banner.** After any change of the clean start screen or the start screen image the settings page shows an
+  amber bar "Changes take effect after the adapter restarts" with a *Restart now* button (confirmation first, vendor
+  restart). `ll.cgi` reports it as `"restart":1` until the adapter reboots.
+- **Restore factory settings: Everything** also removes the custom start screen picture (*Forget phones* keeps it);
+  the dialog text says so in all 11 languages.
 - **ly5140 (Mini Cube 3.0) is built on the vendor's newer firmware `26120715.5140.2`** (December 2026): CarPlay
   libraries updated, a renewed Android Auto certificate; the Android Auto program itself is unchanged. The start
   script unpacks the vendor's new second CarPlay package. ly6071 stays on `26101215.6071.2` (no newer stable) but

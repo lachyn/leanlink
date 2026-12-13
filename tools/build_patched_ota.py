@@ -481,6 +481,7 @@ LL_CGI = b"""#!/bin/sh
 # The pictures live in the vendor's "logo" partition (/mnt/logo, jffs2, the place ly_testcp uses for custom logos),
 # never in /mnt/UDISK (512 KB, holds the pairing and settings). /mnt/logo/raa.crt (Android Auto certificate) is never
 # touched: reset removes only /mnt/logo/ll_splash. The flag and the lock stay in /mnt/UDISK (tiny).
+# Every successful mutating request also touches /tmp/ll_restart_needed (tmpfs, gone after a reboot): the status shows restart 1.
 # Every mutating request (upload, img=reset, clean=0/1) runs under the lock directory /mnt/UDISK/ll_splash.lock
 # (mkdir is atomic). A lock older than 120 s is stale (crashed request) and is taken over.
 MAXSIZE=300000
@@ -574,14 +575,15 @@ upload() {
 	mv -f "$T" "$D/$S.jpg" || fail "rename failed"
 	rm -f "$D/$S.png"
 	sync
+	touch /tmp/ll_restart_needed
 	hdr
 	echo '{"ok":1}'
 	exit 0
 }
 case "$QUERY_STRING" in
-clean=1) lock; touch "$F"; sync ;;
-clean=0) lock; rm -f "$F"; sync ;;
-img=reset) lock; rm -rf "$D"; sync ;;
+clean=1) lock; touch "$F" /tmp/ll_restart_needed; sync ;;
+clean=0) lock; rm -f "$F"; touch /tmp/ll_restart_needed; sync ;;
+img=reset) lock; rm -rf "$D"; touch /tmp/ll_restart_needed; sync ;;
 img=1024x480|img=800x480|img=768x884) upload ;;
 esac
 hdr
@@ -590,9 +592,10 @@ for s in 1024x480 800x480 768x884; do
 	[ -f "$D/$s.jpg" ] && SP="$SP${SP:+,}\\"$s\\""
 done
 if [ -f "$F" ]; then C=1; else C=0; fi
+if [ -f /tmp/ll_restart_needed ]; then R=1; else R=0; fi
 FK=$(freekb)
 case "$FK" in ''|*[!0-9]*) FK=0 ;; esac
-echo "{\\"clean\\":$C,\\"splash\\":[$SP],\\"free_kb\\":$FK}"
+echo "{\\"clean\\":$C,\\"splash\\":[$SP],\\"free_kb\\":$FK,\\"restart\\":$R}"
 """
 
 

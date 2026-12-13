@@ -64,7 +64,7 @@
  "Forget phones": "Forget phones",
  "Everything": "Everything",
  "Forgets paired phones and the Android Auto / CarPlay start mode; the settings on this page stay. The box restarts; pair your phone again afterwards.": "Forgets paired phones and the Android Auto / CarPlay start mode; the settings on this page stay. The box restarts; pair your phone again afterwards.",
- "Also resets the settings on this page to their defaults. LeanLink stays installed. The box restarts; pair your phone again afterwards.": "Also resets the settings on this page to their defaults. LeanLink stays installed. The box restarts; pair your phone again afterwards.",
+ "Also resets the settings on this page to their defaults and removes the custom start screen picture. LeanLink stays installed. The box restarts; pair your phone again afterwards.": "Also resets the settings on this page to their defaults and removes the custom start screen picture. LeanLink stays installed. The box restarts; pair your phone again afterwards.",
  "Android Auto certificate": "Android Auto certificate",
  "Cloud (default)": "Cloud (default)",
  "Built-in": "Built-in",
@@ -119,5 +119,9 @@
  "Upload failed: {0}": "Upload failed: {0}",
  "Active after the adapter restarts": "Active after the adapter restarts",
  "Default restored. Active after the adapter restarts": "Default restored. Active after the adapter restarts",
- "Please wait …": "Please wait …"
+ "Please wait …": "Please wait …",
+ "Restart now": "Restart now",
+ "RESTART_BANNER": "Changes take effect after the adapter restarts.",
+ "RESTART_CONFIRM": "The adapter restarts (about 30 s). The phone leaves its Wi-Fi; join it again afterwards.",
+ "RESTARTING": "Restarting… reconnect to the adapter's Wi-Fi in about 30 s and reload this page."
 }

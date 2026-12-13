@@ -64,7 +64,7 @@
  "Forget phones": "電話を消去",
  "Everything": "すべて",
  "Forgets paired phones and the Android Auto / CarPlay start mode; the settings on this page stay. The box restarts; pair your phone again afterwards.": "ペアリング済みの電話と Android Auto / CarPlay の起動モードを消去します。このページの設定は残ります。本体が再起動します。その後、電話をもう一度ペアリングしてください。",
- "Also resets the settings on this page to their defaults. LeanLink stays installed. The box restarts; pair your phone again afterwards.": "さらにこのページの設定を初期値に戻します。LeanLink はインストールされたままです。本体が再起動します。その後、電話をもう一度ペアリングしてください。",
+ "Also resets the settings on this page to their defaults and removes the custom start screen picture. LeanLink stays installed. The box restarts; pair your phone again afterwards.": "さらにこのページの設定を初期値に戻し、カスタム起動画面の画像を削除します。LeanLink はインストールされたままです。本体が再起動します。その後、電話をもう一度ペアリングしてください。",
  "Android Auto certificate": "Android Auto 証明書",
  "Cloud (default)": "クラウド(既定)",
  "Built-in": "内蔵",
@@ -119,5 +119,9 @@
  "Upload failed: {0}": "アップロードに失敗しました: {0}",
  "Active after the adapter restarts": "アダプターの再起動後に反映されます",
  "Default restored. Active after the adapter restarts": "標準に戻しました。アダプターの再起動後に反映されます",
- "Please wait …": "お待ちください …"
+ "Please wait …": "お待ちください …",
+ "Restart now": "今すぐ再起動",
+ "RESTART_BANNER": "変更はアダプターの再起動後に反映されます。",
+ "RESTART_CONFIRM": "アダプターが再起動します（約30秒）。電話はそのWi-Fiから切断されます。その後、もう一度接続してください。",
+ "RESTARTING": "再起動中… 約30秒後にアダプターのWi-Fiへ再接続し、このページを再読み込みしてください。"
 }

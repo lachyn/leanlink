@@ -30,15 +30,20 @@ FAILS=0
 chk() { # name expected-regex actual
   if [[ "$3" =~ $2 ]]; then printf 'PASS %-44s %s\n' "$1" "$3"; else printf 'FAIL %-44s %s (want %s)\n' "$1" "$3" "$2"; FAILS=$((FAILS+1)); fi
 }
-reset_fs() { rm -rf "$U" "$L"; mkdir -p "$U" "$L"; printf 'CERT\n' > "$L/raa.crt"; }
+reset_fs() { rm -f "$W/restart_flag"; rm -rf "$U" "$L"; mkdir -p "$U" "$L"; printf 'CERT\n' > "$L/raa.crt"; }
 # build CGI with injected shell functions ($1 = extra definitions)
-mk() { { echo '#!/bin/sh'; echo 'od() { return 127; }'; echo "${1:-}"; sed -e "s#/mnt/UDISK#$U#g" -e "s#/mnt/customer/app/ll_jpg2bmp#$J#g" -e "s#/mnt/logo#$L#g" "$W/ll.cgi.src" | tail -n +2; } > "$W/ll.cgi"; }
+mk() { { echo '#!/bin/sh'; echo 'od() { return 127; }'; echo "${1:-}"; sed -e "s#/tmp/ll_restart_needed#$W/restart_flag#g" -e "s#/mnt/UDISK#$U#g" -e "s#/mnt/customer/app/ll_jpg2bmp#$J#g" -e "s#/mnt/logo#$L#g" "$W/ll.cgi.src" | tail -n +2; } > "$W/ll.cgi"; }
 run() { # method query clen body
   env REQUEST_METHOD=$1 QUERY_STRING="$2" CONTENT_LENGTH="$3" $SH "$W/ll.cgi" < "${4:-/dev/null}" 2>&1 | tail -n1; }
 sz() { stat -c %s "$W/$1"; }
 reset_fs; mk
+chk "fresh: no restart flag" '"restart":0' "$(run GET '' '')"
+chk "GET status leaves flag unset" '^0$' "$(ls $W | grep -c restart_flag)"
+chk "failed upload leaves flag unset" 'too small' "$(run POST img=1024x480 50 $W/small)"; chk "  flag still unset" '^0$' "$(ls $W | grep -c restart_flag)"
 for c in "ok1024 1024x480" "ok800 800x480" "ok768 768x884"; do set -- $c
   chk "valid $2" '"ok":1' "$(run POST img=$2 $(sz $1) $W/$1)"; done
+chk "upload sets restart flag" '^1$' "$(ls $W | grep -c restart_flag)"
+chk "status shows restart" '"restart":1' "$(run GET '' '')"
 chk "stored in logo, not UDISK" '^1024x480.jpg 768x884.jpg 800x480.jpg$' "$(ls $L/ll_splash | tr '\n' ' ' | sed 's/ $//')"
 chk "UDISK has no pictures" '^$' "$(ls -A $U)"
 cmp -s $L/ll_splash/1024x480.jpg $W/ok1024 && chk "stored identical" . ok || chk "stored identical" . BAD
@@ -91,4 +96,7 @@ chk "status w/o df" 'free_kb":0' "$(run GET '' '')"
 mk 'hexdump() { return 1; }'; chk "no hexdump and no od -> no hex tool" 'no hex tool' "$(run POST img=1024x480 $CL $W/ok1024)"
 mk; chk "hexdump primary (od missing)" '"ok":1' "$(run POST img=1024x480 $CL $W/ok1024)"
 chk "raa.crt still there" '^CERT$' "$(cat $L/raa.crt)"
+rm -f "$W/restart_flag"; run GET clean=1 '' >/dev/null; chk "clean=1 sets flag" '^1$' "$(ls $W | grep -c restart_flag)"
+rm -f "$W/restart_flag"; run GET clean=0 '' >/dev/null; chk "clean=0 sets flag" '^1$' "$(ls $W | grep -c restart_flag)"
+rm -f "$W/restart_flag"; chk "reset reports restart" '"restart":1' "$(run GET img=reset '')"; chk "  flag set" '^1$' "$(ls $W | grep -c restart_flag)"
 echo; [ $FAILS = 0 ] && echo "ALL PASSED" || { echo "$FAILS FAILED"; exit 1; }
