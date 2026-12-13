@@ -5,11 +5,11 @@ adapter shows (*Build Number* `<version>.<project>.2.LL`).
 
 ## 26122223-LL
 
-- **Update before 23 December 2026.** The Android Auto certificate in earlier versions expires that day; after that the
-  adapter would stop appearing to the car. This version has a renewed certificate (valid until February 2027) on both
-  models.
+- **Renewed Android Auto certificate** (valid until February 2027) on both models. The one in earlier versions
+  expires on 23 December 2026; on the cars and phones we tested that makes no difference, but a car or phone that
+  checks it could refuse the adapter, so updating is recommended.
 - **The adapter no longer gets stuck invisible to the car.** The *Android Auto certificate* setting is removed: choosing
-  *Built-in* (and an expired certificate) left the adapter invisible to the car. Adapters affected by it are repaired
+  *Built-in* left the adapter invisible to the car; the same repair also covers a certificate rejected as expired. Adapters affected by it are repaired
   automatically at start.
 - **Your own start screen picture.** New *Start screen image* setting: pick any photo or logo on the phone and it is
   fitted to the car screen and shown while the adapter waits for the phone. Uploading it also hides the adapter's

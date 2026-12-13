@@ -7,9 +7,10 @@ A fixed and slimmed-down firmware for cheap wireless Android Auto / CarPlay USB 
 
 ---
 
-> **Update before 23 December 2026.** The Android Auto certificate in older images (LeanLink up to 26122222-LL and the
-> stock firmware) expires that day; after that the adapter stops appearing to the car. Install
-> [26122223-LL or newer](https://github.com/lachyn/leanlink/releases/latest).
+> **Recommended update before 23 December 2026.** The Android Auto certificate in older images (LeanLink up to
+> 26122222-LL and the stock firmware) expires that day. On the cars and phones we tested an expired certificate
+> makes no difference, but a car or phone that checks it could refuse the adapter.
+> [26122223-LL](https://github.com/lachyn/leanlink/releases/latest) has a renewed certificate.
 
 ## Contents
 
@@ -102,8 +103,9 @@ adaptér, který po iPhonu ignoruje Android. Na úvodní obrazovku v autě si m�
 obrázek** (libovolnou fotku nebo logo). Instaluje se jako běžná aktualizace přes Wi-Fi adaptéru a jde se vrátit
 k původnímu firmwaru.
 
-**Aktualizujte do 23. 12. 2026:** certifikát Android Auto ve starších verzích ten den vyprší a adaptér se pak autu
-přestane ukazovat. Nainstalujte [26122223-LL nebo novější](https://github.com/lachyn/leanlink/releases/latest).
+**Doporučená aktualizace do 23. 12. 2026:** certifikát Android Auto ve starších verzích ten den vyprší. Na
+vyzkoušených autech a telefonech to nevadí, ale auto nebo telefon, které ho kontrolují, by adaptér mohly odmítnout.
+[26122223-LL](https://github.com/lachyn/leanlink/releases/latest) má nový certifikát.
 
 ### Instalace
 
