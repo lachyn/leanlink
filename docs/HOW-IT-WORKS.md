@@ -42,7 +42,7 @@
   version and icons on the car screen (idea and first test by the reporter of [issue #1](https://github.com/lachyn/leanlink/issues/1)).
   The vendor font stays as a valid but empty TrueType font and the two icons become transparent PNGs of the same
   size, because deleting the font breaks CarPlay (black screen). The start script swaps them in when
-  `/mnt/UDISK/ll_clean_splash` exists; the web page sets that file through `cgi-bin/ll.cgi`.
+  `/mnt/logo/ll_clean_splash` exists; the web page sets that file through `cgi-bin/ll.cgi`.
 - **Start screen image (optional):** the settings page draws a picked picture on canvases of the three car screen sizes,
   saves them as JPEG and uploads them through `cgi-bin/ll.cgi` to `/mnt/logo/ll_splash/<WxH>.jpg` in the vendor's jffs2
   logo partition (not `/mnt/UDISK`: that is only 512 KB and holds the pairing). The script checks the JPEG start and runs

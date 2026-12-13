@@ -15,7 +15,7 @@ Input is the vendor's own stock OTA (update.img) for the model; it is not part o
      link to the newest release, settings with explanations, private problem report);
    - app/logo/*.png: LeanLink splash screens from tools/branding/png/;
    - adds app/ll_blank/ (an empty-glyph copy of the vendor font my.ttf and transparent copies of bticon.png and
-     back_48.png) and ota/www/cgi-bin/ll.cgi: the "Clean start screen" option (flag /mnt/UDISK/ll_clean_splash,
+     back_48.png) and ota/www/cgi-bin/ll.cgi: the "Clean start screen" option (flag /mnt/logo/ll_clean_splash,
      issue #1): the start scripts swap them in so the car screen shows no Bluetooth name, version or icons;
      ll.cgi also stores a custom start screen picture (/mnt/logo/ll_splash/<WxH>.jpg, JPEGs made by the browser and
      checked on the adapter with app/ll_jpg2bmp --check); at boot the start scripts decode it into a BMP in RAM with
@@ -82,7 +82,7 @@ PROFILES: dict[str, ModelProfile] = {
         crypto_flag="-k4",
         testcp_flag="-c=1",
         led_cfg="7-5",
-        patched_appver="26122223.6071.2.LL",
+        patched_appver="26122224.6071.2.LL",
         stock_relpath="stock/update_26101215.6071.2.img",
         out_relpath="build/update_aa_fixed.img",
         # No newer stable firmware for ly6071 yet; take only the renewed Android Auto certificate (valid until
@@ -96,7 +96,7 @@ PROFILES: dict[str, ModelProfile] = {
         crypto_flag="-k55",
         testcp_flag="-c=4",
         led_cfg="107-5",
-        patched_appver="26122223.5140.2.LL",
+        patched_appver="26122224.5140.2.LL",
         stock_relpath="stock/update_26120715.5140.2.img",
         out_relpath="build/update_5140_aa_fixed.img",
     ),
@@ -164,6 +164,9 @@ if [ "$LY_BOOT_MODE" = "update" ]; then
 \texit 0
 fi
 
+# The vendor's update script (format_udisk.sh) deletes every unknown file in /mnt/UDISK at each firmware update, so the
+# clean start screen switch lives in /mnt/logo next to the picture; move it there from older LeanLink versions.
+[ -f /mnt/UDISK/ll_clean_splash ] && mv -f /mnt/UDISK/ll_clean_splash /mnt/logo/ll_clean_splash && sync
 # Keep the stored Android Auto certificate usable: if its first byte is '!' (left by the removed "Built-in" setting) or 'x'
 # (marked as expired), the adapter never appears to the car. Put it back to '2' at every start (in place, same size).
 b=$(head -c 1 /mnt/logo/raa.crt 2>/dev/null)
@@ -230,8 +233,8 @@ if [ -f /mnt/UDISK/ly_linktype_aa ]; then
 \t\t[ -f /tmp/ll_splash/$s.bmp ] && ll_img=1
 \t\t[ -f /mnt/logo/ll_splash/$s.png ] && ll_img=1
 \tdone
-\t[ -f /mnt/UDISK/ll_clean_splash ] && cp -f $WORKDIR/ll_blank/my.ttf /tmp/app/my.ttf
-\tif [ -f /mnt/UDISK/ll_clean_splash ] || [ -n "$ll_img" ]; then
+\t[ -f /mnt/logo/ll_clean_splash ] && cp -f $WORKDIR/ll_blank/my.ttf /tmp/app/my.ttf
+\tif [ -f /mnt/logo/ll_clean_splash ] || [ -n "$ll_img" ]; then
 \t\tmkdir -p /tmp/raaui && ln -sf $WORKDIR/logo/* /tmp/raaui/
 \t\tfor s in 1024x480 800x480 768x884; do
 \t\t\tif [ -f /tmp/ll_splash/$s.bmp ]; then
@@ -240,7 +243,7 @@ if [ -f /mnt/UDISK/ly_linktype_aa ]; then
 \t\t\t\tln -sf /mnt/logo/ll_splash/$s.png /tmp/raaui/$s.png && ln -sf /mnt/logo/ll_splash/$s.png /tmp/raaui/cp_$s.png
 \t\t\tfi
 \t\tdone
-\t\t[ -f /mnt/UDISK/ll_clean_splash ] && ln -sf $WORKDIR/ll_blank/bticon.png $WORKDIR/ll_blank/back_48.png /tmp/raaui/
+\t\t[ -f /mnt/logo/ll_clean_splash ] && ln -sf $WORKDIR/ll_blank/bticon.png $WORKDIR/ll_blank/back_48.png /tmp/raaui/
 \telse
 \t\tln -sf $WORKDIR/logo /tmp/raaui
 \tfi
@@ -304,7 +307,7 @@ else
 \tcp -Hr $WORKDIR/libdns_sd.so \\
 \t\t$WORKDIR/my.ttf \\
 \t\t$WORKDIR/logo /tmp/app/
-\tif [ -f /mnt/UDISK/ll_clean_splash ]; then
+\tif [ -f /mnt/logo/ll_clean_splash ]; then
 \t\tcp -f $WORKDIR/ll_blank/my.ttf /tmp/app/my.ttf
 \t\tcp -f $WORKDIR/ll_blank/bticon.png $WORKDIR/ll_blank/back_48.png /tmp/app/logo/
 \tfi
@@ -481,7 +484,7 @@ def render_system_json(profile: ModelProfile, debug: bool = False) -> bytes:
 
 
 LL_CGI = b"""#!/bin/sh
-# LeanLink: clean start screen switch (flag /mnt/UDISK/ll_clean_splash) and custom start screen picture
+# LeanLink: clean start screen switch (flag /mnt/logo/ll_clean_splash) and custom start screen picture
 # (/mnt/logo/ll_splash/<WxH>.jpg). Only the exact query strings below change anything; the picture size name
 # comes from the case patterns, never from the request, and nothing from the request is executed or written
 # except the uploaded JPEG bytes into a staging file named by our own PID. The JPEG is checked with the decoder
@@ -494,7 +497,7 @@ LL_CGI = b"""#!/bin/sh
 # (mkdir is atomic). A lock older than 120 s is stale (crashed request) and is taken over.
 MAXSIZE=300000
 J=/mnt/customer/app/ll_jpg2bmp
-F=/mnt/UDISK/ll_clean_splash
+F=/mnt/logo/ll_clean_splash
 D=/mnt/logo/ll_splash
 LK=/mnt/UDISK/ll_splash.lock
 T=
@@ -844,7 +847,7 @@ def patch_webui(index_html: bytes, cpbox_js: bytes, repo: str = DEFAULT_REPO) ->
     end = html.index('\t<div class="weui-footer">', start)
     html = html[:start] + LL_FW_CARD + html[end:]
     sub("\t\t\tqueryNewVer();\n", "\t\t\tllInit(j);\n")
-    # LeanLink row: clean start screen (state lives in /mnt/UDISK/ll_clean_splash, read and set via cgi-bin/ll.cgi)
+    # LeanLink row: clean start screen (state lives in /mnt/logo/ll_clean_splash, read and set via cgi-bin/ll.cgi)
     sub('\t\t<a class="weui-cell weui-cell_access" id="div_led" ',
         '\t\t<a class="weui-cell weui-cell_access" id="div_clean" href="javascript:;">\n'
         '\t\t\t<div class="weui-cell__bd"><p>Clean start screen</p></div>\n'

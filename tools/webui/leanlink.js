@@ -234,7 +234,7 @@ function llSettings(j) {
 				"Also resets the settings on this page to their defaults and removes the custom start screen picture. LeanLink stays installed. The box restarts; pair your phone again afterwards."],
 				"Restore factory settings", false,
 				/* Everything also removes the custom start screen picture (before the vendor wipe) */
-				function (v) { return v == 2 ? fetch("/cgi-bin/ll.cgi?img=reset", { cache: "no-store" }) : null; });
+				function (v) { return v == 2 ? fetch("/cgi-bin/ll.cgi?img=reset", { cache: "no-store" }).then(function () { return fetch("/cgi-bin/ll.cgi?clean=0", { cache: "no-store" }); }) : null; });
 		};
 	}
 

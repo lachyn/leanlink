@@ -141,7 +141,7 @@ background image. Works in Android Auto and CarPlay mode.
 | **Off** (default) | The vendor's start screen as before. |
 | On | The adapter's font and the two icons are replaced by empty copies at the next start. |
 
-It is not a vendor setting: the page writes a marker file `/mnt/UDISK/ll_clean_splash` through
+It is not a vendor setting: the page writes a marker file `/mnt/logo/ll_clean_splash` through
 `/cgi-bin/ll.cgi?clean=1` (on) or `clean=0` (off); `/cgi-bin/ll.cgi` alone only reports the state as
 `{"clean":0}` or `{"clean":1}`. The change **does not restart the adapter**; it takes effect the next time the
 adapter starts (unplug it and plug it in again). The marker survives updates and is removed by *Restore factory

@@ -3,6 +3,13 @@
 Release images and checksums: <https://github.com/lachyn/leanlink/releases>. Versions are the build number the
 adapter shows (*Build Number* `<version>.<project>.2.LL`).
 
+## 26122224-LL
+
+- **The clean start screen stays on after a firmware update.** The vendor's update step clears the adapter's settings
+  storage, so after an update the custom start screen picture came back with the adapter's name and version on top.
+  The setting now lives next to the picture and survives updates; adapters updated from 26122223 keep it.
+- *Restore factory settings → Everything* also switches the clean start screen off.
+
 ## 26122223-LL
 
 - **Renewed Android Auto certificate** (valid until February 2027) on both models. The one in earlier versions
