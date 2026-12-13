@@ -216,6 +216,7 @@ function llSettings(j) {
 		};
 	}
 	llClean();
+	llSplash();
 	/* Vendor reset (index.cgi): rst=1 forgets pairings and the start mode, rst=2 wipes /mnt/UDISK (also the
 	   settings). The vendor picker offered only rst=1 and read its label from txt19, which llHelp removes. */
 	llHelp("div_rst", "Restore factory settings", "Forget the paired phones only, or reset everything including the settings above. LeanLink stays installed.");
@@ -268,6 +269,199 @@ function llClean() {
 			});
 		});
 	};
+}
+
+/* Start screen image: the browser converts the picked picture to 8-bit RGB PNGs of the car screen sizes (the box's
+   video decoder freezes on indexed colour or a wrong size, and canvas.toBlob would write RGBA) and uploads them through
+   /cgi-bin/ll.cgi?img=<WxH>. The same picture serves Android Auto and CarPlay. Takes effect at the next start. */
+var LL_SPLASH_SIZES = [[1024, 480], [800, 480], [768, 884]];
+var LL_SPLASH_MAX = 700000;  /* same limit as in ll.cgi */
+
+/* LL_PNG_BEGIN (self-contained: also run by a Node test) */
+var llCrcTab = null;
+function llCrc32(u8) {
+	if (!llCrcTab) {
+		llCrcTab = new Uint32Array(256);
+		for (var n = 0; n < 256; n++) {
+			var c = n;
+			for (var k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+			llCrcTab[n] = c >>> 0;
+		}
+	}
+	var crc = 0xffffffff;
+	for (var i = 0; i < u8.length; i++) crc = llCrcTab[(crc ^ u8[i]) & 255] ^ (crc >>> 8);
+	return (crc ^ 0xffffffff) >>> 0;
+}
+function llPngChunk(type, data) {
+	var out = new Uint8Array(12 + data.length), dv = new DataView(out.buffer);
+	dv.setUint32(0, data.length);
+	for (var i = 0; i < 4; i++) out[4 + i] = type.charCodeAt(i);
+	out.set(data, 8);
+	dv.setUint32(8 + data.length, llCrc32(out.subarray(4, 8 + data.length)));
+	return out;
+}
+/* rgb: Uint8Array(w*h*3). Returns a Promise of the PNG bytes: color type 2, 8 bit, no interlace, filter Sub on every row. */
+function llPngRgb(rgb, w, h) {
+	var stride = w * 3, raw = new Uint8Array(h * (stride + 1));
+	for (var y = 0; y < h; y++) {
+		var s = y * stride, o = y * (stride + 1);
+		raw[o] = 1;
+		for (var i = 0; i < stride; i++) raw[o + 1 + i] = (rgb[s + i] - (i >= 3 ? rgb[s + i - 3] : 0)) & 255;
+	}
+	return new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer().then(function (z) {
+		var ihdr = new Uint8Array(13), dv = new DataView(ihdr.buffer);
+		dv.setUint32(0, w); dv.setUint32(4, h);
+		ihdr[8] = 8; ihdr[9] = 2; ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
+		var parts = [new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]), llPngChunk("IHDR", ihdr),
+			llPngChunk("IDAT", new Uint8Array(z)), llPngChunk("IEND", new Uint8Array(0))];
+		var n = 0, p = 0;
+		parts.forEach(function (a) { n += a.length; });
+		var out = new Uint8Array(n);
+		parts.forEach(function (a) { out.set(a, p); p += a.length; });
+		return out;
+	});
+}
+/* RGBA canvas pixels (already opaque) to packed RGB */
+function llRgbFromRgba(d, w, h) {
+	var rgb = new Uint8Array(w * h * 3);
+	for (var i = 0, j = 0, n = w * h * 4; i < n; i += 4) { rgb[j++] = d[i]; rgb[j++] = d[i + 1]; rgb[j++] = d[i + 2]; }
+	return rgb;
+}
+/* LL_PNG_END */
+
+function llLoadImage(file) {
+	return new Promise(function (ok, bad) {
+		var u = URL.createObjectURL(file), im = new Image();
+		im.onload = function () { URL.revokeObjectURL(u); if (im.naturalWidth > 0 && im.naturalHeight > 0) ok(im); else bad(new Error("empty")); };
+		im.onerror = function () { URL.revokeObjectURL(u); bad(new Error("decode")); };
+		im.src = u;
+	});
+}
+/* Average colour of the picture's outer 1-pixel border (from a copy of at most 64 px; transparency counts as black) */
+function llBorderColor(im) {
+	var k = Math.min(1, 64 / Math.max(im.naturalWidth, im.naturalHeight));
+	var w = Math.max(2, Math.round(im.naturalWidth * k)), h = Math.max(2, Math.round(im.naturalHeight * k));
+	var c = document.createElement("canvas"); c.width = w; c.height = h;
+	var x = c.getContext("2d", { willReadFrequently: true });
+	x.fillStyle = "#000"; x.fillRect(0, 0, w, h);
+	x.imageSmoothingQuality = "high";
+	x.drawImage(im, 0, 0, w, h);
+	var d = x.getImageData(0, 0, w, h).data, r = 0, g = 0, b = 0, n = 0;
+	for (var yy = 0; yy < h; yy++) for (var xx = 0; xx < w; xx++) {
+		if (yy != 0 && yy != h - 1 && xx != 0 && xx != w - 1) continue;
+		var i = (yy * w + xx) * 4;
+		r += d[i]; g += d[i + 1]; b += d[i + 2]; n++;
+	}
+	return [Math.round(r / n), Math.round(g / n), Math.round(b / n)];
+}
+/* "contain" fit: the whole picture visible and centred, the rest filled with the border colour */
+function llFitCanvas(im, w, h, col) {
+	var c = document.createElement("canvas"); c.width = w; c.height = h;
+	var x = c.getContext("2d", { willReadFrequently: true });
+	x.fillStyle = "rgb(" + col.join(",") + ")"; x.fillRect(0, 0, w, h);
+	var s = Math.min(w / im.naturalWidth, h / im.naturalHeight);
+	var dw = Math.max(1, Math.round(im.naturalWidth * s)), dh = Math.max(1, Math.round(im.naturalHeight * s));
+	x.imageSmoothingEnabled = true;
+	x.imageSmoothingQuality = "high";
+	x.drawImage(im, Math.round((w - dw) / 2), Math.round((h - dh) / 2), dw, dh);
+	return c;
+}
+
+function llSplashState() {
+	return fetch("/cgi-bin/ll.cgi", { cache: "no-store" }).then(function (x) { return x.json(); }).then(function (j) {
+		var on = j.splash && j.splash.length > 0;
+		llSet("ll_splash", T(on ? "Custom" : "Default"));
+		return on;
+	}).catch(function () { llSet("ll_splash", "?"); return false; });
+}
+
+function llSplash() {
+	llHelp("div_splash", "Start screen image", "SPLASH_HELP");
+	var r = document.getElementById("div_splash");
+	if (!r) return;
+	llSplashState();
+	r.setAttribute("href", "javascript:;");
+	r.onclick = function (e) { e.preventDefault(); llSplashDialog(); };
+}
+
+function llSplashDialog() {
+	var ov = document.createElement("div");
+	ov.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;z-index:5000;background:rgba(0,0,0,.5);overflow:auto;padding:16px;box-sizing:border-box";
+	var box = document.createElement("div");
+	box.style.cssText = "background:#fff;border-radius:14px;max-width:440px;margin:0 auto;padding:16px;box-sizing:border-box;color:var(--ll-text)";
+	ov.appendChild(box);
+	var h = document.createElement("div");
+	h.style.cssText = "font-weight:650;font-size:1.05rem;margin-bottom:6px";
+	h.textContent = T("Start screen image");
+	var note = document.createElement("div");
+	note.className = "ll-note";
+	note.textContent = T("SPLASH_HELP");
+	var inp = document.createElement("input");
+	inp.type = "file"; inp.accept = "image/*";
+	inp.style.cssText = "width:100%;margin:6px 0";
+	var prev = document.createElement("div");
+	prev.style.cssText = "margin:6px 0;min-height:8px";
+	var sta = document.createElement("p");
+	sta.className = "ll-sta";
+	sta.style.cssText = "margin:8px 0;word-break:break-word";
+	var mk = function (label, cls, fn) {
+		var b = document.createElement("a");
+		b.href = "javascript:;"; b.className = "weui-btn " + cls; b.textContent = T(label);
+		b.onclick = function (e) { e.preventDefault(); if (!busy) fn(); };
+		return b;
+	};
+	var busy = false, canv = null;
+	var say = function (t, cls) { sta.innerHTML = ""; var s = document.createElement("span"); if (cls) s.className = cls; s.textContent = t; sta.appendChild(s); };
+	var fail = function (m) { busy = false; say("✕ " + m, "ll-bad"); };
+	var needCs = function () {
+		if (typeof CompressionStream != "undefined") return false;
+		say("✕ " + T("This browser cannot convert images; use a current Chrome, Safari or Firefox."), "ll-bad");
+		return true;
+	};
+	inp.onchange = function () {
+		canv = null; prev.innerHTML = ""; say("");
+		var f = inp.files && inp.files[0];
+		if (!f || needCs()) return;
+		llLoadImage(f).then(function (im) {
+			var col = llBorderColor(im);
+			canv = LL_SPLASH_SIZES.map(function (s) { return llFitCanvas(im, s[0], s[1], col); });
+			canv[0].style.cssText = "width:100%;height:auto;border-radius:8px;border:1px solid var(--ll-line);display:block";
+			prev.appendChild(canv[0]);
+		}).catch(function () { fail(T("This file cannot be read as a picture.")); });
+	};
+	var up = mk("Upload", "weui-btn_primary", function () {
+		if (needCs()) return;
+		if (!canv) { say(T("Choose a picture first."), "ll-bad"); return; }
+		busy = true;
+		var chain = Promise.resolve();
+		LL_SPLASH_SIZES.forEach(function (s, i) {
+			var name = s[0] + "x" + s[1];
+			chain = chain.then(function () {
+				say(T("Uploading {0} ({1}/{2}) …", [name, i + 1, LL_SPLASH_SIZES.length]));
+				var c = canv[i], d = c.getContext("2d").getImageData(0, 0, s[0], s[1]).data;
+				return llPngRgb(llRgbFromRgba(d, s[0], s[1]), s[0], s[1]);
+			}).then(function (png) {
+				if (png.length > LL_SPLASH_MAX) throw new Error(T("The converted picture is too large ({0} kB). Use a simpler picture, e.g. a logo on a plain background.", [Math.round(png.length / 1000)]));
+				return fetch("/cgi-bin/ll.cgi?img=" + name, { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: png });
+			}).then(function (x) { return x.json(); }).then(function (j) {
+				if (j.ok != 1) throw new Error(j.err || "?");
+			});
+		});
+		chain.then(function () {
+			busy = false; say("✓ " + T("Active after the adapter restarts"), "ll-ok");
+			llSet("ll_splash", T("Custom") + " · " + T("after restart"));
+		}).catch(function (e) { fail(T("Upload failed: {0}", [e && e.message ? e.message : e])); });
+	});
+	var rs = mk("Restore default", "weui-btn_default", function () {
+		busy = true; say(T("Please wait …"));
+		fetch("/cgi-bin/ll.cgi?img=reset").then(function (x) { return x.json(); }).then(function () {
+			busy = false; say("✓ " + T("Default restored. Active after the adapter restarts"), "ll-ok");
+			llSet("ll_splash", T("Default") + " · " + T("after restart"));
+		}).catch(function (e) { fail(T("Upload failed: {0}", [e && e.message ? e.message : e])); });
+	});
+	var cl = mk("Close", "weui-btn_default", function () { document.body.removeChild(ov); });
+	[h, note, inp, prev, sta, up, rs, cl].forEach(function (n) { box.appendChild(n); });
+	document.body.appendChild(ov);
 }
 
 /* No online check: a phone on the box Wi-Fi has no internet, so the page only links to the newest release. */

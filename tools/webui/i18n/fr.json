@@ -99,5 +99,21 @@
  "Hides the adapter's Bluetooth name, version and icons on the car screen while it waits for the phone. Useful with a custom background. Pair your phone first: the name is no longer shown.": "Masque sur l'écran de la voiture le nom Bluetooth, la version et les icônes de l'adaptateur pendant qu'il attend le téléphone. Utile avec un fond personnalisé. Associez d'abord le téléphone : le nom n'est plus affiché.",
  "CLEAN_ON": "Masque sur l'écran de la voiture le nom Bluetooth, la version et les icônes de l'adaptateur. Pris en compte au redémarrage de l'adaptateur : débranchez-le puis rebranchez-le. Associez d'abord le téléphone, le nom n'est plus affiché.",
  "CLEAN_OFF": "Réaffiche sur l'écran de la voiture le nom Bluetooth, la version et les icônes. Pris en compte au redémarrage de l'adaptateur : débranchez-le puis rebranchez-le.",
- "after restart": "après redémarrage"
+ "after restart": "après redémarrage",
+ "Start screen image": "Image de l'écran de démarrage",
+ "SPLASH_HELP": "Affiche votre propre image sur l'écran de la voiture pendant que l'adaptateur attend le téléphone. L'image est ajustée automatiquement à l'écran de la voiture (elle reste entièrement visible). Utilisez un logo simple et sombre. Combinez-la avec Écran de démarrage épuré pour masquer le nom Bluetooth. Associez d'abord votre téléphone. Prend effet après le redémarrage de l'adaptateur : débranchez-le et rebranchez-le.",
+ "Custom": "Personnalisée",
+ "Default": "Par défaut",
+ "Upload": "Envoyer",
+ "Restore default": "Rétablir par défaut",
+ "Close": "Fermer",
+ "Choose a picture first.": "Choisissez d'abord une image.",
+ "This browser cannot convert images; use a current Chrome, Safari or Firefox.": "Ce navigateur ne peut pas convertir les images ; utilisez une version récente de Chrome, Safari ou Firefox.",
+ "This file cannot be read as a picture.": "Ce fichier ne peut pas être lu comme une image.",
+ "Uploading {0} ({1}/{2}) …": "Envoi de {0} ({1}/{2}) …",
+ "The converted picture is too large ({0} kB). Use a simpler picture, e.g. a logo on a plain background.": "L'image convertie est trop volumineuse ({0} ko). Utilisez une image plus simple, par ex. un logo sur fond uni.",
+ "Upload failed: {0}": "Échec de l'envoi : {0}",
+ "Active after the adapter restarts": "Prend effet après le redémarrage de l'adaptateur",
+ "Default restored. Active after the adapter restarts": "Image par défaut rétablie. Prend effet après le redémarrage de l'adaptateur",
+ "Please wait …": "Veuillez patienter …"
 }

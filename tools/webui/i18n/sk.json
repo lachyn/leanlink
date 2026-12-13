@@ -99,5 +99,21 @@
  "Hides the adapter's Bluetooth name, version and icons on the car screen while it waits for the phone. Useful with a custom background. Pair your phone first: the name is no longer shown.": "Skryje na displeji auta Bluetooth názov, verziu a ikony adaptéra, kým čaká na telefón. Hodí sa s vlastným pozadím. Telefón najprv spárujte: názov sa už nezobrazuje.",
  "CLEAN_ON": "Skryje na displeji auta Bluetooth názov, verziu a ikony adaptéra. Prejaví sa po reštarte adaptéra: odpojte ho a znova zapojte. Telefón najprv spárujte, názov sa už nezobrazuje.",
  "CLEAN_OFF": "Na displeji auta sa znova zobrazí Bluetooth názov, verzia a ikony. Prejaví sa po reštarte adaptéra: odpojte ho a znova zapojte.",
- "after restart": "po reštarte"
+ "after restart": "po reštarte",
+ "Start screen image": "Obrázok úvodnej obrazovky",
+ "SPLASH_HELP": "Zobrazí na displeji auta vlastný obrázok, kým adaptér čaká na telefón. Obrázok sa sám prispôsobí displeju auta (zostane viditeľný celý). Použite jednoduché tmavé logo. Na skrytie Bluetooth názvu ho skombinujte s voľbou Čistá úvodná obrazovka. Telefón najprv spárujte. Prejaví sa po reštarte adaptéra: odpojte ho a znova zapojte.",
+ "Custom": "Vlastný",
+ "Default": "Predvolený",
+ "Upload": "Nahrať",
+ "Restore default": "Obnoviť predvolený",
+ "Close": "Zavrieť",
+ "Choose a picture first.": "Najprv vyberte obrázok.",
+ "This browser cannot convert images; use a current Chrome, Safari or Firefox.": "Tento prehliadač nevie obrázky konvertovať; použite aktuálny Chrome, Safari alebo Firefox.",
+ "This file cannot be read as a picture.": "Tento súbor sa nedá prečítať ako obrázok.",
+ "Uploading {0} ({1}/{2}) …": "Nahrávam {0} ({1}/{2}) …",
+ "The converted picture is too large ({0} kB). Use a simpler picture, e.g. a logo on a plain background.": "Konvertovaný obrázok je príliš veľký ({0} kB). Použite jednoduchší obrázok, napr. logo na jednofarebnom pozadí.",
+ "Upload failed: {0}": "Nahrávanie zlyhalo: {0}",
+ "Active after the adapter restarts": "Prejaví sa po reštarte adaptéra",
+ "Default restored. Active after the adapter restarts": "Predvolený obrázok obnovený. Prejaví sa po reštarte adaptéra",
+ "Please wait …": "Čakajte …"
 }

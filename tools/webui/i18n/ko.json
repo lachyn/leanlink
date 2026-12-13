@@ -99,5 +99,21 @@
  "Hides the adapter's Bluetooth name, version and icons on the car screen while it waits for the phone. Useful with a custom background. Pair your phone first: the name is no longer shown.": "휴대폰을 기다리는 동안 차량 화면에 어댑터의 블루투스 이름, 버전, 아이콘을 표시하지 않습니다. 사용자 지정 배경과 함께 쓰면 좋습니다. 이름이 더 이상 표시되지 않으므로 먼저 휴대폰을 페어링하세요.",
  "CLEAN_ON": "차량 화면에 어댑터의 블루투스 이름, 버전, 아이콘을 표시하지 않습니다. 어댑터를 다시 시작하면 적용됩니다. 뽑았다가 다시 꽂으세요. 이름이 더 이상 표시되지 않으므로 먼저 휴대폰을 페어링하세요.",
  "CLEAN_OFF": "차량 화면에 블루투스 이름, 버전, 아이콘이 다시 표시됩니다. 어댑터를 다시 시작하면 적용됩니다. 뽑았다가 다시 꽂으세요.",
- "after restart": "재시작 후"
+ "after restart": "재시작 후",
+ "Start screen image": "시작 화면 이미지",
+ "SPLASH_HELP": "어댑터가 휴대전화를 기다리는 동안 차량 화면에 원하는 이미지를 표시합니다. 이미지는 차량 화면에 맞게 자동으로 조정됩니다(전체가 보입니다). 단순하고 어두운 로고 이미지를 사용하세요. 블루투스 이름을 숨기려면 '깔끔한 시작 화면'과 함께 사용하세요. 먼저 휴대전화를 페어링하세요. 어댑터를 다시 시작한 후 적용됩니다(뽑았다가 다시 꽂으세요).",
+ "Custom": "사용자 지정",
+ "Default": "기본값",
+ "Upload": "업로드",
+ "Restore default": "기본값 복원",
+ "Close": "닫기",
+ "Choose a picture first.": "먼저 이미지를 선택하세요.",
+ "This browser cannot convert images; use a current Chrome, Safari or Firefox.": "이 브라우저는 이미지를 변환할 수 없습니다. 최신 Chrome, Safari 또는 Firefox를 사용하세요.",
+ "This file cannot be read as a picture.": "이 파일을 이미지로 읽을 수 없습니다.",
+ "Uploading {0} ({1}/{2}) …": "{0} 업로드 중 ({1}/{2}) …",
+ "The converted picture is too large ({0} kB). Use a simpler picture, e.g. a logo on a plain background.": "변환된 이미지가 너무 큽니다({0} kB). 단색 배경 위의 로고처럼 더 단순한 이미지를 사용하세요.",
+ "Upload failed: {0}": "업로드 실패: {0}",
+ "Active after the adapter restarts": "어댑터를 다시 시작한 후 적용됩니다",
+ "Default restored. Active after the adapter restarts": "기본값을 복원했습니다. 어댑터를 다시 시작한 후 적용됩니다",
+ "Please wait …": "잠시만 기다리세요 …"
 }

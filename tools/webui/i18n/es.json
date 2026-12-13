@@ -99,5 +99,21 @@
  "Hides the adapter's Bluetooth name, version and icons on the car screen while it waits for the phone. Useful with a custom background. Pair your phone first: the name is no longer shown.": "Oculta en la pantalla del coche el nombre Bluetooth, la versión y los iconos del adaptador mientras espera al teléfono. Útil con un fondo propio. Empareje primero el teléfono: el nombre ya no se muestra.",
  "CLEAN_ON": "Oculta en la pantalla del coche el nombre Bluetooth, la versión y los iconos del adaptador. Se aplica al reiniciar el adaptador: desconéctelo y vuelva a conectarlo. Empareje primero el teléfono, el nombre ya no se muestra.",
  "CLEAN_OFF": "Vuelve a mostrar en la pantalla del coche el nombre Bluetooth, la versión y los iconos. Se aplica al reiniciar el adaptador: desconéctelo y vuelva a conectarlo.",
- "after restart": "tras reiniciar"
+ "after restart": "tras reiniciar",
+ "Start screen image": "Imagen de la pantalla de inicio",
+ "SPLASH_HELP": "Muestra tu propia imagen en la pantalla del coche mientras el adaptador espera al teléfono. La imagen se ajusta sola a la pantalla del coche (se ve entera). Usa un logotipo sencillo y oscuro. Combínala con Pantalla de inicio limpia para ocultar el nombre Bluetooth. Empareja primero el teléfono. Se aplica tras reiniciar el adaptador: desconéctalo y vuelve a conectarlo.",
+ "Custom": "Personalizada",
+ "Default": "Predeterminada",
+ "Upload": "Subir",
+ "Restore default": "Restaurar predeterminada",
+ "Close": "Cerrar",
+ "Choose a picture first.": "Elige primero una imagen.",
+ "This browser cannot convert images; use a current Chrome, Safari or Firefox.": "Este navegador no puede convertir imágenes; usa una versión actual de Chrome, Safari o Firefox.",
+ "This file cannot be read as a picture.": "Este archivo no se puede leer como imagen.",
+ "Uploading {0} ({1}/{2}) …": "Subiendo {0} ({1}/{2}) …",
+ "The converted picture is too large ({0} kB). Use a simpler picture, e.g. a logo on a plain background.": "La imagen convertida es demasiado grande ({0} kB). Usa una imagen más sencilla, p. ej. un logotipo sobre fondo liso.",
+ "Upload failed: {0}": "Error al subir: {0}",
+ "Active after the adapter restarts": "Se aplica tras reiniciar el adaptador",
+ "Default restored. Active after the adapter restarts": "Imagen predeterminada restaurada. Se aplica tras reiniciar el adaptador",
+ "Please wait …": "Espera …"
 }

@@ -28,6 +28,7 @@ Some options appear only on some models (the page hides what your model does not
 - [CarPlay GPS source](#carplay-gps-source)
 - [Android Auto certificate](#android-auto-certificate)
 - [Clean start screen](#clean-start-screen)
+- [Start screen image](#start-screen-image)
 - [Unit Type](#unit-type)
 - [Restore factory settings](#restore-factory-settings)
 - [Android Auto or CarPlay?](#android-auto-or-carplay)
@@ -46,6 +47,7 @@ Some options appear only on some models (the page hides what your model does not
 | CarPlay GPS source | Car GPS, Phone GPS only | The position in CarPlay maps jumps |
 | Android Auto certificate | Cloud (default), Built-in | Android Auto stops starting |
 | Clean start screen | Off (default), On | You use a custom background and do not want the adapter's name, version and icons on the car screen |
+| Start screen image | Default, Custom | You want your own picture (e.g. a car logo) on the car screen while the adapter waits for the phone |
 | Unit Type | Default, Ford SYNC 2.0 | Only for a Ford SYNC 2.0 head unit with CarPlay |
 | Restore factory settings | | Pairing problems; after the first install |
 
@@ -163,6 +165,35 @@ settings: Everything*.
 **Pair your phone first**: with the option on, the adapter's Bluetooth name is no longer shown on the car screen.
 Idea and first test on ly5140: [issue #1](https://github.com/lachyn/leanlink/issues/1). Confidence: **verified**
 on ly5140 by the reporter (with hand-edited files); other models use the same method.
+
+## Start screen image
+
+Shows your own picture on the car screen while the adapter waits for the phone, in Android Auto and CarPlay
+mode. On the settings page open *Start screen image*, pick a picture, check the preview and press *Upload*.
+*Restore default* brings back the LeanLink screens.
+
+| Value | What it does |
+|---|---|
+| **Default** | The LeanLink start screens. |
+| Custom | Your picture is used at the next start. |
+
+The browser converts the picture for you: it is fitted to the car screen (the whole picture stays visible and
+centred, the rest is filled with the average colour of the picture's edge) and saved as three PNG files for the
+three screen sizes (1024x480, 800x480, 768x884). The same picture is used for Android Auto and CarPlay. The
+converter needs a current Chrome, Safari or Firefox. A simple dark logo picture works best; a photo may be too
+large (the limit is 700 kB per converted file) and is rejected.
+
+Combine it with *Clean start screen* to hide the adapter's Bluetooth name on top of your picture, and **pair your
+phone first**. The change **does not restart the adapter**; it takes effect the next time the adapter starts
+(unplug it and plug it in again).
+
+It is not a vendor setting: the files are stored as `/mnt/UDISK/ll_splash/<WxH>.png` through
+`POST /cgi-bin/ll.cgi?img=<WxH>`; the script accepts only a non-interlaced 8-bit RGB PNG of exactly that size (the
+video decoder freezes on indexed colour or a wrong size, see [issue #1](https://github.com/lachyn/leanlink/issues/1)).
+`/cgi-bin/ll.cgi?img=reset` deletes them; `/cgi-bin/ll.cgi` reports `{"clean":0,"splash":["1024x480"]}`. The start
+script uses a file instead of the vendor's `<WxH>.png` and `cp_<WxH>.png` if it exists. The pictures survive
+updates and are removed by *Restore factory settings: Everything*. Confidence: **tested in a browser and with the
+upload script on a PC; not yet confirmed on an adapter**.
 
 ## Unit Type
 

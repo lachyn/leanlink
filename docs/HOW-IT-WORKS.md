@@ -43,6 +43,9 @@
   The vendor font stays as a valid but empty TrueType font and the two icons become transparent PNGs of the same
   size, because deleting the font breaks CarPlay (black screen). The start script swaps them in when
   `/mnt/UDISK/ll_clean_splash` exists; the web page sets that file through `cgi-bin/ll.cgi`.
+- **Start screen image (optional):** the settings page converts a picked picture in the browser to 8-bit RGB PNGs of the three
+  car screen sizes and uploads them through `cgi-bin/ll.cgi` to `/mnt/UDISK/ll_splash/<WxH>.png` (the script checks the PNG header);
+  the start script uses them instead of the vendor `<WxH>.png` / `cp_<WxH>.png` (symlinks in Android Auto, copies in CarPlay).
 
 ### Disabled on purpose
 

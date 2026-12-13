@@ -99,5 +99,21 @@
  "Hides the adapter's Bluetooth name, version and icons on the car screen while it waits for the phone. Useful with a custom background. Pair your phone first: the name is no longer shown.": "Ukrywa na ekranie samochodu nazwę Bluetooth, wersję i ikony adaptera, gdy czeka na telefon. Przydatne z własnym tłem. Najpierw sparuj telefon: nazwa nie jest już wyświetlana.",
  "CLEAN_ON": "Ukrywa na ekranie samochodu nazwę Bluetooth, wersję i ikony adaptera. Zadziała po restarcie adaptera: odłącz go i podłącz ponownie. Najpierw sparuj telefon, nazwa nie jest już wyświetlana.",
  "CLEAN_OFF": "Nazwa Bluetooth, wersja i ikony znów będą widoczne na ekranie samochodu. Zadziała po restarcie adaptera: odłącz go i podłącz ponownie.",
- "after restart": "po restarcie"
+ "after restart": "po restarcie",
+ "Start screen image": "Obraz ekranu startowego",
+ "SPLASH_HELP": "Wyświetla na ekranie samochodu własny obraz, gdy adapter czeka na telefon. Obraz jest automatycznie dopasowywany do ekranu samochodu (widać go w całości). Użyj prostego, ciemnego logo. Połącz z opcją Czysty ekran startowy, aby ukryć nazwę Bluetooth. Najpierw sparuj telefon. Zadziała po ponownym uruchomieniu adaptera: odłącz go i podłącz ponownie.",
+ "Custom": "Własny",
+ "Default": "Domyślny",
+ "Upload": "Wyślij",
+ "Restore default": "Przywróć domyślny",
+ "Close": "Zamknij",
+ "Choose a picture first.": "Najpierw wybierz obraz.",
+ "This browser cannot convert images; use a current Chrome, Safari or Firefox.": "Ta przeglądarka nie potrafi konwertować obrazów; użyj aktualnej przeglądarki Chrome, Safari lub Firefox.",
+ "This file cannot be read as a picture.": "Tego pliku nie można odczytać jako obrazu.",
+ "Uploading {0} ({1}/{2}) …": "Wysyłanie {0} ({1}/{2}) …",
+ "The converted picture is too large ({0} kB). Use a simpler picture, e.g. a logo on a plain background.": "Skonwertowany obraz jest za duży ({0} kB). Użyj prostszego obrazu, np. logo na jednolitym tle.",
+ "Upload failed: {0}": "Wysyłanie nie powiodło się: {0}",
+ "Active after the adapter restarts": "Zadziała po ponownym uruchomieniu adaptera",
+ "Default restored. Active after the adapter restarts": "Przywrócono obraz domyślny. Zadziała po ponownym uruchomieniu adaptera",
+ "Please wait …": "Proszę czekać …"
 }

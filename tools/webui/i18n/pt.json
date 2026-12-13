@@ -99,5 +99,21 @@
  "Hides the adapter's Bluetooth name, version and icons on the car screen while it waits for the phone. Useful with a custom background. Pair your phone first: the name is no longer shown.": "Oculta no ecrã do carro o nome Bluetooth, a versão e os ícones do adaptador enquanto espera pelo telemóvel. Útil com um fundo personalizado. Emparelhe primeiro o telemóvel: o nome deixa de ser mostrado.",
  "CLEAN_ON": "Oculta no ecrã do carro o nome Bluetooth, a versão e os ícones do adaptador. Tem efeito depois de o adaptador reiniciar: desligue-o e ligue-o de novo. Emparelhe primeiro o telemóvel, o nome deixa de ser mostrado.",
  "CLEAN_OFF": "Volta a mostrar no ecrã do carro o nome Bluetooth, a versão e os ícones. Tem efeito depois de o adaptador reiniciar: desligue-o e ligue-o de novo.",
- "after restart": "após reiniciar"
+ "after restart": "após reiniciar",
+ "Start screen image": "Imagem do ecrã inicial",
+ "SPLASH_HELP": "Mostra uma imagem sua no ecrã do carro enquanto o adaptador espera pelo telemóvel. A imagem é ajustada automaticamente ao ecrã do carro (fica totalmente visível). Use um logótipo simples e escuro. Combine com Ecrã inicial limpo para ocultar o nome Bluetooth. Emparelhe primeiro o telemóvel. Tem efeito depois de reiniciar o adaptador: desligue-o e volte a ligá-lo.",
+ "Custom": "Personalizada",
+ "Default": "Predefinida",
+ "Upload": "Enviar",
+ "Restore default": "Repor predefinida",
+ "Close": "Fechar",
+ "Choose a picture first.": "Escolha primeiro uma imagem.",
+ "This browser cannot convert images; use a current Chrome, Safari or Firefox.": "Este navegador não consegue converter imagens; use uma versão atual do Chrome, Safari ou Firefox.",
+ "This file cannot be read as a picture.": "Este ficheiro não pode ser lido como imagem.",
+ "Uploading {0} ({1}/{2}) …": "A enviar {0} ({1}/{2}) …",
+ "The converted picture is too large ({0} kB). Use a simpler picture, e.g. a logo on a plain background.": "A imagem convertida é demasiado grande ({0} kB). Use uma imagem mais simples, p. ex. um logótipo sobre fundo liso.",
+ "Upload failed: {0}": "Falha no envio: {0}",
+ "Active after the adapter restarts": "Tem efeito depois de reiniciar o adaptador",
+ "Default restored. Active after the adapter restarts": "Imagem predefinida reposta. Tem efeito depois de reiniciar o adaptador",
+ "Please wait …": "Aguarde …"
 }

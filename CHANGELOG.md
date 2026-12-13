@@ -3,6 +3,12 @@
 Release images and checksums: <https://github.com/lachyn/leanlink/releases>. Versions are the build number the
 adapter shows (*Build Number* `<version>.<project>.2.LL`).
 
+## Unreleased
+
+- **Start screen image.** New row on the settings page: pick a picture and the browser converts it (fitted to the
+  car screen, 8-bit RGB PNG) and uploads it for the Android Auto and CarPlay start screens; *Restore default*
+  removes it. Takes effect after the adapter restarts; combine with *Clean start screen* (issue #1, part 1).
+
 ## 26122222-LL
 
 - **Clean start screen (optional, off by default).** New switch on the settings page: hides the adapter's
