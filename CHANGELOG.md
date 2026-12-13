@@ -7,7 +7,8 @@ adapter shows (*Build Number* `<version>.<project>.2.LL`).
 
 - **ly5140 (Mini Cube 3.0) is built on the vendor's newer firmware `26120715.5140.2`** (December 2026): CarPlay
   libraries updated, a renewed Android Auto certificate; the Android Auto program itself is unchanged. The start
-  script unpacks the vendor's new second CarPlay package. ly6071 stays on `26101215.6071.2` (no newer stable).
+  script unpacks the vendor's new second CarPlay package. ly6071 stays on `26101215.6071.2` (no newer stable) but
+  gets the same renewed Android Auto certificate (valid until February 2027) from the vendor's test build.
 - **Start screen image.** New row on the settings page: pick a picture and the browser converts it (fitted to the
   car screen, 8-bit RGB PNG) and uploads it for the Android Auto and CarPlay start screens; *Restore default*
   removes it. Takes effect after the adapter restarts; combine with *Clean start screen* (issue #1, part 1).

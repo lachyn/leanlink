@@ -65,6 +65,7 @@ class ModelProfile:
     patched_appver: str
     stock_relpath: str
     out_relpath: str
+    cert_relpath: str = ""  # optional vendor OTA whose app/raa.crt (Android Auto certificate) replaces the stock one
 
 
 PROFILES: dict[str, ModelProfile] = {
@@ -78,6 +79,9 @@ PROFILES: dict[str, ModelProfile] = {
         patched_appver="26122222.6071.2.LL",
         stock_relpath="stock/update_26101215.6071.2.img",
         out_relpath="build/update_aa_fixed.img",
+        # No newer stable firmware for ly6071 yet; take only the renewed Android Auto certificate (valid until
+        # 2027-02-03 instead of 2026-12-23) from the vendor's test build. raaservice is identical in both.
+        cert_relpath="stock/test_26123014.6071.2.img",
     ),
     "5140": ModelProfile(
         model_id="5140",
@@ -881,6 +885,17 @@ def build_for_profile(profile: ModelProfile, stock_img: Path, out_img: Path, rep
             if web in path.parents and path.suffix in (".html", ".css", ".json") or path.name == "weui.min.js":
                 left = _re.findall(r"[\u4e00-\u9fff]", data.decode("utf-8", "ignore"))
                 assert not left, f"Chinese text left in {path.name}: {left[:5]}"
+        if profile.cert_relpath:
+            cert_img = BASE / profile.cert_relpath
+            cert_arc = lo.CpioArchive.parse(lo.unwrap_envelope(lo.decrypt(cert_img.read_bytes())))
+            lo.validate_sw_description(cert_arc.member("sw-description"), profile.ly_project)
+            cert_sqfs = ws / "cert.sqfs"
+            cert_sqfs.write_bytes(cert_arc.member("customer"))
+            crt = subprocess.run(["unsquashfs", "-cat", str(cert_sqfs), "app/raa.crt"], capture_output=True, check=True).stdout
+            target = root / "app" / "raa.crt"
+            assert target.is_file() and len(crt) > 16 and crt[:16].isdigit() and crt[:8] >= target.read_bytes()[:8], "unexpected raa.crt in " + str(cert_img)
+            replacements[target] = (crt, target.stat().st_mode & 0o777)
+            print(f"Android Auto certificate from {cert_img.name}: valid-until field {crt[:8].decode('ascii', 'replace')}")
         for png in sorted(SPLASH_DIR.glob("*.png")):
             target = root / "app" / "logo" / png.name
             if target.is_file():

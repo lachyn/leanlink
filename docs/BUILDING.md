@@ -64,14 +64,18 @@ image names the version currently offered:
 curl -s https://cpbox-abroad.oss-us-west-1.aliyuncs.com/5140/version.json     # "appver": "26120715.5140.2"
 curl -o stock/update_26120715.5140.2.img https://cpbox-abroad.oss-us-west-1.aliyuncs.com/5140/update.img
 curl -o stock/update_26101215.6071.2.img https://cpbox-abroad.oss-us-west-1.aliyuncs.com/6071/update.img
+curl -o stock/test_26123014.6071.2.img https://cpbox-abroad.oss-us-west-1.aliyuncs.com/6071/test.img
 sha256sum stock/*.img
 ```
 
-LeanLink is built and tested against exactly these stock versions:
+LeanLink is built and tested against exactly these stock versions. For ly6071 there is no newer stable firmware yet;
+the builder takes only the renewed Android Auto certificate `app/raa.crt` (valid until 2027-02-03 instead of
+2026-12-23) from the vendor's test build `26123014.6071.2`, whose Android Auto program is identical:
 
 | File | Size | SHA-256 |
 |---|---|---|
 | `update_26101215.6071.2.img` | 6,676,525 | `02d082a3463604af51f055049cb95a2f8baba13b105e80c758c6893d6c18c220` |
+| `test_26123014.6071.2.img` | 6,748,205 | `6cee02852900af1f96b10163d9fe948a0229512969ceb227cc2489e1ea17e8a3` |
 | `update_26120715.5140.2.img` | 6,987,821 | `927145ec555cdd81eeb46869228b55db9bae4e8e328fabbd8e2d18bdba2ff7b3` |
 
 If `version.json` offers a newer version than the one above, the vendor has changed the firmware. The builder
