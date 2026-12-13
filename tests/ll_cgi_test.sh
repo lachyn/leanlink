@@ -48,6 +48,8 @@ chk "stored in logo, not UDISK" '^1024x480.jpg 768x884.jpg 800x480.jpg$' "$(ls $
 chk "UDISK has no pictures" '^$' "$(ls -A $U)"
 cmp -s $L/ll_splash/1024x480.jpg $W/ok1024 && chk "stored identical" . ok || chk "stored identical" . BAD
 chk "status incl. free_kb" '"splash":\["1024x480","800x480","768x884"\],"free_kb":[0-9]+' "$(run GET '' '')"
+SKB=$(( ( $(sz ok1024) + $(sz ok800) + $(sz ok768) + 1023 ) / 1024 ))
+chk "status splash_kb = total of the jpgs (rounded up)" "\"splash_kb\":$SKB," "$(run GET '' '')"
 chk "wrong size (800x480 as 1024x480)" 'not a JPEG of this size' "$(run POST img=1024x480 $(sz wrong) $W/wrong)"
 chk "wrong size (1024x480 as 768x884)" 'not a JPEG of this size' "$(run POST img=768x884 $(sz ok1024) $W/ok1024)"
 chk "PNG rejected" 'not a JPEG"' "$(run POST img=1024x480 $(sz notjpg.png) $W/notjpg.png)"
@@ -82,10 +84,18 @@ mkdir -p $L/ll_splash; echo x > $L/ll_splash/.up.123
 chk "leftover .up.* removed" '"ok":1' "$(run POST img=768x884 $(sz ok768) $W/ok768)"; chk "  gone" '^0$' "$(ls -A $L/ll_splash | grep -c '^\.up')"
 # free space reserve: avail*1024 - CL must stay >= 64 KB
 CL=$(sz ok1024); A=$(( (CL + 65535) / 1024 ))
+rm -f "$L/ll_splash/1024x480.jpg"
 mk "df() { echo hdr; echo \"x 9 9 $A 9% /\"; }"
 chk "reserve violated by 1 byte -> no space" 'no space"' "$(run POST img=1024x480 $CL $W/ok1024)"
 mk "df() { echo hdr; echo \"x 9 9 $((A+1)) 9% /\"; }"
 chk "reserve satisfied -> ok" '"ok":1' "$(run POST img=1024x480 $CL $W/ok1024)"
+# replacing an existing file: its size counts as available (old 1024x480.jpg = OLDB bytes, new upload NEWB bytes)
+OLDB=$(sz ok1024); NEWB=$(sz red.jpg); rm -rf "$L/ll_splash"; mkdir -p "$L/ll_splash"; cp "$W/ok1024" "$L/ll_splash/1024x480.jpg"
+A=$(( (NEWB + 65535) / 1024 ))   # A*1024 - NEWB < 64 KB, but with the old file it is enough
+[ $(( A * 1024 + OLDB - NEWB )) -ge 65536 ] || echo "test setup: old file too small"
+mk "df() { echo hdr; echo \"x 9 9 $A 9% /\"; }"
+chk "no existing file of that size -> no space" 'no space"' "$(run POST img=768x884 $NEWB $W/red.jpg)"
+chk "replace: below need+reserve alone, ok with old file" '"ok":1' "$(run POST img=1024x480 $NEWB $W/red.jpg)"
 mk "df() { echo hdr; echo \"x 9 9 304 9% /\"; }"
 chk "304 KB free, 249 KB file -> no space" 'no space"' "$(run POST img=1024x480 $(sz mid) $W/mid)"
 mk "df() { echo hdr; echo \"x 9 9 304 9% /\"; }"

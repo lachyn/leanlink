@@ -33,7 +33,8 @@ run() { # branch
 setup
 mkj $R/mnt/logo/ll_splash/1024x480.jpg 1024x480; mkj $R/mnt/logo/ll_splash/800x480.jpg 800x480; mkj $R/mnt/logo/ll_splash/768x884.jpg 768x884
 out=$(run aa)
-chk "AA: log line with elapsed time" 'start screen 1024x480 decoded in [0-9]+ s' "$out"
+chk "AA: log line, no clock arithmetic" 'start screen 1024x480 done' "$out"
+chk "no date +%s in lyLink.sh boot decode" '^0$' "$(grep -c 'date +%s' "$W/lyLink.sh")"
 for s in 1024x480 800x480 768x884; do
   chk "AA: bmp $s is a 24-bit BMP" "${s%x*} x ${s#*x} x 24" "$(file -b $R/tmp/ll_splash/$s.bmp)"
   chk "AA: raaui/$s.png -> bmp" "ll_splash/$s.bmp" "$(readlink $R/tmp/raaui/$s.png)"
@@ -45,8 +46,10 @@ chk "AA: no .tmp left" '^0$' "$(ls $R/tmp/ll_splash | grep -c tmp)"
 setup; mkj $R/mnt/logo/ll_splash/800x480.jpg 800x480
 head -c 5000 $R/mnt/logo/ll_splash/800x480.jpg > $R/mnt/logo/ll_splash/1024x480.jpg   # corrupt
 out=$(run cp)
-chk "CP: good size copied as bmp" '800 x 480 x 24' "$(file -b $R/tmp/app/logo/800x480.png)"
-chk "CP: cp_800x480 copied" '800 x 480 x 24' "$(file -b $R/tmp/app/logo/cp_800x480.png)"
+chk "CP: good size is a symlink to the bmp" 'll_splash/800x480.bmp$' "$(readlink $R/tmp/app/logo/800x480.png)"
+chk "CP: cp_800x480 is a symlink to the bmp" 'll_splash/800x480.bmp$' "$(readlink $R/tmp/app/logo/cp_800x480.png)"
+chk "CP: symlink resolves to a 24-bit BMP" '800 x 480 x 24' "$(file -L -b $R/tmp/app/logo/800x480.png)"
+chk "CP: stock file of vendor logo dir untouched" '^STOCK$' "$(cat $R/work/logo/800x480.png)"
 chk "CP: corrupt JPEG -> stock stays" '^STOCK$' "$(cat $R/tmp/app/logo/1024x480.png)"
 chk "CP: corrupt JPEG -> no bmp, no tmp" '^0$' "$(ls $R/tmp/ll_splash | grep -c 1024)"
 chk "CP: missing size -> stock stays" '^STOCK$' "$(cat $R/tmp/app/logo/768x884.png)"
@@ -57,7 +60,8 @@ setup; echo LEGACY > $R/mnt/logo/ll_splash/800x480.png
 run aa >/dev/null
 chk "AA: legacy PNG still linked" 'mnt/logo/ll_splash/800x480.png' "$(readlink $R/tmp/raaui/800x480.png)"
 setup; echo LEGACY > $R/mnt/logo/ll_splash/800x480.png; run cp >/dev/null
-chk "CP: legacy PNG still copied" '^LEGACY$' "$(cat $R/tmp/app/logo/800x480.png)"
+chk "CP: legacy PNG linked, not copied" 'mnt/logo/ll_splash/800x480.png$' "$(readlink $R/tmp/app/logo/800x480.png)"
+chk "CP: legacy PNG content" '^LEGACY$' "$(cat $R/tmp/app/logo/800x480.png)"
 setup; out=$(run aa)
 chk "AA: no pictures -> nothing decoded" '^$' "$out"
 echo; [ $FAILS = 0 ] && echo "ALL PASSED" || { echo "$FAILS FAILED"; exit 1; }

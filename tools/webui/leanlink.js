@@ -181,13 +181,18 @@ function llPick(key, opts, vals, notes, title, restart, before) {
 		var text = (notes && notes[i] ? T(notes[i]) + " " : "") + (restart === false ? "" : T("RESTART"));
 		llAsk(T(title || "Change setting") + ": " + T(opts[i]), text, function () {
 			llSet(key, restart === false ? T(opts[i]) : T("{0} · restarting…", [T(opts[i])]));
-			/* before(v): optional promise run first, errors ignored */
+			/* before(v): optional promise run first; if it fails the setting is NOT sent */
 			var pre = before ? before(v) : null;
-			Promise.resolve(pre).catch(function () {}).then(function () {
+			Promise.resolve(pre).then(function () {
 				return fetch("/cgi-bin/index.cgi?id=set&" + key + "=" + v);
+			}, function (e) {
+				var m = T("failed ({0})", [e && e.message ? e.message : e]);
+				llSet(key, m);
+				if (typeof weui != "undefined" && weui.alert) weui.alert(m); else alert(m);
+				return Promise.reject(null);
 			}).then(function (r) { return r.json(); }).then(function (j) {
 				llSet(key, j.code == 0 ? T(opts[i]) : T("failed ({0})", [j.code]));
-			}).catch(function () { llSet(key, T(opts[i])); });
+			}).catch(function (e) { if (e !== null) llSet(key, T(opts[i])); });
 		});
 	});
 }
@@ -234,7 +239,7 @@ function llSettings(j) {
 				"Also resets the settings on this page to their defaults and removes the custom start screen picture. LeanLink stays installed. The box restarts; pair your phone again afterwards."],
 				"Restore factory settings", false,
 				/* Everything also removes the custom start screen picture (before the vendor wipe) */
-				function (v) { return v == 2 ? fetch("/cgi-bin/ll.cgi?img=reset", { cache: "no-store" }).then(function () { return fetch("/cgi-bin/ll.cgi?clean=0", { cache: "no-store" }); }) : null; });
+				function (v) { return v == 2 ? llCgiRetry("img=reset").then(function () { return llCgiRetry("clean=0"); }) : null; });
 		};
 	}
 
@@ -358,12 +363,34 @@ function llFitCanvas(im, w, h, col) {
 	return c;
 }
 
-var llFreeKb = null;
+/* ll.cgi mutating request with retries: the CGI answers {"ok":0,"err":"busy"} while another request holds its lock.
+   Resolves with the JSON answer, rejects (Error with the CGI's message) if it still fails after 3 tries. */
+function llCgiRetry(query) {
+	var n = 0;
+	function go() {
+		n++;
+		return fetch("/cgi-bin/ll.cgi?" + query, { cache: "no-store" }).then(function (x) {
+			if (!x.ok) throw new Error("HTTP " + x.status);
+			return x.json();
+		}).then(function (j) {
+			if (j && j.ok === 0) throw new Error(j.err || "?");
+			return j;
+		}).catch(function (e) {
+			if (n >= 3) throw e;
+			return new Promise(function (r) { setTimeout(r, 1500); }).then(go);
+		});
+	}
+	return go();
+}
+
+var llFreeKb = null, llSplashKb = 0, llSplashHave = [];
 function llSplashState() {
 	return fetch("/cgi-bin/ll.cgi", { cache: "no-store" }).then(function (x) { return x.json(); }).then(function (j) {
 		var on = j.splash && j.splash.length > 0;
 		llSet("ll_splash", T(on ? "Custom" : "Default"));
 		if (typeof j.free_kb == "number") llFreeKb = j.free_kb;
+		llSplashKb = typeof j.splash_kb == "number" ? j.splash_kb : 0;
+		llSplashHave = j.splash || [];
 		return on;
 	}).catch(function () { llSet("ll_splash", "?"); return false; });
 }
@@ -427,11 +454,10 @@ function llSplashDialog() {
 		busy = true;
 		var sizes = [], blobs = [], free = 0;
 		say(T("Please wait …"));
-		/* old pictures go first so that their space counts as free */
-		fetch("/cgi-bin/ll.cgi?img=reset", { cache: "no-store" }).then(function (x) { return x.json(); }).then(function () {
-			return fetch("/cgi-bin/ll.cgi", { cache: "no-store" });
-		}).then(function (x) { return x.json(); }).then(function (j) {
-			free = j.free_kb | 0;
+		/* The old pictures stay until all three new ones are encoded and known to fit: the space they occupy
+		   counts as free (each upload replaces its own file), and a failure leaves the previous pictures. */
+		fetch("/cgi-bin/ll.cgi", { cache: "no-store" }).then(function (x) { return x.json(); }).then(function (j) {
+			free = (j.free_kb | 0) + (typeof j.splash_kb == "number" ? j.splash_kb : 0);
 			var budget = llBudget(free), chain = Promise.resolve();
 			LL_SPLASH_SIZES.forEach(function (s, i) {
 				var name = s[0] + "x" + s[1];
@@ -470,7 +496,7 @@ function llSplashDialog() {
 	var rs = mk("Restore default", "weui-btn_default", function () {
 		busy = true; say(T("Please wait …"));
 		// Back to the stock picture: show the Bluetooth name again (it is the pairing hint on the stock screen).
-		fetch("/cgi-bin/ll.cgi?img=reset").then(function () { return fetch("/cgi-bin/ll.cgi?clean=0"); }).then(function (x) { return x.json(); }).then(function (j) {
+		llCgiRetry("img=reset").then(function () { return llCgiRetry("clean=0"); }).then(function (j) {
 			busy = false; say("✓ " + T("Default restored. Active after the adapter restarts"), "ll-ok");
 			if (j.clean == 0) llSet("ll_clean", T("Off") + " · " + T("after restart"));
 			llRestartBar(j);

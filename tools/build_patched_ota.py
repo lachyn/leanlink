@@ -121,14 +121,14 @@ chmod 755 /tmp/dbg/cgi-bin/sh.cgi
 
 # Boot step shared by both start-script branches: decode /mnt/logo/ll_splash/<WxH>.jpg into /tmp/ll_splash/<WxH>.bmp.
 # ll_jpg2bmp writes the BMP through a temporary name, so a failed decode leaves no file and the stock picture
-# stays. The elapsed time goes to the console log.
+# stays. Progress goes to the console log.
 LL_SPLASH_PREP = """\tfor s in 1024x480 800x480 768x884; do
 \t\trm -f /tmp/ll_splash/$s.bmp
 \t\tif [ -f /mnt/logo/ll_splash/$s.jpg ]; then
 \t\t\tmkdir -p /tmp/ll_splash
-\t\t\tt0=$(date +%s)
+\t\t\techo "lyLink: decoding start screen $s"
 \t\t\t$WORKDIR/ll_jpg2bmp /mnt/logo/ll_splash/$s.jpg /tmp/ll_splash/$s.bmp ${s%x*} ${s#*x} || rm -f /tmp/ll_splash/$s.bmp
-\t\t\techo "lyLink: start screen $s decoded in $(($(date +%s) - t0)) s"
+\t\t\techo "lyLink: start screen $s done"
 \t\tfi
 \tdone
 """
@@ -329,9 +329,12 @@ else
 \t# Custom start screen picture (one file serves both the Android Auto and the CarPlay screen)
 {LL_SPLASH_PREP}\tfor s in 1024x480 800x480 768x884; do
 \t\tif [ -f /tmp/ll_splash/$s.bmp ]; then
-\t\t\tcp -f /tmp/ll_splash/$s.bmp /tmp/app/logo/$s.png && cp -f /tmp/ll_splash/$s.bmp /tmp/app/logo/cp_$s.png
+\t\t\t# symlinks, not copies: the BMPs are 1-2 MB each and /tmp is RAM (the vendor opens the files by path)
+\t\t\trm -f /tmp/app/logo/$s.png /tmp/app/logo/cp_$s.png
+\t\t\tln -s /tmp/ll_splash/$s.bmp /tmp/app/logo/$s.png && ln -s /tmp/ll_splash/$s.bmp /tmp/app/logo/cp_$s.png
 \t\telif [ -f /mnt/logo/ll_splash/$s.png ]; then
-\t\t\tcp -f /mnt/logo/ll_splash/$s.png /tmp/app/logo/$s.png && cp -f /mnt/logo/ll_splash/$s.png /tmp/app/logo/cp_$s.png
+\t\t\trm -f /tmp/app/logo/$s.png /tmp/app/logo/cp_$s.png
+\t\t\tln -s /mnt/logo/ll_splash/$s.png /tmp/app/logo/$s.png && ln -s /mnt/logo/ll_splash/$s.png /tmp/app/logo/cp_$s.png
 \t\tfi
 \tdone
 \tlogwrapper $WORKDIR/ly_testcp {profile.testcp_flag} &
@@ -577,7 +580,13 @@ upload() {
 	case "$FREE" in
 	''|*[!0-9]*) fail "no space info" ;;
 	esac
-	[ $((FREE * 1024 - CONTENT_LENGTH)) -ge 65536 ] || fail "no space"
+	# the file being replaced is freed by the replacing mv, so its size counts as available
+	OLD=0
+	if [ -f "$D/$S.jpg" ]; then
+		OLD=$(ls -l "$D/$S.jpg" | awk '{ print $5 }')
+		case "$OLD" in ''|*[!0-9]*) OLD=0 ;; esac
+	fi
+	[ $((FREE * 1024 + OLD - CONTENT_LENGTH)) -ge 65536 ] || fail "no space"
 	mkdir -p "$D" || fail "no storage"
 	rm -f "$D"/.up.*
 	T=$D/.up.$$
@@ -622,7 +631,9 @@ if [ -f /tmp/ll_restart_needed ]; then R=1; else R=0; fi
 if [ -f /tmp/ll_patch_focus ]; then P=1; else P=0; fi
 FK=$(freekb)
 case "$FK" in ''|*[!0-9]*) FK=0 ;; esac
-echo "{\\"clean\\":$C,\\"splash\\":[$SP],\\"free_kb\\":$FK,\\"restart\\":$R,\\"patch\\":$P}"
+SK=$(ls -l "$D"/*.jpg 2>/dev/null | awk '{ b += $5 } END { print int((b + 1023) / 1024) }' 2>/dev/null)
+case "$SK" in ''|*[!0-9]*) SK=0 ;; esac
+echo "{\\"clean\\":$C,\\"splash\\":[$SP],\\"free_kb\\":$FK,\\"splash_kb\\":$SK,\\"restart\\":$R,\\"patch\\":$P}"
 """
 
 
