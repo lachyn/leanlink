@@ -13,6 +13,7 @@ A fixed and slimmed-down firmware for cheap wireless Android Auto / CarPlay USB 
 - [Why](#why)
 - [Who it is for](#who-it-is-for)
 - [How to install](#how-to-install)
+- [Česky / Slovensky](#česky--slovensky)
 - [Documentation](#documentation)
 - [Changelog](CHANGELOG.md)
 - [License and credits](#license-and-credits)
@@ -52,6 +53,19 @@ Owners of these adapters (the **project ID decides, not the name on the box**):
 | Ottocast Mini Pico (`CA525-T`) | `ly6071` | `26101215.6071.2` |
 | Ottocast Mini Cube 3.0 (`CP88-T`) | `ly5140` | `26101218.5140.2` |
 
+Where these are sold (search names, so you can recognise your box):
+
+| Retail product | Model on the box | Alza.cz | Alza order code |
+|---|---|---|---|
+| Ottocast Mini Pico – CarPlay kit | `CA525-T` | [product page](https://www.alza.cz/ottocast-mini-pico-d13244732.htm) | `MOTO98844` |
+| Ottocast Mini Cube 3.0 – CarPlay kit | `CP88-T` | [product page](https://www.alza.cz/ottocast-mini-cube-3-0-d13089339.htm) | `MOTO98755` |
+
+Related models, **not tested** (same vendor platform, project ID not verified; check *Build Number* as described
+below before installing anything): Ottocast Mini Cube 3.0 `CP88-TC` (USB-C,
+[Alza](https://www.alza.cz/ottocast-mini-cube-3-0-cp88-tc-d13205434.htm), `MOTO98792`) and Ottocast Mini Nova
+`CA530-T` ([Alza](https://www.alza.cz/ottocast-mini-nova-d13681351.htm), `MOTO987933`). If yours reports
+`.6071.2` or `.5140.2`, it is supported; if not, open an issue with its Build Number.
+
 Other adapters that report project `ly6071` or `ly5140` should work too. To find yours: power the adapter from
 USB, join its Wi-Fi (`CAR2-xxxx`, password `88888888`), open <http://192.168.1.101/> and look at
 *Build Number*: it ends with `.6071.2` or `.5140.2`. The two images are not interchangeable; every tool checks
@@ -72,6 +86,18 @@ the model.
 
 All steps, scripts for Windows, macOS and Linux, and how to go back to stock:
 [Installing LeanLink](docs/FLASHING.md).
+
+## Česky / Slovensky
+
+**LeanLink** je opravený firmware pro bezdrátové adaptéry Android Auto a CarPlay **Ottocast Mini Pico**
+(`CA525-T`, Alza `MOTO98844`) a **Ottocast Mini Cube 3.0** (`CP88-T`, Alza `MOTO98755`). Řeší odpojování
+telefonu každých pár sekund, mrtvý USB port auta do vytažení adaptéru, start v CarPlay místo Android Auto a
+adaptér, který po iPhonu ignoruje Android. Instaluje se jako běžná aktualizace přes Wi-Fi adaptéru (`CAR2-xxxx`,
+heslo `88888888`, <http://192.168.1.101/>) a jde se vrátit k původnímu firmwaru. Postup:
+[Instalace](docs/FLASHING.md) (anglicky).
+
+*SK:* Opravený firmvér pre bezdrôtové adaptéry Android Auto / CarPlay Ottocast Mini Pico a Mini Cube 3.0
+(Alza.sk): odpájanie telefónu, nefunkčný USB port auta, štart v CarPlay namiesto Android Auto.
 
 ## Documentation
 
