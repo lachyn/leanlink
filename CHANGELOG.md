@@ -11,7 +11,7 @@ adapter shows (*Build Number* `<version>.<project>.2.LL`).
   gets the same renewed Android Auto certificate (valid until February 2027) from the vendor's test build.
 - **Start screen image.** New row on the settings page: pick any picture and the browser fits it to the car
   screen, saves it as JPEG (quality lowered automatically until it fits) and uploads it for the Android Auto and
-  CarPlay start screens. The vendor converter cannot read JPEG, so the adapter decodes the pictures into RAM at each
+  CarPlay start screens and switches *Clean start screen* on (off again with *Restore default*). The vendor converter cannot read JPEG, so the adapter decodes the pictures into RAM at each
   start with a small built-in decoder (`ll_jpg2bmp`, stb_image); a picture that does not decode is skipped. The
   pictures are stored in the adapter's logo partition (`/mnt/logo`, never touching the Android Auto certificate), the
   page shows the sizes and the free space. Colourful, detailed photos work; dark ones look best at night.

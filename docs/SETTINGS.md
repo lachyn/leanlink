@@ -188,8 +188,8 @@ gives each of the three files a third of it (minus a 64 kB reserve, at most 280 
 The script itself accepts up to 300 kB per file and keeps at least 64 kB free. The dialog shows the resulting sizes,
 qualities and the free space on the adapter.
 
-Combine it with *Clean start screen* to hide the adapter's Bluetooth name on top of your picture, and **pair your
-phone first**. The change **does not restart the adapter**; it takes effect the next time the adapter starts
+Uploading a picture also switches *Clean start screen* on (the adapter's name, version and icons would cover it);
+*Restore default* switches it off again. You can still change it by hand. **Pair your phone first**. The change **does not restart the adapter**; it takes effect the next time the adapter starts
 (unplug it and plug it in again).
 
 It is not a vendor setting: the files are stored as `/mnt/logo/ll_splash/<WxH>.jpg` through

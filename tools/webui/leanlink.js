@@ -433,17 +433,21 @@ function llSplashDialog() {
 				});
 			});
 			return chain;
-		}).then(function () { return fetch("/cgi-bin/ll.cgi", { cache: "no-store" }).then(function (x) { return x.json(); }).catch(function () { return {}; }); })
+		// A custom picture comes with the clean start screen: the Bluetooth name, version and icons would cover it.
+		}).then(function () { return fetch("/cgi-bin/ll.cgi?clean=1", { cache: "no-store" }).then(function (x) { return x.json(); }).catch(function () { return {}; }); })
 		.then(function (j) {
 			busy = false;
+			if (j.clean == 1) llSet("ll_clean", T("On") + " · " + T("after restart"));
 			say("✓ " + T("Active after the adapter restarts") + " · " + sizes.join(", ") + (typeof j.free_kb == "number" ? " · " + T("Free space on the adapter: {0} kB", [j.free_kb]) : ""), "ll-ok");
 			llSet("ll_splash", T("Custom") + " · " + T("after restart"));
 		}).catch(function (e) { fail(T("Upload failed: {0}", [e && e.message ? e.message : e])); });
 	});
 	var rs = mk("Restore default", "weui-btn_default", function () {
 		busy = true; say(T("Please wait …"));
-		fetch("/cgi-bin/ll.cgi?img=reset").then(function (x) { return x.json(); }).then(function () {
+		// Back to the stock picture: show the Bluetooth name again (it is the pairing hint on the stock screen).
+		fetch("/cgi-bin/ll.cgi?img=reset").then(function () { return fetch("/cgi-bin/ll.cgi?clean=0"); }).then(function (x) { return x.json(); }).then(function (j) {
 			busy = false; say("✓ " + T("Default restored. Active after the adapter restarts"), "ll-ok");
+			if (j.clean == 0) llSet("ll_clean", T("Off") + " · " + T("after restart"));
 			llSet("ll_splash", T("Default") + " · " + T("after restart"));
 		}).catch(function (e) { fail(T("Upload failed: {0}", [e && e.message ? e.message : e])); });
 	});
