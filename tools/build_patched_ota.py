@@ -14,7 +14,11 @@ Input is the vendor's own stock OTA (update.img) for the model; it is not part o
    - ota/www/index.html + js/cpbox.js: web UI patched in place (LeanLink look, verified local upload,
      link to the newest release, settings with explanations, private problem report);
    - app/logo/*.png: LeanLink splash screens from tools/branding/png/;
-3. rebuilds the SquashFS with the original block size, timestamp, inode count and size limit;
+   - adds app/ll_blank/ (an empty-glyph copy of the vendor font my.ttf and transparent copies of bticon.png and
+     back_48.png) and ota/www/cgi-bin/ll.cgi: the "Clean start screen" option (flag /mnt/UDISK/ll_clean_splash,
+     issue #1): the start scripts swap them in so the car screen shows no Bluetooth name, version or icons;
+3. rebuilds the SquashFS with the original block size, timestamp and size limit (inode count = original
+   plus the files LeanLink adds);
 4. re-packs the CPIO archive, wraps and encrypts it, then decrypts the written file again and compares.
 
 --debug (research only) additionally starts a root shell over HTTP on port 8080 without any password. Anyone on
@@ -33,9 +37,11 @@ import dataclasses
 import json
 import os
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
+import zlib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -180,8 +186,13 @@ if [ -f /mnt/UDISK/ly_linktype_aa ]; then
 \t\t$WORKDIR/liblylinkmw.so.1 \\
 \t\t$WORKDIR/libprotobuf-c.so.1 \\
 \t\t$WORKDIR/my.ttf /tmp/app/
-
-\tln -sf $WORKDIR/logo /tmp/raaui
+\t# Clean start screen (flag set from the web page): empty font and transparent icons, see docs/SETTINGS.md
+\tif [ -f /mnt/UDISK/ll_clean_splash ]; then
+\t\tcp -f $WORKDIR/ll_blank/my.ttf /tmp/app/my.ttf
+\t\tmkdir -p /tmp/raaui && ln -sf $WORKDIR/logo/* /tmp/raaui/ && ln -sf $WORKDIR/ll_blank/bticon.png $WORKDIR/ll_blank/back_48.png /tmp/raaui/
+\telse
+\t\tln -sf $WORKDIR/logo /tmp/raaui
+\tfi
 \tln -sf $WORKDIR/raa.crt /tmp/app/raa.crt
 \t$WORKDIR/lyUpdate.sh $WORKDIR &
 \t# Bluetooth gate: in Android Auto mode lyLoadModule.sh does not start btapp, the loop below does.
@@ -235,6 +246,10 @@ else
 \tcp -Hr $WORKDIR/libdns_sd.so \\
 \t\t$WORKDIR/my.ttf \\
 \t\t$WORKDIR/logo /tmp/app/
+\tif [ -f /mnt/UDISK/ll_clean_splash ]; then
+\t\tcp -f $WORKDIR/ll_blank/my.ttf /tmp/app/my.ttf
+\t\tcp -f $WORKDIR/ll_blank/bticon.png $WORKDIR/ll_blank/back_48.png /tmp/app/logo/
+\tfi
 \tlogwrapper $WORKDIR/ly_testcp {profile.testcp_flag} &
 \tif [ -f /tmp/app/rcpservice ]; then
 \t\tnice -n -9 /tmp/app/rcpservice {profile.crypto_flag} -ble > /dev/null 2>&1 &
@@ -398,6 +413,97 @@ def render_system_json(profile: ModelProfile, debug: bool = False) -> bytes:
     return (json.dumps(payload) + "\n").encode("ascii")
 
 
+LL_CGI = b"""#!/bin/sh
+# LeanLink: clean start screen switch (flag /mnt/UDISK/ll_clean_splash). Only the exact query strings
+# clean=1 and clean=0 change anything; nothing from the request is ever executed or written.
+F=/mnt/UDISK/ll_clean_splash
+case "$QUERY_STRING" in
+clean=1) touch "$F"; sync ;;
+clean=0) rm -f "$F"; sync ;;
+esac
+echo "Content-Type: application/json"
+echo ""
+if [ -f "$F" ]; then echo '{"clean":1}'; else echo '{"clean":0}'; fi
+"""
+
+
+def blank_ttf(data: bytes) -> bytes:
+    """Valid TrueType font with the vendor font's structure (cmap, names, metrics tables) but only empty glyphs.
+
+    The CarPlay service needs a loadable app/my.ttf (deleting it gives a black screen), so the font stays and
+    every glyph outline and advance width becomes zero: text drawn with it is invisible. Pure stdlib."""
+    if len(data) < 12 or data[:4] not in (b"\x00\x01\x00\x00", b"true"):
+        raise ValueError("my.ttf is not a TrueType (glyf) font")
+    num_tables = struct.unpack(">H", data[4:6])[0]
+    tables: dict[bytes, bytes] = {}
+    for i in range(num_tables):
+        tag, _chk, off, length = struct.unpack(">4sIII", data[12 + 16 * i:28 + 16 * i])
+        if off + length > len(data):
+            raise ValueError(f"my.ttf table {tag!r} is truncated")
+        tables[tag] = data[off:off + length]
+    if b"glyf" not in tables or b"loca" not in tables:
+        raise ValueError("my.ttf has no glyf/loca tables (CFF or other outline format): not supported")
+    for need in (b"head", b"hhea", b"hmtx", b"maxp"):
+        if need not in tables:
+            raise ValueError(f"my.ttf has no {need.decode()} table")
+    head = bytearray(tables[b"head"])
+    loc_fmt = struct.unpack(">h", head[50:52])[0]
+    num_glyphs = struct.unpack(">H", tables[b"maxp"][4:6])[0]
+    if loc_fmt not in (0, 1):
+        raise ValueError(f"unknown indexToLocFormat {loc_fmt}")
+    head[8:12] = b"\0\0\0\0"  # checkSumAdjustment, filled in below
+    head[36:44] = b"\0" * 8  # xMin, yMin, xMax, yMax: there are no outlines
+    tables[b"head"] = bytes(head)
+    tables[b"loca"] = b"\0" * ((num_glyphs + 1) * (4 if loc_fmt else 2))  # short and long format: all offsets 0
+    tables[b"glyf"] = b"\0\0\0\0"
+    hhea = bytearray(tables[b"hhea"])
+    n_hm = struct.unpack(">H", hhea[34:36])[0]
+    hhea[10:12] = b"\0\0"  # advanceWidthMax
+    hhea[12:18] = b"\0" * 6  # minLeftSideBearing, minRightSideBearing, xMaxExtent
+    tables[b"hhea"] = bytes(hhea)
+    tables[b"hmtx"] = b"\0" * (4 * n_hm + 2 * (num_glyphs - n_hm))
+    for gone in (b"hdmx", b"LTSH", b"VDMX", b"kern", b"GPOS"):  # hold per-glyph widths or kerning
+        tables.pop(gone, None)
+
+    tags = sorted(tables)
+    n = len(tags)
+    entry = n.bit_length() - 1
+    search = (1 << entry) * 16
+    out = bytearray(struct.pack(">4sHHHH", b"\x00\x01\x00\x00", n, search, entry, n * 16 - search))
+    directory_end = 12 + 16 * n
+    body = bytearray()
+    records = []
+    for tag in tags:
+        t = tables[tag]
+        padded = t + b"\0" * (-len(t) % 4)
+        csum = sum(struct.unpack(">%dI" % (len(padded) // 4), padded)) & 0xFFFFFFFF
+        records.append((tag, csum, directory_end + len(body), len(t)))
+        body += padded
+    for rec in records:
+        out += struct.pack(">4sIII", *rec)
+    out += body
+    total = sum(struct.unpack(">%dI" % (len(out) // 4), bytes(out))) & 0xFFFFFFFF
+    head_off = next(off for tag, _c, off, _l in records if tag == b"head")
+    out[head_off + 8:head_off + 12] = struct.pack(">I", (0xB1B0AFBA - total) & 0xFFFFFFFF)
+    return bytes(out)
+
+
+def png_size(data: bytes) -> tuple[int, int]:
+    """Width and height from the IHDR chunk of a PNG."""
+    if data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR":
+        raise ValueError("not a PNG file")
+    return struct.unpack(">II", data[16:24])
+
+
+def transparent_png(width: int, height: int) -> bytes:
+    """Fully transparent RGBA 8-bit PNG of the given size (every pixel 0,0,0,0)."""
+    def chunk(kind: bytes, payload: bytes) -> bytes:
+        return struct.pack(">I", len(payload)) + kind + payload + struct.pack(">I", zlib.crc32(kind + payload))
+    raw = (b"\0" + b"\0" * (4 * width)) * height  # per row: filter byte 0, then RGBA zeros
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
+
+
 WEBUI_DIR = Path(__file__).resolve().parent / "webui"
 
 
@@ -557,6 +663,12 @@ def patch_webui(index_html: bytes, cpbox_js: bytes, repo: str = DEFAULT_REPO) ->
     end = html.index('\t<div class="weui-footer">', start)
     html = html[:start] + LL_FW_CARD + html[end:]
     sub("\t\t\tqueryNewVer();\n", "\t\t\tllInit(j);\n")
+    # LeanLink row: clean start screen (state lives in /mnt/UDISK/ll_clean_splash, read and set via cgi-bin/ll.cgi)
+    sub('\t\t<a class="weui-cell weui-cell_access" id="div_led" ',
+        '\t\t<a class="weui-cell weui-cell_access" id="div_clean" href="javascript:;">\n'
+        '\t\t\t<div class="weui-cell__bd"><p>Clean start screen</p></div>\n'
+        '\t\t\t<div class="weui-cell__ft" id="ll_clean"></div>\n\t\t</a>\n'
+        '\t\t<a class="weui-cell weui-cell_access" id="div_led" ')
     # LeanLink versions end with ".LL"; read the project ID by field instead of fixed character positions.
     sub("appver = j.sys.appver.slice(-6, -2);", "appver = (j.sys.appver.split('.')[1] || '');")
     # Problem report goes to the LeanLink issue tracker (saved locally, redacted), not to the vendor cloud.
@@ -647,6 +759,21 @@ def build_for_profile(profile: ModelProfile, stock_img: Path, out_img: Path, rep
             if target.is_file():
                 replacements[target] = (png.read_bytes(), target.stat().st_mode & 0o777)
 
+        # Clean start screen (issue #1): blank copies made from this image's own vendor files
+        blank = root / "app" / "ll_blank"
+        blank.mkdir()
+        (blank / "my.ttf").write_bytes(blank_ttf((root / "app" / "my.ttf").read_bytes()))
+        for name in ("bticon.png", "back_48.png"):
+            w, h = png_size((root / "app" / "logo" / name).read_bytes())
+            (blank / name).write_bytes(transparent_png(w, h))
+        for f in blank.iterdir():
+            os.chmod(f, 0o644)
+        os.chmod(blank, (root / "app" / "logo").stat().st_mode & 0o777)
+        added_inodes = 1 + len(list(blank.iterdir())) + 1  # ll_blank/ and its files, ll.cgi
+        cgi = web / "cgi-bin" / "ll.cgi"
+        cgi.write_bytes(LL_CGI)
+        os.chmod(cgi, 0o755)
+
         for target, (data, mode) in replacements.items():
             assert target.is_file() and not target.is_symlink(), f"Missing target {target}"
             st = target.stat()
@@ -684,7 +811,9 @@ def build_for_profile(profile: ModelProfile, stock_img: Path, out_img: Path, rep
 
         new_customer = new_sqfs.read_bytes()
         new_info = lo.squashfs_info(new_customer)
-        assert new_info.inodes == orig_info.inodes, f"Inode count changed: {new_info.inodes} != {orig_info.inodes}"
+        # Only the files LeanLink adds (ll_blank/ with its 3 files, ll.cgi) may change the inode count.
+        assert new_info.inodes == orig_info.inodes + added_inodes, \
+            f"Inode count changed: {new_info.inodes} != {orig_info.inodes} + {added_inodes}"
         assert len(new_customer) <= CUSTOMER_SIZE_LIMIT, f"Customer too big: {len(new_customer)} > {CUSTOMER_SIZE_LIMIT}"
 
         print(f"Original customer SquashFS: {len(orig_customer):,} bytes (inodes={orig_info.inodes})")

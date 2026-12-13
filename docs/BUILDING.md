@@ -105,8 +105,8 @@ Every build stops with an error unless all of this holds:
 3. every CPIO member checksum matches, and the stock archive re-packs byte-identically;
 4. `sw-description` has the vendor magic `0xAA55A55A`, the expected project (`ly6071` / `ly5140`) and writes
    only `kernel` → `boot` and `customer` → `customer`;
-5. the rebuilt `customer` SquashFS uses the original block size and timestamp, has the same number of inodes and
-   fits the 3,801,088-byte partition;
+5. the rebuilt `customer` SquashFS uses the original block size and timestamp, has the original number of inodes plus the
+   five LeanLink adds (`app/ll_blank/` with 3 files, `ll.cgi`) and fits the 3,801,088-byte partition;
 6. the written image is decrypted and unpacked again, and its `customer` and `kernel` are compared with what was
    meant to be written.
 
