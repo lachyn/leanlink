@@ -131,6 +131,7 @@ LeanLink's own code and documentation are released under the [MIT License](LICEN
 not covered by it, and the stock update images are never published here. The splash screens in
 `tools/branding/png/` are re-coloured versions of the vendor's start-up screens. The update format of this platform was
 first documented by the **CatPlay** project; `tools/leanlink_ota.py` is an independent implementation.
+The start screen JPEG decoder `tools/jpeg2bmp/` contains **stb_image** by Sean Barrett (public domain / MIT, `stb_image.h`).
 
 LeanLink is an independent project, **not affiliated with, endorsed by or supported by** Shenzhen LiaoYuan,
 Ottocast, Google or Apple. "Android Auto" is a trademark of Google LLC, "CarPlay" is a trademark of Apple Inc.

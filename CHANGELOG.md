@@ -9,11 +9,14 @@ adapter shows (*Build Number* `<version>.<project>.2.LL`).
   libraries updated, a renewed Android Auto certificate; the Android Auto program itself is unchanged. The start
   script unpacks the vendor's new second CarPlay package. ly6071 stays on `26101215.6071.2` (no newer stable) but
   gets the same renewed Android Auto certificate (valid until February 2027) from the vendor's test build.
-- **Start screen image.** New row on the settings page: pick a picture and the browser converts it (fitted to the
-  car screen, 8-bit RGB PNG, reduced to at most 128 colours) and uploads it for the Android Auto and CarPlay start
-  screens; the pictures are stored in the adapter's logo partition (`/mnt/logo`, never touching the Android Auto
-  certificate), the page shows the sizes and the free space. Simple, dark pictures work best. *Restore default*
-  removes it. Takes effect after the adapter restarts; combine with *Clean start screen* (issue #1, part 1).
+- **Start screen image.** New row on the settings page: pick any picture and the browser fits it to the car
+  screen, saves it as JPEG (quality lowered automatically until it fits) and uploads it for the Android Auto and
+  CarPlay start screens. The vendor converter cannot read JPEG, so the adapter decodes the pictures into RAM at each
+  start with a small built-in decoder (`ll_jpg2bmp`, stb_image); a picture that does not decode is skipped. The
+  pictures are stored in the adapter's logo partition (`/mnt/logo`, never touching the Android Auto certificate), the
+  page shows the sizes and the free space. Colourful, detailed photos work; dark ones look best at night.
+  *Restore default* removes it. Takes effect after the adapter restarts; combine with *Clean start screen*
+  (issue #1, part 1). To make room, five unused vendor pictures (BT04 remote, Ottopilot) became transparent.
 
 ## 26122222-LL
 

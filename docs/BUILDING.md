@@ -27,6 +27,7 @@ tools/build_patched_ota.py    builder: all firmware changes (scripts inline), we
 tools/leanlink_ota.py         OTA container: V821 encryption, MD5 envelope, CPIO, SquashFS and sw-description checks
 tools/webui/                  web UI additions (leanlink.js) and logo
 tools/branding/png/           LeanLink splash screens (ready-made PNGs, copied into the image)
+tools/jpeg2bmp/               start screen JPEG decoder: C source, stb_image, build.sh and the prebuilt RISC-V binary (copied into the image)
 tools/decode_logcat.py        decoder for the adapter's system log download
 tools/box_shell.sh            runs commands on an adapter with a debug image (research only)
 flash.sh, flash_windows.bat   command-line flashers (Linux / macOS / Android, Windows)
@@ -100,6 +101,15 @@ Options:
 | `--debug` | Research only: adds a root shell over HTTP (no password). See [Research and debugging](#research-and-debugging). |
 | `--repo OWNER/REPO` | GitHub repository the adapter's web UI links to (newest release, problem reports) (default `lachyn/leanlink`). Set it to your fork if you publish your own builds. |
 
+### The JPEG decoder binary (only if you change it)
+
+The custom start screen needs `app/ll_jpg2bmp`, a static RISC-V 32-bit program. The built binary is committed
+(`tools/jpeg2bmp/ll_jpg2bmp` with its `.sha256`), so **you do not need Zig or any compiler to build the firmware**.
+To rebuild it after changing `tools/jpeg2bmp/ll_jpg2bmp.c`, install [Zig](https://ziglang.org/download/) 0.14.1 (used
+for the committed binary; it cross-compiles with its own musl) and run `ZIG=/path/to/zig tools/jpeg2bmp/build.sh`: it
+writes the binary, its sha256 and a native x86-64 build to `/tmp/ll_jpg2bmp_native` for `tests/ll_cgi_test.sh` and
+`tests/ll_splash_boot_test.sh`. Commit both files, because the builder refuses a binary whose hash differs.
+
 ## 3. What the builder checks
 
 Every build stops with an error unless all of this holds:
@@ -110,7 +120,7 @@ Every build stops with an error unless all of this holds:
 4. `sw-description` has the vendor magic `0xAA55A55A`, the expected project (`ly6071` / `ly5140`) and writes
    only `kernel` → `boot` and `customer` → `customer`;
 5. the rebuilt `customer` SquashFS uses the original block size and timestamp, has the original number of inodes plus the
-   five LeanLink adds (`app/ll_blank/` with 3 files, `ll.cgi`) and fits the 3,801,088-byte partition;
+   six LeanLink adds (`app/ll_blank/` with 3 files, `ll.cgi`, `app/ll_jpg2bmp`; the binary's sha256 must match `tools/jpeg2bmp/ll_jpg2bmp.sha256`) and fits the 3,801,088-byte partition;
 6. the written image is decrypted and unpacked again, and its `customer` and `kernel` are compared with what was
    meant to be written.
 

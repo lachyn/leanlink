@@ -178,29 +178,31 @@ mode. On the settings page open *Start screen image*, pick a picture, check the 
 | Custom | Your picture is used at the next start. |
 
 The browser converts the picture for you: it is fitted to the car screen (the whole picture stays visible and
-centred, the rest is filled with the average colour of the picture's edge) and saved as three PNG files for the
+centred, the rest is filled with the average colour of the picture's edge) and saved as three **JPEG** files for the
 three screen sizes (1024x480, 800x480, 768x884). The same picture is used for Android Auto and CarPlay. The
-converter needs a current Chrome, Safari or Firefox. The pictures are stored in the adapter's **logo partition**
-(`/mnt/logo`, about 500 kB free; the settings partition is far too small), so the converter **reduces them to at most
-128 colours** (still a normal 8-bit RGB PNG, as the video decoder needs) and, if a file does not fit, to 64, 32 or 16 colours. The
-page first removes the old pictures, reads the free space and gives each of the three files a third of it (minus a
-64 kB reserve, at most 230 kB); if even 16 colours do not fit, nothing is uploaded. The script itself accepts up to
-250 kB per file and keeps at least 64 kB free. The dialog shows the resulting sizes
-and the free space on the adapter. **Simple, dark pictures and logos work best**; a busy bright photo may be
-rejected as too large.
+converter needs a current Chrome, Safari or Firefox. **Any photo works**, colourful and detailed ones too; dark
+pictures look best at night. The pictures are stored in the adapter's **logo partition** (`/mnt/logo`, about 500 kB
+free; the settings partition is far too small), so the page first removes the old pictures, reads the free space and
+gives each of the three files a third of it (minus a 64 kB reserve, at most 280 kB). It saves each JPEG at quality
+90 % and lowers the quality (85, 80, 70, 60, 50 %) until the file fits; if even 50 % does not fit, nothing is uploaded.
+The script itself accepts up to 300 kB per file and keeps at least 64 kB free. The dialog shows the resulting sizes,
+qualities and the free space on the adapter.
 
 Combine it with *Clean start screen* to hide the adapter's Bluetooth name on top of your picture, and **pair your
 phone first**. The change **does not restart the adapter**; it takes effect the next time the adapter starts
 (unplug it and plug it in again).
 
-It is not a vendor setting: the files are stored as `/mnt/logo/ll_splash/<WxH>.png` through
-`POST /cgi-bin/ll.cgi?img=<WxH>`; the script accepts only a non-interlaced 8-bit RGB PNG of exactly that size (the
-video decoder freezes on indexed colour or a wrong size, see [issue #1](https://github.com/lachyn/leanlink/issues/1)).
+It is not a vendor setting: the files are stored as `/mnt/logo/ll_splash/<WxH>.jpg` through
+`POST /cgi-bin/ll.cgi?img=<WxH>`. The script accepts only a JPEG that the on-adapter decoder `ll_jpg2bmp --check`
+decodes completely to exactly that size (a wrong size shows a black screen, see
+[issue #1](https://github.com/lachyn/leanlink/issues/1)). The vendor's start screen converter cannot read JPEG, so at
+every start the boot script decodes the files into 24-bit BMPs in RAM (`/tmp/ll_splash`, a second or two) and hands
+those to the vendor program; a file that does not decode is skipped and the LeanLink picture is shown. Pictures
+uploaded by earlier builds (`<WxH>.png`) keep working until you upload a new one.
 `/cgi-bin/ll.cgi?img=reset` deletes them (only that folder; the Android Auto certificate `/mnt/logo/raa.crt` is never
-touched); `/cgi-bin/ll.cgi` reports `{"clean":0,"splash":["1024x480"],"free_kb":504}`. The start
-script uses a file instead of the vendor's `<WxH>.png` and `cp_<WxH>.png` if it exists. The pictures survive
-updates and are removed by *Restore factory settings: Everything*. Confidence: **tested in a browser and with the
-upload script on a PC; not yet confirmed on an adapter**.
+touched); `/cgi-bin/ll.cgi` reports `{"clean":0,"splash":["1024x480"],"free_kb":504}`. The pictures survive
+updates and are removed by *Restore factory settings: Everything*. Confidence: **tested in a browser, with the
+upload script and the decoder on a PC; not yet confirmed on an adapter**.
 
 ## Unit Type
 

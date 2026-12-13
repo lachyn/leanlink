@@ -43,10 +43,16 @@
   The vendor font stays as a valid but empty TrueType font and the two icons become transparent PNGs of the same
   size, because deleting the font breaks CarPlay (black screen). The start script swaps them in when
   `/mnt/UDISK/ll_clean_splash` exists; the web page sets that file through `cgi-bin/ll.cgi`.
-- **Start screen image (optional):** the settings page converts a picked picture in the browser to 8-bit RGB PNGs of the three
-  car screen sizes and uploads them through `cgi-bin/ll.cgi` to `/mnt/logo/ll_splash/<WxH>.png` in the vendor's jffs2 logo partition (not `/mnt/UDISK`: that is only 512 KB and holds the
-  pairing; the script checks the PNG header and keeps 64 KB free; the pictures are reduced to 128, 64, 32 or 16 colours to fit the free space, 250 kB per file at most);
-  the start script uses them instead of the vendor `<WxH>.png` / `cp_<WxH>.png` (symlinks in Android Auto, copies in CarPlay).
+- **Start screen image (optional):** the settings page draws a picked picture on canvases of the three car screen sizes,
+  saves them as JPEG and uploads them through `cgi-bin/ll.cgi` to `/mnt/logo/ll_splash/<WxH>.jpg` in the vendor's jffs2
+  logo partition (not `/mnt/UDISK`: that is only 512 KB and holds the pairing). The script checks the JPEG start and runs
+  `app/ll_jpg2bmp --check` (full decode, exact size) and keeps 64 KB free. The vendor's splash converter (SDL_image in
+  `liblyx264.so`) reads an uncompressed BMP named `<WxH>.png` but has no JPEG decoder and does not scale, so at every
+  boot the start script decodes each JPEG with `ll_jpg2bmp` (a static RISC-V binary built from `tools/jpeg2bmp/`, stb_image
+  inside) into a 24-bit BMP in RAM (`/tmp/ll_splash`) before `raaservice` / `rcpservice` start, and links (Android Auto)
+  or copies (CarPlay) it in place of the vendor `<WxH>.png` / `cp_<WxH>.png`. A picture that does not decode is skipped.
+  To make room for the 25 KB decoder in the ly5140 image, the vendor pictures `bt04_battery_*.png` and
+  `ottopilot*.png` (BT04 remote and Ottopilot app, both disabled) are replaced by transparent PNGs of the same size.
 
 ### Disabled on purpose
 
