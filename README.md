@@ -7,6 +7,10 @@ A fixed and slimmed-down firmware for cheap wireless Android Auto / CarPlay USB 
 
 ---
 
+> **Update before 23 December 2026.** The Android Auto certificate in older images (LeanLink up to 26122222-LL and the
+> stock firmware) expires that day; after that the adapter stops appearing to the car. Install
+> [26122223-LL or newer](https://github.com/lachyn/leanlink/releases/latest).
+
 ## Contents
 
 - [What it is](#what-it-is)
@@ -42,7 +46,9 @@ On the stock firmware these adapters:
 
 LeanLink fixes all of that. It switches between Android Auto and CarPlay by itself, names the adapter
 `LeanLink-xxxx`, explains every setting, checks update files before installing them and saves problem reports
-locally instead of sending them anywhere. Details: [How it works](docs/HOW-IT-WORKS.md).
+locally instead of sending them anywhere. It also lets you put **your own picture on the start screen** (any photo or
+logo, uploaded from the phone on the settings page) and hide the adapter's name and icons there.
+Details: [How it works](docs/HOW-IT-WORKS.md), [Settings](docs/SETTINGS.md).
 
 ## Who it is for
 
@@ -92,8 +98,12 @@ All steps, scripts for Windows, macOS and Linux, and how to go back to stock:
 **LeanLink** je opravený firmware pro bezdrátové adaptéry Android Auto a CarPlay **Ottocast Mini Pico**
 (`CA525-T`, Alza `MOTO98844`) a **Ottocast Mini Cube 3.0** (`CP88-T`, Alza `MOTO98755`). Řeší odpojování
 telefonu každých pár sekund, mrtvý USB port auta do vytažení adaptéru, start v CarPlay místo Android Auto a
-adaptér, který po iPhonu ignoruje Android. Instaluje se jako běžná aktualizace přes Wi-Fi adaptéru a jde se
-vrátit k původnímu firmwaru.
+adaptér, který po iPhonu ignoruje Android. Na úvodní obrazovku v autě si můžete z telefonu nahrát **vlastní
+obrázek** (libovolnou fotku nebo logo). Instaluje se jako běžná aktualizace přes Wi-Fi adaptéru a jde se vrátit
+k původnímu firmwaru.
+
+**Aktualizujte do 23. 12. 2026:** certifikát Android Auto ve starších verzích ten den vyprší a adaptér se pak autu
+přestane ukazovat. Nainstalujte [26122223-LL nebo novější](https://github.com/lachyn/leanlink/releases/latest).
 
 ### Instalace
 
