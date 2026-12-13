@@ -13,7 +13,7 @@ A fixed and slimmed-down firmware for cheap wireless Android Auto / CarPlay USB 
 - [Why](#why)
 - [Who it is for](#who-it-is-for)
 - [How to install](#how-to-install)
-- [Česky / Slovensky](#česky--slovensky)
+- [Česky](#česky)
 - [Documentation](#documentation)
 - [Changelog](CHANGELOG.md)
 - [License and credits](#license-and-credits)
@@ -87,17 +87,35 @@ the model.
 All steps, scripts for Windows, macOS and Linux, and how to go back to stock:
 [Installing LeanLink](docs/FLASHING.md).
 
-## Česky / Slovensky
+## Česky
 
 **LeanLink** je opravený firmware pro bezdrátové adaptéry Android Auto a CarPlay **Ottocast Mini Pico**
 (`CA525-T`, Alza `MOTO98844`) a **Ottocast Mini Cube 3.0** (`CP88-T`, Alza `MOTO98755`). Řeší odpojování
 telefonu každých pár sekund, mrtvý USB port auta do vytažení adaptéru, start v CarPlay místo Android Auto a
-adaptér, který po iPhonu ignoruje Android. Instaluje se jako běžná aktualizace přes Wi-Fi adaptéru (`CAR2-xxxx`,
-heslo `88888888`, <http://192.168.1.101/>) a jde se vrátit k původnímu firmwaru. Postup:
-[Instalace](docs/FLASHING.md) (anglicky).
+adaptér, který po iPhonu ignoruje Android. Instaluje se jako běžná aktualizace přes Wi-Fi adaptéru a jde se
+vrátit k původnímu firmwaru.
 
-*SK:* Opravený firmvér pre bezdrôtové adaptéry Android Auto / CarPlay Ottocast Mini Pico a Mini Cube 3.0
-(Alza.sk): odpájanie telefónu, nefunkčný USB port auta, štart v CarPlay namiesto Android Auto.
+### Instalace
+
+Nejdřív zjistěte model: napájejte adaptér z USB, připojte se k jeho Wi-Fi (`CAR2-xxxx` nebo `LeanLink-xxxx`,
+heslo `88888888`), otevřete <http://192.168.1.101/> a podívejte se na *Build Number*. Končí na `.6071.2`
+(Mini Pico) nebo `.5140.2` (Mini Cube 3.0). Obrazy pro oba modely nejsou zaměnitelné, každý nástroj model
+kontroluje.
+
+1. Dokud máte internet, stáhněte z [posledního vydání](https://github.com/lachyn/leanlink/releases/latest)
+   obraz pro svůj model (`leanlink-6071-…` nebo `leanlink-5140-…`), a pokud adaptér ještě běží na původním
+   firmwaru, také `flasher.html`. Wi-Fi adaptéru internet nemá.
+2. Zapojte adaptér do USB, které zůstane napájené.
+3. V telefonu vypněte Bluetooth (aby Android Auto / CarPlay adaptér pustily), připojte se k Wi-Fi adaptéru
+   (heslo `88888888`), zůstaňte připojení, i když telefon hlásí „bez internetu“, a vypněte mobilní data.
+4. Nahrajte obraz: z původního firmwaru přes `flasher.html` (nebo skripty), z LeanLinku na
+   <http://192.168.1.101/> → *Aktualizace firmwaru* → *Nahrát a nainstalovat*. Počkejte asi 2 minuty a
+   adaptér nevytahujte.
+5. Po první instalaci z původního firmwaru: *Obnovit tovární nastavení* → *Zapomenout telefony* a telefon
+   znovu spárujte v autě (Bluetooth adaptéru se objeví, až auto spustí Android Auto).
+
+Skripty pro Windows, macOS a Linux, návrat k původnímu firmwaru a řešení problémů:
+[Installing LeanLink](docs/FLASHING.md) (anglicky).
 
 ## Documentation
 
