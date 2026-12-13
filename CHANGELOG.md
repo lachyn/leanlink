@@ -3,6 +3,15 @@
 Release images and checksums: <https://github.com/lachyn/leanlink/releases>. Versions are the build number the
 adapter shows (*Build Number* `<version>.<project>.2.LL`).
 
+## 26122226-LL
+
+- **CarPlay with your own start screen picture uses much less memory** (the pictures are linked instead of copied,
+  about 9 MB less RAM), so CarPlay starts reliably next to a custom picture.
+- **A new picture that does not fit no longer deletes the old one.** The pictures are prepared first and replaced only
+  when all of them fit; space taken by the current picture now counts as free for its replacement.
+- *Restore default* and *Restore factory settings → Everything* check that the picture was really removed (and retry
+  if the adapter is busy) instead of reporting success.
+
 ## 26122225-LL
 
 - **Android Auto no longer drops right after the car starts it.** Some cars send a short "show your own screen for a
