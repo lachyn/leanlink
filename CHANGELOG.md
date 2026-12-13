@@ -5,6 +5,9 @@ adapter shows (*Build Number* `<version>.<project>.2.LL`).
 
 ## Unreleased
 
+- **Removed the "Android Auto certificate" setting.** Choosing *Built-in* made `raaservice` skip starting the USB
+  function, so the adapter never appeared to the car and Android Auto was dead. Adapters that already have it set are
+  repaired at start.
 - **Restart banner.** After any change of the clean start screen or the start screen image the settings page shows an
   amber bar "Changes take effect after the adapter restarts" with a *Restart now* button (confirmation first, vendor
   restart). `ll.cgi` reports it as `"restart":1` until the adapter reboots.

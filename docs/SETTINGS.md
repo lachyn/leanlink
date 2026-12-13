@@ -26,7 +26,6 @@ Some options appear only on some models (the page hides what your model does not
 - [CarPlay video mode](#carplay-video-mode)
 - [CarPlay audio after calls](#carplay-audio-after-calls)
 - [CarPlay GPS source](#carplay-gps-source)
-- [Android Auto certificate](#android-auto-certificate)
 - [Clean start screen](#clean-start-screen)
 - [Start screen image](#start-screen-image)
 - [Unit Type](#unit-type)
@@ -45,7 +44,6 @@ Some options appear only on some models (the page hides what your model does not
 | CarPlay video mode | Standard, Compatibility | The CarPlay picture is black, frozen or distorted |
 | CarPlay audio after calls | Standard, Re-sync after calls | CarPlay music stays silent after a phone call |
 | CarPlay GPS source | Car GPS, Phone GPS only | The position in CarPlay maps jumps |
-| Android Auto certificate | Cloud (default), Built-in | Android Auto stops starting |
 | Clean start screen | Off (default), On | You use a custom background and do not want the adapter's name, version and icons on the car screen |
 | Start screen image | Default, Custom | You want your own picture (e.g. a car logo) on the car screen while the adapter waits for the phone |
 | Unit Type | Default, Ford SYNC 2.0 | Only for a Ford SYNC 2.0 head unit with CarPlay |
@@ -131,19 +129,6 @@ Only affects CarPlay. Android Auto always uses the car's GPS when the car provid
 **Change it when** your position jumps around in CarPlay maps (a weak or wrong GPS signal from the car).
 Confidence: **low-medium**: the switch exists in the CarPlay library, but which value turns it on is inferred
 from the code, not tested in a car.
-
-## Android Auto certificate
-
-The certificate the adapter presents to the phone when Android Auto starts.
-
-| Value | What it does |
-|---|---|
-| **Cloud** (default) | Uses the vendor's certificate stored on the adapter (normal operation). "Cloud" is the vendor's name for it; no internet is needed. |
-| Built-in | Uses the reference certificate built into the firmware (valid until 2044). |
-
-**Change it when** Android Auto suddenly stops starting on every phone. Switch back to *Cloud* if *Built-in*
-does not help. The stored certificate's expiry date (December 2026) does not matter: we tested with the head
-unit's and the phone's clocks set to 2027 and Android Auto still started. Confidence: **medium-high**.
 
 ## Clean start screen
 

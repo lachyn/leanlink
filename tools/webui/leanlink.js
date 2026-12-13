@@ -238,19 +238,6 @@ function llSettings(j) {
 		};
 	}
 
-	/* "aa" is the Android Auto certificate switch (the vendor labels it "Video streaming mode"). */
-	var aa = document.getElementById("div_aa");
-	if (aa && j.aa != null) {
-		llHelp("div_aa", "Android Auto certificate", "Certificate the box uses for Android Auto. Switch to built-in only if Android Auto stops starting.");
-		var lab = ["Cloud (default)", "Built-in"], val = [1, 0];
-		llSet("aa", T((j.aa[0] == "2" || j.aa[0] == "x") ? lab[0] : lab[1]));
-		aa.setAttribute("href", "javascript:;");
-		aa.onclick = function (e) {
-			e.preventDefault();
-			llPick("aa", lab, val, ["Use the vendor's cloud certificate (normal).",
-				"Use Google's reference certificate built into the firmware (valid until 2044)."], "Android Auto certificate");
-		};
-	}
 	var ph = { txt_brand: "E.g. Volkswagen", txt_model: "E.g. Tiguan", txt_year: "E.g. 2018" };
 	Object.keys(ph).forEach(function (id) { var e = document.getElementById(id); if (e) e.placeholder = T(ph[id]); });
 }

@@ -164,6 +164,15 @@ if [ "$LY_BOOT_MODE" = "update" ]; then
 \texit 0
 fi
 
+# Heal the "Android Auto certificate = Built-in" vendor setting (index.cgi id=set&aa=0): it patches byte 0 of /mnt/logo/raa.crt
+# to '!'. raaservice then sees CertMode 2 (byte 0 is not '2'), raa_delay never registers the 25 s timer that calls
+# SetMTPMode/OnStartRAA, mtpservice never starts, the USB gadget is never bound and the car never sees the adapter.
+# LeanLink no longer offers the setting; adapters that already have it set get byte 0 put back to '2' (in place, same size).
+if [ "$(head -c 1 /mnt/logo/raa.crt 2>/dev/null)" = "!" ]; then
+	printf '2' | dd of=/mnt/logo/raa.crt bs=1 count=1 conv=notrunc 2>/dev/null
+	sync
+fi
+
 # Restart by itself once an uploaded update has been written. The vendor updater only reports state 3
 # (white LED) and waits for a manual restart; when the phone loses the box Wi-Fi during the update nobody can
 # send it, so the box would stay in that state until it is unplugged. Only a change to 3 seen during this boot
@@ -757,7 +766,8 @@ VENDOR_CLOUD_FUNCS = ("download_fw", "ontfw", "update_fw", "upload_fw", "update_
                       "cpbox_geturl", "aa_update")
 
 
-UNUSED_VENDOR_ROWS = ("div_mod", "ly1301", "div_mic", "div_mouse", "div_icon", "div_conn", "div_hi", "div_led2", "div_dis")
+UNUSED_VENDOR_ROWS = ("div_mod", "ly1301", "div_mic", "div_mouse", "div_icon", "div_conn", "div_hi", "div_led2", "div_dis",
+                      "div_aa")  # div_aa: the "Android Auto certificate" switch; Built-in left the adapter invisible to the car
 
 
 def _drop_js_function(js: str, name: str) -> str:
