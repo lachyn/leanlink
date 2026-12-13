@@ -3,6 +3,12 @@
 Release images and checksums: <https://github.com/lachyn/leanlink/releases>. Versions are the build number the
 adapter shows (*Build Number* `<version>.<project>.2.LL`).
 
+## Unreleased
+
+- **Clean start screen (optional, off by default).** New switch on the settings page: hides the adapter's
+  Bluetooth name, version and icons on the car screen while it waits for the phone (suggested and first tested by
+  the reporter of issue #1 on ly5140). Takes effect after the adapter restarts; pair the phone first.
+
 ## 26122221-LL
 
 - **Phone no longer connects before the car is ready.** In Android Auto mode the adapter's Bluetooth starts only

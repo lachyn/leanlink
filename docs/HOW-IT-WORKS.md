@@ -38,6 +38,11 @@
   device with the serial number, MAC addresses and phone names masked, and then offers a link to a pre-filled
   GitHub issue to which you attach the file. Nothing is sent anywhere automatically.
 - **LeanLink splash screens** on the car display (re-coloured versions of the vendor's screens with the LeanLink logo).
+- **Clean start screen (optional, off by default):** a switch on the settings page that hides the Bluetooth name,
+  version and icons on the car screen (idea and first test by the reporter of [issue #1](https://github.com/lachyn/leanlink/issues/1)).
+  The vendor font stays as a valid but empty TrueType font and the two icons become transparent PNGs of the same
+  size, because deleting the font breaks CarPlay (black screen). The start script swaps them in when
+  `/mnt/UDISK/ll_clean_splash` exists; the web page sets that file through `cgi-bin/ll.cgi`.
 
 ### Disabled on purpose
 
@@ -94,6 +99,7 @@ forwards the stream.
 | `app/system.json` | LeanLink version string (`….LL`), LED pin per model |
 | `ota/www/index.html`, `ota/www/js/cpbox.js` | LeanLink settings page: labels and help, verified local upload, link to the newest release, private problem report, vendor online update off |
 | `app/logo/*.png` | Splash screens on the car display (`tools/branding/png/`) |
+| `app/ll_blank/`, `ota/www/cgi-bin/ll.cgi` (new files) | Clean start screen: empty copies of `my.ttf`, `bticon.png`, `back_48.png` made by the builder from the vendor's own files, and the switch for the flag file |
 
 All script changes are inline in [`tools/build_patched_ota.py`](../tools/build_patched_ota.py); the web UI
 additions are in [`tools/webui/leanlink.js`](../tools/webui/leanlink.js).

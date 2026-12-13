@@ -27,6 +27,7 @@ Some options appear only on some models (the page hides what your model does not
 - [CarPlay audio after calls](#carplay-audio-after-calls)
 - [CarPlay GPS source](#carplay-gps-source)
 - [Android Auto certificate](#android-auto-certificate)
+- [Clean start screen](#clean-start-screen)
 - [Unit Type](#unit-type)
 - [Restore factory settings](#restore-factory-settings)
 - [Android Auto or CarPlay?](#android-auto-or-carplay)
@@ -44,6 +45,7 @@ Some options appear only on some models (the page hides what your model does not
 | CarPlay audio after calls | Standard, Re-sync after calls | CarPlay music stays silent after a phone call |
 | CarPlay GPS source | Car GPS, Phone GPS only | The position in CarPlay maps jumps |
 | Android Auto certificate | Cloud (default), Built-in | Android Auto stops starting |
+| Clean start screen | Off (default), On | You use a custom background and do not want the adapter's name, version and icons on the car screen |
 | Unit Type | Default, Ford SYNC 2.0 | Only for a Ford SYNC 2.0 head unit with CarPlay |
 | Restore factory settings | | Pairing problems; after the first install |
 
@@ -140,6 +142,27 @@ The certificate the adapter presents to the phone when Android Auto starts.
 **Change it when** Android Auto suddenly stops starting on every phone. Switch back to *Cloud* if *Built-in*
 does not help. The stored certificate's expiry date (December 2026) does not matter: we tested with the head
 unit's and the phone's clocks set to 2027 and Android Auto still started. Confidence: **medium-high**.
+
+## Clean start screen
+
+Hides the adapter's Bluetooth name, the version string and the Bluetooth and back-arrow icons on the car screen
+while the adapter waits for the phone, so the splash looks like part of the car. Useful together with a custom
+background image. Works in Android Auto and CarPlay mode.
+
+| Value | What it does |
+|---|---|
+| **Off** (default) | The vendor's start screen as before. |
+| On | The adapter's font and the two icons are replaced by empty copies at the next start. |
+
+It is not a vendor setting: the page writes a marker file `/mnt/UDISK/ll_clean_splash` through
+`/cgi-bin/ll.cgi?clean=1` (on) or `clean=0` (off); `/cgi-bin/ll.cgi` alone only reports the state as
+`{"clean":0}` or `{"clean":1}`. The change **does not restart the adapter**; it takes effect the next time the
+adapter starts (unplug it and plug it in again). The marker survives updates and is removed by *Restore factory
+settings: Everything*.
+
+**Pair your phone first**: with the option on, the adapter's Bluetooth name is no longer shown on the car screen.
+Idea and first test on ly5140: [issue #1](https://github.com/lachyn/leanlink/issues/1). Confidence: **verified**
+on ly5140 by the reporter (with hand-edited files); other models use the same method.
 
 ## Unit Type
 
