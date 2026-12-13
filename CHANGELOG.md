@@ -10,7 +10,9 @@ adapter shows (*Build Number* `<version>.<project>.2.LL`).
   script unpacks the vendor's new second CarPlay package. ly6071 stays on `26101215.6071.2` (no newer stable) but
   gets the same renewed Android Auto certificate (valid until February 2027) from the vendor's test build.
 - **Start screen image.** New row on the settings page: pick a picture and the browser converts it (fitted to the
-  car screen, 8-bit RGB PNG) and uploads it for the Android Auto and CarPlay start screens; *Restore default*
+  car screen, 8-bit RGB PNG, reduced to at most 128 colours) and uploads it for the Android Auto and CarPlay start
+  screens; the pictures are stored in the adapter's logo partition (`/mnt/logo`, never touching the Android Auto
+  certificate), the page shows the sizes and the free space. Simple, dark pictures work best. *Restore default*
   removes it. Takes effect after the adapter restarts; combine with *Clean start screen* (issue #1, part 1).
 
 ## 26122222-LL

@@ -110,6 +110,8 @@
  "Choose a picture first.": "Najprv vyberte obrázok.",
  "This browser cannot convert images; use a current Chrome, Safari or Firefox.": "Tento prehliadač nevie obrázky konvertovať; použite aktuálny Chrome, Safari alebo Firefox.",
  "This file cannot be read as a picture.": "Tento súbor sa nedá prečítať ako obrázok.",
+ "{0} colours": "{0} farieb",
+ "Free space on the adapter: {0} kB": "Voľné miesto v adaptéri: {0} kB",
  "Uploading {0} ({1}/{2}) …": "Nahrávam {0} ({1}/{2}) …",
  "The converted picture is too large ({0} kB). Use a simpler picture, e.g. a logo on a plain background.": "Konvertovaný obrázok je príliš veľký ({0} kB). Použite jednoduchší obrázok, napr. logo na jednofarebnom pozadí.",
  "Upload failed: {0}": "Nahrávanie zlyhalo: {0}",

@@ -110,6 +110,8 @@
  "Choose a picture first.": "Najpierw wybierz obraz.",
  "This browser cannot convert images; use a current Chrome, Safari or Firefox.": "Ta przeglądarka nie potrafi konwertować obrazów; użyj aktualnej przeglądarki Chrome, Safari lub Firefox.",
  "This file cannot be read as a picture.": "Tego pliku nie można odczytać jako obrazu.",
+ "{0} colours": "{0} kolorów",
+ "Free space on the adapter: {0} kB": "Wolne miejsce w adapterze: {0} kB",
  "Uploading {0} ({1}/{2}) …": "Wysyłanie {0} ({1}/{2}) …",
  "The converted picture is too large ({0} kB). Use a simpler picture, e.g. a logo on a plain background.": "Skonwertowany obraz jest za duży ({0} kB). Użyj prostszego obrazu, np. logo na jednolitym tle.",
  "Upload failed: {0}": "Wysyłanie nie powiodło się: {0}",

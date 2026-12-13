@@ -110,6 +110,8 @@
  "Choose a picture first.": "先に画像を選んでください。",
  "This browser cannot convert images; use a current Chrome, Safari or Firefox.": "このブラウザーは画像を変換できません。最新のChrome、Safari、Firefoxを使ってください。",
  "This file cannot be read as a picture.": "このファイルは画像として読み込めません。",
+ "{0} colours": "{0}色",
+ "Free space on the adapter: {0} kB": "アダプターの空き容量：{0} kB",
  "Uploading {0} ({1}/{2}) …": "{0} をアップロード中 ({1}/{2}) …",
  "The converted picture is too large ({0} kB). Use a simpler picture, e.g. a logo on a plain background.": "変換後の画像が大きすぎます({0} kB)。単色の背景にロゴなど、よりシンプルな画像を使ってください。",
  "Upload failed: {0}": "アップロードに失敗しました: {0}",

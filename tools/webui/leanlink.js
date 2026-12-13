@@ -275,7 +275,7 @@ function llClean() {
    video decoder freezes on indexed colour or a wrong size, and canvas.toBlob would write RGBA) and uploads them through
    /cgi-bin/ll.cgi?img=<WxH>. The same picture serves Android Auto and CarPlay. Takes effect at the next start. */
 var LL_SPLASH_SIZES = [[1024, 480], [800, 480], [768, 884]];
-var LL_SPLASH_MAX = 700000;  /* same limit as in ll.cgi */
+var LL_SPLASH_MAX = 250000;  /* same limit as in ll.cgi */
 
 /* LL_PNG_BEGIN (self-contained: also run by a Node test) */
 var llCrcTab = null;
@@ -300,14 +300,106 @@ function llPngChunk(type, data) {
 	dv.setUint32(8 + data.length, llCrc32(out.subarray(4, 8 + data.length)));
 	return out;
 }
-/* rgb: Uint8Array(w*h*3). Returns a Promise of the PNG bytes: color type 2, 8 bit, no interlace, filter Sub on every row. */
-function llPngRgb(rgb, w, h) {
-	var stride = w * 3, raw = new Uint8Array(h * (stride + 1));
-	for (var y = 0; y < h; y++) {
-		var s = y * stride, o = y * (stride + 1);
-		raw[o] = 1;
-		for (var i = 0; i < stride; i++) raw[o + 1 + i] = (rgb[s + i] - (i >= 3 ? rgb[s + i - 3] : 0)) & 255;
+/* PNG row filter (type 0..4: None, Sub, Up, Average, Paeth) of row y of rgb into out[o+1..], bpp = 3 */
+function llFilterRow(rgb, y, stride, t, out, o) {
+	var s = y * stride, p = s - stride;
+	out[o] = t;
+	for (var i = 0; i < stride; i++) {
+		var x = rgb[s + i], a = i >= 3 ? rgb[s + i - 3] : 0, b = y > 0 ? rgb[p + i] : 0, c = (y > 0 && i >= 3) ? rgb[p + i - 3] : 0, v;
+		if (t == 0) v = x;
+		else if (t == 1) v = x - a;
+		else if (t == 2) v = x - b;
+		else if (t == 3) v = x - ((a + b) >> 1);
+		else {
+			var pp = a + b - c, pa = Math.abs(pp - a), pb = Math.abs(pp - b), pc = Math.abs(pp - c);
+			v = x - ((pa <= pb && pa <= pc) ? a : (pb <= pc ? b : c));
+		}
+		out[o + 1 + i] = v & 255;
 	}
+}
+/* Per row the filter with the smallest sum of absolute signed byte values (the usual heuristic) */
+function llFilterAll(rgb, w, h) {
+	var stride = w * 3, raw = new Uint8Array(h * (stride + 1)), tmp = new Uint8Array(stride + 1);
+	for (var y = 0; y < h; y++) {
+		var best = -1, bs = 0;
+		for (var t = 0; t < 5; t++) {
+			llFilterRow(rgb, y, stride, t, tmp, 0);
+			var sum = 0;
+			for (var i = 1; i <= stride; i++) { var v = tmp[i]; sum += v < 128 ? v : 256 - v; }
+			if (best < 0 || sum < bs) { best = t; bs = sum; }
+		}
+		llFilterRow(rgb, y, stride, best, raw, y * (stride + 1));
+	}
+	return raw;
+}
+/* Reduce packed RGB (rows of w pixels) to at most maxColors colours (median cut on the pixels' colour histogram, no dithering). Returns a
+   new packed RGB array that stays 8-bit truecolour; the number of distinct colours is in .colors */
+function llQuantize(rgb, maxColors, w) {
+	var n = rgb.length / 3, hist = new Map(), i, k;
+	for (i = 0; i < n; i++) {
+		k = (rgb[3 * i] << 16) | (rgb[3 * i + 1] << 8) | rgb[3 * i + 2];
+		hist.set(k, (hist.get(k) || 0) + 1);
+	}
+	var out = new Uint8Array(rgb.length);
+	if (hist.size <= maxColors) { out.set(rgb); out.colors = hist.size; return out; }
+	var all = [];
+	hist.forEach(function (c, key) { all.push({ r: key >> 16, g: (key >> 8) & 255, b: key & 255, c: c }); });
+	var boxes = [all], chan = ["r", "g", "b"];
+	function rng(bx) {
+		var lo = [255, 255, 255], hi = [0, 0, 0];
+		bx.forEach(function (e) { for (var j = 0; j < 3; j++) { var v = e[chan[j]]; if (v < lo[j]) lo[j] = v; if (v > hi[j]) hi[j] = v; } });
+		var d = [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]], m = d[0] >= d[1] && d[0] >= d[2] ? 0 : (d[1] >= d[2] ? 1 : 2);
+		return { ch: chan[m], r: d[m] };
+	}
+	while (boxes.length < maxColors) {
+		var bi = -1, bv = 0, bc = null;
+		boxes.forEach(function (bx, j) {
+			if (bx.length < 2) return;
+			var r = rng(bx), pop = 0;
+			bx.forEach(function (e) { pop += e.c; });
+			var v = r.r * Math.sqrt(pop);
+			if (r.r > 0 && v > bv) { bv = v; bi = j; bc = r.ch; }
+		});
+		if (bi < 0) break;
+		var bx = boxes[bi], tot = 0;
+		bx.sort(function (p, q) { return p[bc] - q[bc]; });
+		bx.forEach(function (e) { tot += e.c; });
+		var acc = 0, cut = 1;
+		for (i = 0; i < bx.length - 1; i++) { acc += bx[i].c; cut = i + 1; if (acc * 2 >= tot) break; }
+		boxes.splice(bi, 1, bx.slice(0, cut), bx.slice(cut));
+	}
+	var pal = boxes.map(function (bx) {
+		var r = 0, g = 0, b = 0, t = 0;
+		bx.forEach(function (e) { r += e.r * e.c; g += e.g * e.c; b += e.b * e.c; t += e.c; });
+		return [Math.round(r / t), Math.round(g / t), Math.round(b / t)];
+	});
+	/* nearest palette entry per pixel (no dithering). Photo noise makes neighbouring pixels flip between nearby palette
+	   entries, which compresses badly; so the left or upper neighbour's entry is kept when it is almost as close
+	   (squared distance <= 4 x the best + 60), which shrinks a dark photo to about half at little visible cost. */
+	var cache = new Map(), idx = new Int32Array(n);
+	function dist(R, G, B, j) { var dr = R - pal[j][0], dg = G - pal[j][1], db = B - pal[j][2]; return dr * dr + dg * dg + db * db; }
+	for (i = 0; i < n; i++) {
+		var R = rgb[3 * i], G = rgb[3 * i + 1], B = rgb[3 * i + 2];
+		k = (R << 16) | (G << 8) | B;
+		var e = cache.get(k);
+		if (e === undefined) {
+			var bd = 1e9, q = 0;
+			for (var j = 0; j < pal.length; j++) { var d = dist(R, G, B, j); if (d < bd) { bd = d; q = j; } }
+			e = [q, bd];
+			cache.set(k, e);
+		}
+		var c = e[0], lim = e[1] * 4 + 60;
+		if (i % w > 0 && dist(R, G, B, idx[i - 1]) <= lim) c = idx[i - 1];
+		else if (i >= w && dist(R, G, B, idx[i - w]) <= lim) c = idx[i - w];
+		idx[i] = c;
+		out[3 * i] = pal[c][0]; out[3 * i + 1] = pal[c][1]; out[3 * i + 2] = pal[c][2];
+	}
+	out.colors = pal.length;
+	return out;
+}
+/* rgb: Uint8Array(w*h*3). Returns a Promise of the PNG bytes: color type 2, 8 bit, no interlace, best filter per row. */
+function llPngRgb(rgb, w, h) {
+	var raw = llFilterAll(rgb, w, h);
 	return new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer().then(function (z) {
 		var ihdr = new Uint8Array(13), dv = new DataView(ihdr.buffer);
 		dv.setUint32(0, w); dv.setUint32(4, h);
@@ -320,6 +412,19 @@ function llPngRgb(rgb, w, h) {
 		parts.forEach(function (a) { out.set(a, p); p += a.length; });
 		return out;
 	});
+}
+/* Quantize to 128 colours and encode; if the PNG is still over 230000 bytes retry with 64, then 32 colours.
+   Promise of { png, colors } (the last attempt if none fits) */
+function llEncodeSplash(rgb, w, h) {
+	var steps = [128, 64, 32], i = 0;
+	function next() {
+		var q = llQuantize(rgb, steps[i], w);
+		return llPngRgb(q, w, h).then(function (png) {
+			if (png.length > 230000 && i < steps.length - 1) { i++; return next(); }
+			return { png: png, colors: steps[i] };
+		});
+	}
+	return next();
 }
 /* RGBA canvas pixels (already opaque) to packed RGB */
 function llRgbFromRgba(d, w, h) {
@@ -367,10 +472,12 @@ function llFitCanvas(im, w, h, col) {
 	return c;
 }
 
+var llFreeKb = null;
 function llSplashState() {
 	return fetch("/cgi-bin/ll.cgi", { cache: "no-store" }).then(function (x) { return x.json(); }).then(function (j) {
 		var on = j.splash && j.splash.length > 0;
 		llSet("ll_splash", T(on ? "Custom" : "Default"));
+		if (typeof j.free_kb == "number") llFreeKb = j.free_kb;
 		return on;
 	}).catch(function () { llSet("ll_splash", "?"); return false; });
 }
@@ -396,6 +503,11 @@ function llSplashDialog() {
 	var note = document.createElement("div");
 	note.className = "ll-note";
 	note.textContent = T("SPLASH_HELP");
+	var fr = document.createElement("div");
+	fr.className = "ll-note";
+	llSplashState().then(function () {
+		if (llFreeKb !== null) fr.textContent = T("Free space on the adapter: {0} kB", [llFreeKb]);
+	});
 	var inp = document.createElement("input");
 	inp.type = "file"; inp.accept = "image/*";
 	inp.style.cssText = "width:100%;margin:6px 0";
@@ -433,14 +545,16 @@ function llSplashDialog() {
 		if (needCs()) return;
 		if (!canv) { say(T("Choose a picture first."), "ll-bad"); return; }
 		busy = true;
-		var chain = Promise.resolve();
+		var chain = Promise.resolve(), sizes = [];
 		LL_SPLASH_SIZES.forEach(function (s, i) {
 			var name = s[0] + "x" + s[1];
 			chain = chain.then(function () {
 				say(T("Uploading {0} ({1}/{2}) …", [name, i + 1, LL_SPLASH_SIZES.length]));
 				var c = canv[i], d = c.getContext("2d").getImageData(0, 0, s[0], s[1]).data;
-				return llPngRgb(llRgbFromRgba(d, s[0], s[1]), s[0], s[1]);
-			}).then(function (png) {
+				return llEncodeSplash(llRgbFromRgba(d, s[0], s[1]), s[0], s[1]);
+			}).then(function (r) {
+				var png = r.png;
+				sizes.push(name + " " + Math.round(png.length / 1000) + " kB (" + T("{0} colours", [r.colors]) + ")");
 				if (png.length > LL_SPLASH_MAX) throw new Error(T("The converted picture is too large ({0} kB). Use a simpler picture, e.g. a logo on a plain background.", [Math.round(png.length / 1000)]));
 				return fetch("/cgi-bin/ll.cgi?img=" + name, { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: png });
 			}).then(function (x) { return x.json(); }).then(function (j) {
@@ -448,7 +562,7 @@ function llSplashDialog() {
 			});
 		});
 		chain.then(function () {
-			busy = false; say("✓ " + T("Active after the adapter restarts"), "ll-ok");
+			busy = false; say("✓ " + T("Active after the adapter restarts") + " · " + sizes.join(", "), "ll-ok");
 			llSet("ll_splash", T("Custom") + " · " + T("after restart"));
 		}).catch(function (e) { fail(T("Upload failed: {0}", [e && e.message ? e.message : e])); });
 	});
@@ -460,7 +574,7 @@ function llSplashDialog() {
 		}).catch(function (e) { fail(T("Upload failed: {0}", [e && e.message ? e.message : e])); });
 	});
 	var cl = mk("Close", "weui-btn_default", function () { document.body.removeChild(ov); });
-	[h, note, inp, prev, sta, up, rs, cl].forEach(function (n) { box.appendChild(n); });
+	[h, note, fr, inp, prev, sta, up, rs, cl].forEach(function (n) { box.appendChild(n); });
 	document.body.appendChild(ov);
 }
 

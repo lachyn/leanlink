@@ -17,7 +17,7 @@ Input is the vendor's own stock OTA (update.img) for the model; it is not part o
    - adds app/ll_blank/ (an empty-glyph copy of the vendor font my.ttf and transparent copies of bticon.png and
      back_48.png) and ota/www/cgi-bin/ll.cgi: the "Clean start screen" option (flag /mnt/UDISK/ll_clean_splash,
      issue #1): the start scripts swap them in so the car screen shows no Bluetooth name, version or icons;
-     ll.cgi also stores a custom start screen picture (/mnt/UDISK/ll_splash/<WxH>.png, 8-bit RGB PNGs made by the
+     ll.cgi also stores a custom start screen picture (/mnt/logo/ll_splash/<WxH>.png, 8-bit RGB PNGs made by the
      browser and checked by the script); the start scripts use it instead of app/logo/<WxH>.png and cp_<WxH>.png;
 3. rebuilds the SquashFS with the original block size, timestamp and size limit (inode count = original
    plus the files LeanLink adds);
@@ -192,17 +192,17 @@ if [ -f /mnt/UDISK/ly_linktype_aa ]; then
 \t\t$WORKDIR/liblylinkmw.so.1 \\
 \t\t$WORKDIR/libprotobuf-c.so.1 \\
 \t\t$WORKDIR/my.ttf /tmp/app/
-\t# Clean start screen (flag) and custom start screen picture (/mnt/UDISK/ll_splash/<WxH>.png), both set from the web
+\t# Clean start screen (flag) and custom start screen picture (/mnt/logo/ll_splash/<WxH>.png), both set from the web
 \t# page, see docs/SETTINGS.md. /tmp/raaui is the vendor logo directory itself unless one of them needs changes.
 \tll_img=
 \tfor s in 1024x480 800x480 768x884; do
-\t\t[ -f /mnt/UDISK/ll_splash/$s.png ] && ll_img=1
+\t\t[ -f /mnt/logo/ll_splash/$s.png ] && ll_img=1
 \tdone
 \t[ -f /mnt/UDISK/ll_clean_splash ] && cp -f $WORKDIR/ll_blank/my.ttf /tmp/app/my.ttf
 \tif [ -f /mnt/UDISK/ll_clean_splash ] || [ -n "$ll_img" ]; then
 \t\tmkdir -p /tmp/raaui && ln -sf $WORKDIR/logo/* /tmp/raaui/
 \t\tfor s in 1024x480 800x480 768x884; do
-\t\t\t[ -f /mnt/UDISK/ll_splash/$s.png ] && ln -sf /mnt/UDISK/ll_splash/$s.png /tmp/raaui/$s.png && ln -sf /mnt/UDISK/ll_splash/$s.png /tmp/raaui/cp_$s.png
+\t\t\t[ -f /mnt/logo/ll_splash/$s.png ] && ln -sf /mnt/logo/ll_splash/$s.png /tmp/raaui/$s.png && ln -sf /mnt/logo/ll_splash/$s.png /tmp/raaui/cp_$s.png
 \t\tdone
 \t\t[ -f /mnt/UDISK/ll_clean_splash ] && ln -sf $WORKDIR/ll_blank/bticon.png $WORKDIR/ll_blank/back_48.png /tmp/raaui/
 \telse
@@ -274,7 +274,7 @@ else
 \tfi
 \t# Custom start screen picture (one file serves both the Android Auto and the CarPlay screen)
 \tfor s in 1024x480 800x480 768x884; do
-\t\t[ -f /mnt/UDISK/ll_splash/$s.png ] && cp -f /mnt/UDISK/ll_splash/$s.png /tmp/app/logo/$s.png && cp -f /mnt/UDISK/ll_splash/$s.png /tmp/app/logo/cp_$s.png
+\t\t[ -f /mnt/logo/ll_splash/$s.png ] && cp -f /mnt/logo/ll_splash/$s.png /tmp/app/logo/$s.png && cp -f /mnt/logo/ll_splash/$s.png /tmp/app/logo/cp_$s.png
 \tdone
 \tlogwrapper $WORKDIR/ly_testcp {profile.testcp_flag} &
 \tif [ -f /tmp/app/rcpservice ]; then
@@ -442,14 +442,17 @@ def render_system_json(profile: ModelProfile, debug: bool = False) -> bytes:
 
 LL_CGI = b"""#!/bin/sh
 # LeanLink: clean start screen switch (flag /mnt/UDISK/ll_clean_splash) and custom start screen picture
-# (/mnt/UDISK/ll_splash/<WxH>.png). Only the exact query strings below change anything; the picture size name
+# (/mnt/logo/ll_splash/<WxH>.png). Only the exact query strings below change anything; the picture size name
 # comes from the case patterns, never from the request, and nothing from the request is executed or written
 # except the uploaded PNG bytes into a staging file named by our own PID.
+# The pictures live in the vendor's "logo" partition (/mnt/logo, jffs2, the place ly_testcp uses for custom logos),
+# never in /mnt/UDISK (512 KB, holds the pairing and settings). /mnt/logo/raa.crt (Android Auto certificate) is never
+# touched: reset removes only /mnt/logo/ll_splash. The flag and the lock stay in /mnt/UDISK (tiny).
 # Every mutating request (upload, img=reset, clean=0/1) runs under the lock directory /mnt/UDISK/ll_splash.lock
 # (mkdir is atomic). A lock older than 120 s is stale (crashed request) and is taken over.
-MAXSIZE=700000
+MAXSIZE=250000
 F=/mnt/UDISK/ll_clean_splash
-D=/mnt/UDISK/ll_splash
+D=/mnt/logo/ll_splash
 LK=/mnt/UDISK/ll_splash.lock
 T=
 HAVELOCK=
@@ -492,6 +495,10 @@ hexhead() {
 	ho=$(dd if="$hf" bs=1 count="$hn" 2>/dev/null | od -t x1 2>/dev/null | awk '{ for (i = 2; i <= NF; i++) printf "%s", $i }' 2>/dev/null) && [ -n "$ho" ] && { echo "$ho"; return; }
 	return 0
 }
+# freekb: available KB on the logo partition, empty if df cannot be parsed
+freekb() {
+	df -k /mnt/logo 2>/dev/null | awk 'END { print $(NF-2) }' 2>/dev/null
+}
 upload() {
 	S=${QUERY_STRING#img=}
 	case "$S" in
@@ -505,11 +512,11 @@ upload() {
 	[ "$CONTENT_LENGTH" -ge 100 ] || fail "too small"
 	[ "$CONTENT_LENGTH" -le "$MAXSIZE" ] || fail "too large"
 	lock
-	FREE=$(df -k /mnt/UDISK 2>/dev/null | awk 'END { print $(NF-2) }' 2>/dev/null)
+	FREE=$(freekb)
 	case "$FREE" in
 	''|*[!0-9]*) fail "no space info" ;;
 	esac
-	[ "$FREE" -ge $(( (CONTENT_LENGTH + 204800) / 1024 + 1 )) ] || fail "no space"
+	[ $((FREE * 1024 - CONTENT_LENGTH)) -ge 102400 ] || fail "no space"
 	mkdir -p "$D" || fail "no storage"
 	rm -f "$D"/.up.*
 	T=$D/.up.$$
@@ -551,7 +558,9 @@ for s in 1024x480 800x480 768x884; do
 	[ -f "$D/$s.png" ] && SP="$SP${SP:+,}\\"$s\\""
 done
 if [ -f "$F" ]; then C=1; else C=0; fi
-echo "{\\"clean\\":$C,\\"splash\\":[$SP]}"
+FK=$(freekb)
+case "$FK" in ''|*[!0-9]*) FK=0 ;; esac
+echo "{\\"clean\\":$C,\\"splash\\":[$SP],\\"free_kb\\":$FK}"
 """
 
 

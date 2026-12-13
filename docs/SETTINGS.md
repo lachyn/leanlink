@@ -180,17 +180,22 @@ mode. On the settings page open *Start screen image*, pick a picture, check the 
 The browser converts the picture for you: it is fitted to the car screen (the whole picture stays visible and
 centred, the rest is filled with the average colour of the picture's edge) and saved as three PNG files for the
 three screen sizes (1024x480, 800x480, 768x884). The same picture is used for Android Auto and CarPlay. The
-converter needs a current Chrome, Safari or Firefox. A simple dark logo picture works best; a photo may be too
-large (the limit is 700 kB per converted file) and is rejected.
+converter needs a current Chrome, Safari or Firefox. The pictures are stored in the adapter's **logo partition**
+(`/mnt/logo`, about 500 kB free; the settings partition is far too small), so the converter **reduces them to at most
+128 colours** (still a normal 8-bit RGB PNG, as the video decoder needs) and, if a file is still over 230 kB, to 64 and
+then 32 colours; the limit is 250 kB per file and at least 100 kB must stay free. The dialog shows the resulting sizes
+and the free space on the adapter. **Simple, dark pictures and logos work best**; a busy bright photo may be
+rejected as too large.
 
 Combine it with *Clean start screen* to hide the adapter's Bluetooth name on top of your picture, and **pair your
 phone first**. The change **does not restart the adapter**; it takes effect the next time the adapter starts
 (unplug it and plug it in again).
 
-It is not a vendor setting: the files are stored as `/mnt/UDISK/ll_splash/<WxH>.png` through
+It is not a vendor setting: the files are stored as `/mnt/logo/ll_splash/<WxH>.png` through
 `POST /cgi-bin/ll.cgi?img=<WxH>`; the script accepts only a non-interlaced 8-bit RGB PNG of exactly that size (the
 video decoder freezes on indexed colour or a wrong size, see [issue #1](https://github.com/lachyn/leanlink/issues/1)).
-`/cgi-bin/ll.cgi?img=reset` deletes them; `/cgi-bin/ll.cgi` reports `{"clean":0,"splash":["1024x480"]}`. The start
+`/cgi-bin/ll.cgi?img=reset` deletes them (only that folder; the Android Auto certificate `/mnt/logo/raa.crt` is never
+touched); `/cgi-bin/ll.cgi` reports `{"clean":0,"splash":["1024x480"],"free_kb":504}`. The start
 script uses a file instead of the vendor's `<WxH>.png` and `cp_<WxH>.png` if it exists. The pictures survive
 updates and are removed by *Restore factory settings: Everything*. Confidence: **tested in a browser and with the
 upload script on a PC; not yet confirmed on an adapter**.
