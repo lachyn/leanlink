@@ -3,11 +3,14 @@
 Release images and checksums: <https://github.com/lachyn/leanlink/releases>. Versions are the build number the
 adapter shows (*Build Number* `<version>.<project>.2.LL`).
 
-## Unreleased
+## 26122222-LL
 
 - **Clean start screen (optional, off by default).** New switch on the settings page: hides the adapter's
   Bluetooth name, version and icons on the car screen while it waits for the phone (suggested and first tested by
-  the reporter of issue #1 on ly5140). Takes effect after the adapter restarts; pair the phone first.
+  the reporter of issue #1 on ly5140). Takes effect after the adapter restarts; pair the phone first. Tested in
+  Android Auto on ly5140; CarPlay feedback welcome in issue #1.
+- README: where the supported adapters are sold (Alza product links and order codes), related untested models,
+  installation guide in Czech.
 
 ## 26122221-LL
 
