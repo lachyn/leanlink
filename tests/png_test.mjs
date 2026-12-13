@@ -9,7 +9,7 @@ vm.createContext(ctx); vm.runInContext(code, ctx);
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "pngtest-"));
 const helper = (...a) => execFileSync("python3", ["-I", root + "/tests/png_helper.py", ...a], { encoding: "utf8" }).trim();
 helper("prep", tmp, process.argv[2] || "");
-let fails = 0;
+let fails = 0, tot = 0;
 const ok = (n, c, d = "") => { console.log((c ? "PASS " : "FAIL ") + n + (d ? "  " + d : "")); if (!c) fails++; };
 const dims = f => f.match(/_(\d+)x(\d+)\.rgb$/).slice(1).map(Number);
 for (const f of fs.readdirSync(tmp).filter(f => /^(img|syn)_.*\.rgb$/.test(f)).sort()) {
@@ -24,8 +24,14 @@ for (const f of fs.readdirSync(tmp).filter(f => /^(img|syn)_.*\.rgb$/.test(f)).s
       if (f.startsWith("img") && mc == 128) console.log("SIZE " + f + " 128 colours: " + r[0] + " bytes");
     } catch (e) { ok(f + " png@" + mc, false, String(e.stderr || e).split("\n").slice(-3).join(" ")); }
   }
-  const e = await ctx.llEncodeSplash(rgb, w, h);
-  ok(f + " llEncodeSplash", e.png.length > 0, e.png.length + " bytes, " + e.colors + " colours");
+  if (w * h > 100000) {
+    const bud = ctx.llBudget(504), e = await ctx.llEncodeSplash(rgb, w, h, bud);
+    tot += e.png.length;
+    ok(f + " budget loop free_kb=504 (budget " + bud + ")", e.fit && e.png.length <= bud, e.png.length + " bytes, " + e.colors + " colours");
+    console.log("BUDGET " + f + ": " + e.colors + " colours, " + e.png.length + " bytes");
+    const nf = await ctx.llEncodeSplash(rgb, w, h, 1000);
+    ok(f + " impossible budget -> fit=false at 16 colours", !nf.fit && nf.colors == 16, nf.png.length + " bytes");
+  }
 }
 // every filter type forced on all rows of the synthetic picture (and on a few other pictures), decoded by Python
 import zlib from "zlib";
@@ -42,6 +48,8 @@ for (const f of fs.readdirSync(tmp).filter(f => /^(img|syn)_.*\.rgb$/.test(f)).s
     catch (e) { ok(f + " forced filter " + t, false, String(e.stderr || e).split("\n").slice(-3).join(" ")); }
   }
 }
+ok("llBudget values", ctx.llBudget(504) == 150186 && ctx.llBudget(1000) == 230000 && ctx.llBudget(64) == 0 && ctx.llBudget(10) == 0, ctx.llBudget(504) + "");
+if (tot) ok("three files fit free space - 64 kB reserve", tot <= (504 - 64) * 1024, tot + " <= " + (504 - 64) * 1024);
 const same = new Uint8Array(30).fill(5); const qs = ctx.llQuantize(same, 128, 10);
 ok("few colours kept exactly", qs.colors == 1 && qs.every(v => v == 5));
 fs.rmSync(tmp, { recursive: true });

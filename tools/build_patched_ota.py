@@ -516,7 +516,7 @@ upload() {
 	case "$FREE" in
 	''|*[!0-9]*) fail "no space info" ;;
 	esac
-	[ $((FREE * 1024 - CONTENT_LENGTH)) -ge 102400 ] || fail "no space"
+	[ $((FREE * 1024 - CONTENT_LENGTH)) -ge 65536 ] || fail "no space"
 	mkdir -p "$D" || fail "no storage"
 	rm -f "$D"/.up.*
 	T=$D/.up.$$

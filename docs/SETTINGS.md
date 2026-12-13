@@ -182,8 +182,10 @@ centred, the rest is filled with the average colour of the picture's edge) and s
 three screen sizes (1024x480, 800x480, 768x884). The same picture is used for Android Auto and CarPlay. The
 converter needs a current Chrome, Safari or Firefox. The pictures are stored in the adapter's **logo partition**
 (`/mnt/logo`, about 500 kB free; the settings partition is far too small), so the converter **reduces them to at most
-128 colours** (still a normal 8-bit RGB PNG, as the video decoder needs) and, if a file is still over 230 kB, to 64 and
-then 32 colours; the limit is 250 kB per file and at least 100 kB must stay free. The dialog shows the resulting sizes
+128 colours** (still a normal 8-bit RGB PNG, as the video decoder needs) and, if a file does not fit, to 64, 32 or 16 colours. The
+page first removes the old pictures, reads the free space and gives each of the three files a third of it (minus a
+64 kB reserve, at most 230 kB); if even 16 colours do not fit, nothing is uploaded. The script itself accepts up to
+250 kB per file and keeps at least 64 kB free. The dialog shows the resulting sizes
 and the free space on the adapter. **Simple, dark pictures and logos work best**; a busy bright photo may be
 rejected as too large.
 

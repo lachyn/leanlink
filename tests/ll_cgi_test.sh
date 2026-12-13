@@ -31,7 +31,7 @@ open(d + "idx", "wb").write(png(1024, 480, 3, pal=True))
 open(d + "inter", "wb").write(png(1024, 480, 2, il=1))
 open(d + "noiend", "wb").write(png(1024, 480, iend=False))
 open(d + "big", "wb").write(png(1024, 480) + b"\0" * 250000)
-open(d + "mid", "wb").write((png(1024, 480) + b"\0" * 215000)[:215000])
+open(d + "mid", "wb").write((png(1024, 480) + b"\0" * 249000)[:249000])
 open(d + "small", "wb").write(b"\x89PNG")
 PY
 U=$W/UDISK; L=$W/logo
@@ -79,14 +79,14 @@ mkdir $U/ll_splash.lock; touch -d '10 minutes ago' $U/ll_splash.lock
 chk "stale lock w/o stamp (find)" '"ok":1' "$(run POST img=800x480 $(sz ok800) $W/ok800)"
 mkdir -p $L/ll_splash; echo x > $L/ll_splash/.up.123
 chk "leftover .up.* removed" '"ok":1' "$(run POST img=768x884 $(sz ok768) $W/ok768)"; chk "  gone" '^0$' "$(ls -A $L/ll_splash | grep -c '^\.up')"
-# free space reserve: avail*1024 - CL must stay >= 100 KB
-CL=$(sz ok1024); A=$(( (CL + 102399) / 1024 ))
+# free space reserve: avail*1024 - CL must stay >= 64 KB
+CL=$(sz ok1024); A=$(( (CL + 65535) / 1024 ))
 mk "df() { echo hdr; echo \"x 9 9 $A 9% /\"; }"
 chk "reserve violated by 1 byte -> no space" 'no space"' "$(run POST img=1024x480 $CL $W/ok1024)"
 mk "df() { echo hdr; echo \"x 9 9 $((A+1)) 9% /\"; }"
 chk "reserve satisfied -> ok" '"ok":1' "$(run POST img=1024x480 $CL $W/ok1024)"
 mk "df() { echo hdr; echo \"x 9 9 304 9% /\"; }"
-chk "304 KB free, 215 KB file -> no space" 'no space"' "$(run POST img=1024x480 $(sz mid) $W/mid)"
+chk "304 KB free, 249 KB file -> no space" 'no space"' "$(run POST img=1024x480 $(sz mid) $W/mid)"
 mk "df() { echo hdr; echo \"x 9 9 304 9% /\"; }"
 chk "status free_kb from df" 'free_kb":304' "$(run GET '' '')"
 mk 'df() { echo garbage; }'; chk "df garbage" 'no space info' "$(run POST img=1024x480 $CL $W/ok1024)"

@@ -45,7 +45,7 @@
   `/mnt/UDISK/ll_clean_splash` exists; the web page sets that file through `cgi-bin/ll.cgi`.
 - **Start screen image (optional):** the settings page converts a picked picture in the browser to 8-bit RGB PNGs of the three
   car screen sizes and uploads them through `cgi-bin/ll.cgi` to `/mnt/logo/ll_splash/<WxH>.png` in the vendor's jffs2 logo partition (not `/mnt/UDISK`: that is only 512 KB and holds the
-  pairing; the script checks the PNG header and keeps 100 KB free; the pictures are reduced to at most 128 colours, 250 kB per file);
+  pairing; the script checks the PNG header and keeps 64 KB free; the pictures are reduced to 128, 64, 32 or 16 colours to fit the free space, 250 kB per file at most);
   the start script uses them instead of the vendor `<WxH>.png` / `cp_<WxH>.png` (symlinks in Android Auto, copies in CarPlay).
 
 ### Disabled on purpose

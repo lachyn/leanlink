@@ -413,15 +413,17 @@ function llPngRgb(rgb, w, h) {
 		return out;
 	});
 }
-/* Quantize to 128 colours and encode; if the PNG is still over 230000 bytes retry with 64, then 32 colours.
-   Promise of { png, colors } (the last attempt if none fits) */
-function llEncodeSplash(rgb, w, h) {
-	var steps = [128, 64, 32], i = 0;
+/* Per-file size budget in bytes: three files share the free space minus a 64 kB reserve, at most 230000 each */
+function llBudget(freeKb) { return Math.max(0, Math.min(230000, 250000, Math.floor(((freeKb - 64) * 1024) / 3))); }
+/* Quantize (128, 64, 32, then 16 colours) and encode until the PNG fits the budget.
+   Promise of { png, colors, fit } (the 16 colour attempt with fit=false if nothing fits) */
+function llEncodeSplash(rgb, w, h, budget) {
+	var steps = [128, 64, 32, 16], i = 0;
 	function next() {
 		var q = llQuantize(rgb, steps[i], w);
 		return llPngRgb(q, w, h).then(function (png) {
-			if (png.length > 230000 && i < steps.length - 1) { i++; return next(); }
-			return { png: png, colors: steps[i] };
+			if (png.length > budget && i < steps.length - 1) { i++; return next(); }
+			return { png: png, colors: steps[i], fit: png.length <= budget };
 		});
 	}
 	return next();
@@ -545,24 +547,43 @@ function llSplashDialog() {
 		if (needCs()) return;
 		if (!canv) { say(T("Choose a picture first."), "ll-bad"); return; }
 		busy = true;
-		var chain = Promise.resolve(), sizes = [];
-		LL_SPLASH_SIZES.forEach(function (s, i) {
-			var name = s[0] + "x" + s[1];
-			chain = chain.then(function () {
-				say(T("Uploading {0} ({1}/{2}) …", [name, i + 1, LL_SPLASH_SIZES.length]));
-				var c = canv[i], d = c.getContext("2d").getImageData(0, 0, s[0], s[1]).data;
-				return llEncodeSplash(llRgbFromRgba(d, s[0], s[1]), s[0], s[1]);
-			}).then(function (r) {
-				var png = r.png;
-				sizes.push(name + " " + Math.round(png.length / 1000) + " kB (" + T("{0} colours", [r.colors]) + ")");
-				if (png.length > LL_SPLASH_MAX) throw new Error(T("The converted picture is too large ({0} kB). Use a simpler picture, e.g. a logo on a plain background.", [Math.round(png.length / 1000)]));
-				return fetch("/cgi-bin/ll.cgi?img=" + name, { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: png });
-			}).then(function (x) { return x.json(); }).then(function (j) {
-				if (j.ok != 1) throw new Error(j.err || "?");
+		var sizes = [], pngs = [], free = 0;
+		say(T("Please wait …"));
+		/* old pictures go first so that their space counts as free */
+		fetch("/cgi-bin/ll.cgi?img=reset", { cache: "no-store" }).then(function (x) { return x.json(); }).then(function () {
+			return fetch("/cgi-bin/ll.cgi", { cache: "no-store" });
+		}).then(function (x) { return x.json(); }).then(function (j) {
+			free = j.free_kb | 0;
+			var budget = llBudget(free), chain = Promise.resolve();
+			LL_SPLASH_SIZES.forEach(function (s, i) {
+				var name = s[0] + "x" + s[1];
+				chain = chain.then(function () {
+					say(T("Converting {0} ({1}/{2}) …", [name, i + 1, LL_SPLASH_SIZES.length]));
+					var d = canv[i].getContext("2d").getImageData(0, 0, s[0], s[1]).data;
+					return llEncodeSplash(llRgbFromRgba(d, s[0], s[1]), s[0], s[1], budget);
+				}).then(function (r) {
+					sizes.push(name + " " + Math.round(r.png.length / 1000) + " kB (" + T("{0} colours", [r.colors]) + ")");
+					if (!r.fit) throw new Error(T("The picture is too detailed for the free space on the adapter ({0} kB). Use a simpler or darker picture.", [free]));
+					pngs.push(r.png);
+				});
 			});
-		});
-		chain.then(function () {
-			busy = false; say("✓ " + T("Active after the adapter restarts") + " · " + sizes.join(", "), "ll-ok");
+			return chain;
+		}).then(function () {
+			var chain = Promise.resolve();
+			LL_SPLASH_SIZES.forEach(function (s, i) {
+				var name = s[0] + "x" + s[1];
+				chain = chain.then(function () {
+					say(T("Uploading {0} ({1}/{2}) …", [name, i + 1, LL_SPLASH_SIZES.length]));
+					return fetch("/cgi-bin/ll.cgi?img=" + name, { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: pngs[i] });
+				}).then(function (x) { return x.json(); }).then(function (j) {
+					if (j.ok != 1) throw new Error(j.err || "?");
+				});
+			});
+			return chain;
+		}).then(function () { return fetch("/cgi-bin/ll.cgi", { cache: "no-store" }).then(function (x) { return x.json(); }).catch(function () { return {}; }); })
+		.then(function (j) {
+			busy = false;
+			say("✓ " + T("Active after the adapter restarts") + " · " + sizes.join(", ") + (typeof j.free_kb == "number" ? " · " + T("Free space on the adapter: {0} kB", [j.free_kb]) : ""), "ll-ok");
 			llSet("ll_splash", T("Custom") + " · " + T("after restart"));
 		}).catch(function (e) { fail(T("Upload failed: {0}", [e && e.message ? e.message : e])); });
 	});
