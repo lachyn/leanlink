@@ -158,10 +158,9 @@ additions are in [`tools/webui/leanlink.js`](../tools/webui/leanlink.js).
    (`ctrl:40.35`); `raaservice` re-opens Bluetooth every 2 s and the phone connects within 7 to 9 s. After the
    session starts, the vendor logic switches Bluetooth off and on again only at the next accessory start, so a
    car in after-run does not pull the phone back.
-12. **"Built-in" Android Auto certificate setting left the adapter invisible to the car.** The vendor setting
-   (`id=set&aa=0`) overwrites the first byte of `/mnt/logo/raa.crt` with `!`; `raaservice` then takes certificate
-   mode 2, never starts `mtpservice`, and the USB gadget is never bound. LeanLink removed the setting, and adapters
-   that already have it set are repaired at start (first byte back to `2`).
+12. **The adapter could become invisible to the car.** The "Built-in" Android Auto certificate setting, and a
+   certificate the phone rejects as expired, leave a mark in the stored certificate after which the adapter no longer
+   appears to the car. LeanLink removed the setting and clears the mark at every start.
 
 ## What LeanLink does not change
 

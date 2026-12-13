@@ -5,29 +5,19 @@ adapter shows (*Build Number* `<version>.<project>.2.LL`).
 
 ## 26122223-LL
 
-- **Removed the "Android Auto certificate" setting.** Choosing *Built-in* made `raaservice` skip starting the USB
-  function, so the adapter never appeared to the car and Android Auto was dead. Adapters that already have it set are
-  repaired at start. The same repair covers the mark the vendor program writes itself when a phone rejects the
-  certificate as expired, which would also have left the adapter invisible to the car.
-- **Renewed Android Auto certificate** (valid until February 2027) on both models. The previous one expires on
-  23 December 2026; please update before then.
-- **Restart banner.** After any change of the clean start screen or the start screen image the settings page shows an
-  amber bar "Changes take effect after the adapter restarts" with a *Restart now* button (confirmation first, vendor
-  restart). `ll.cgi` reports it as `"restart":1` until the adapter reboots.
-- **Restore factory settings: Everything** also removes the custom start screen picture (*Forget phones* keeps it);
-  the dialog text says so in all 11 languages.
-- **ly5140 (Mini Cube 3.0) is built on the vendor's newer firmware `26120715.5140.2`** (December 2026): CarPlay
-  libraries updated, a renewed Android Auto certificate; the Android Auto program itself is unchanged. The start
-  script unpacks the vendor's new second CarPlay package. ly6071 stays on `26101215.6071.2` (no newer stable) but
-  gets the same renewed Android Auto certificate (valid until February 2027) from the vendor's test build.
-- **Start screen image.** New row on the settings page: pick any picture and the browser fits it to the car
-  screen, saves it as JPEG (quality lowered automatically until it fits) and uploads it for the Android Auto and
-  CarPlay start screens and switches *Clean start screen* on (off again with *Restore default*). The vendor converter cannot read JPEG, so the adapter decodes the pictures into RAM at each
-  start with a small built-in decoder (`ll_jpg2bmp`, stb_image); a picture that does not decode is skipped. The
-  pictures are stored in the adapter's logo partition (`/mnt/logo`, never touching the Android Auto certificate), the
-  page shows the sizes and the free space. Colourful, detailed photos work; dark ones look best at night.
-  *Restore default* removes it. Takes effect after the adapter restarts; combine with *Clean start screen*
-  (issue #1, part 1). To make room, five unused vendor pictures (BT04 remote, Ottopilot) became transparent.
+- **Update before 23 December 2026.** The Android Auto certificate in earlier versions expires that day; after that the
+  adapter would stop appearing to the car. This version has a renewed certificate (valid until February 2027) on both
+  models.
+- **The adapter no longer gets stuck invisible to the car.** The *Android Auto certificate* setting is removed: choosing
+  *Built-in* (and an expired certificate) left the adapter invisible to the car. Adapters affected by it are repaired
+  automatically at start.
+- **Your own start screen picture.** New *Start screen image* setting: pick any photo or logo on the phone and it is
+  fitted to the car screen and shown while the adapter waits for the phone. Uploading it also hides the adapter's
+  name, version and icons; *Restore default* brings the LeanLink screen back (issue #1).
+- **Restart from the settings page.** After a change that needs a restart, the page shows a bar with *Restart now*.
+- **Restore factory settings → Everything** also removes your start screen picture.
+- **Mini Cube 3.0 (ly5140)** now uses the vendor's newer firmware (December 2026, CarPlay updates). Mini Pico stays on
+  the current vendor firmware.
 
 ## 26122222-LL
 

@@ -164,12 +164,8 @@ if [ "$LY_BOOT_MODE" = "update" ]; then
 \texit 0
 fi
 
-# Heal the "Android Auto certificate = Built-in" vendor setting (index.cgi id=set&aa=0): it patches byte 0 of /mnt/logo/raa.crt
-# to '!'. raaservice then sees CertMode 2 (byte 0 is not '2'), raa_delay never registers the 25 s timer that calls
-# SetMTPMode/OnStartRAA, mtpservice never starts, the USB gadget is never bound and the car never sees the adapter.
-# raaservice also writes 'x' itself when a phone rejects the certificate as expired (AuthResponse status -24,
-# LYRAA_CertFailed -> SetExpire), with the same effect. LeanLink no longer offers the setting; byte 0 '!' or 'x' is put back
-# to '2' at every start (in place, same size), so the adapter stays visible to the car.
+# Keep the stored Android Auto certificate usable: if its first byte is '!' (left by the removed "Built-in" setting) or 'x'
+# (marked as expired), the adapter never appears to the car. Put it back to '2' at every start (in place, same size).
 b=$(head -c 1 /mnt/logo/raa.crt 2>/dev/null)
 if [ "$b" = "!" ] || [ "$b" = "x" ]; then
 	printf '2' | dd of=/mnt/logo/raa.crt bs=1 count=1 conv=notrunc 2>/dev/null
