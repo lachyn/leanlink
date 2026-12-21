@@ -82,7 +82,7 @@ PROFILES: dict[str, ModelProfile] = {
         crypto_flag="-k4",
         testcp_flag="-c=1",
         led_cfg="7-5",
-        patched_appver="26122226.6071.2.LL",
+        patched_appver="26122227.6071.2.LL",
         stock_relpath="stock/update_26101215.6071.2.img",
         out_relpath="build/update_aa_fixed.img",
         # No newer stable firmware for ly6071 yet; take only the renewed Android Auto certificate (valid until
@@ -96,7 +96,7 @@ PROFILES: dict[str, ModelProfile] = {
         crypto_flag="-k55",
         testcp_flag="-c=4",
         led_cfg="107-5",
-        patched_appver="26122226.5140.2.LL",
+        patched_appver="26122227.5140.2.LL",
         stock_relpath="stock/update_26120715.5140.2.img",
         out_relpath="build/update_5140_aa_fixed.img",
     ),
@@ -338,11 +338,13 @@ else
 \t\tfi
 \tdone
 \tlogwrapper $WORKDIR/ly_testcp {profile.testcp_flag} &
-\tif [ -f /tmp/app/rcpservice ]; then
-\t\tnice -n -9 /tmp/app/rcpservice {profile.crypto_flag} -ble > /dev/null 2>&1 &
-\telse
-\t\tnice -n -9 $WORKDIR/rcpservice {profile.crypto_flag} -ble > /dev/null 2>&1 &
-\tfi
+\t# The vendor throws the CarPlay program's output away. Keep only the lines with the display size and view
+\t# areas the car sends (at most 100) and put them in the system log, so a problem report shows the car's
+\t# CarPlay window (issue #3). awk keeps reading after the limit, so rcpservice never gets a broken pipe.
+\tcp_bin=$WORKDIR/rcpservice
+\t[ -f /tmp/app/rcpservice ] && cp_bin=/tmp/app/rcpservice
+\tnice -n -9 $cp_bin {profile.crypto_flag} -ble 2>&1 | nice -n -9 logwrapper awk \\
+\t\t'n < 100 && /[Ww]idth|[Hh]eight|[Vv]iewArea|safeArea|HU display|HU main display/ {{ print "rcpservice: " $0; fflush(); n++ }}' &
 \t$WORKDIR/lyUpdate.sh $WORKDIR &
 \tcp $WORKDIR/lyLoadModule.sh /tmp/
 \t/tmp/lyLoadModule.sh $LY_BOOT_MODE &
