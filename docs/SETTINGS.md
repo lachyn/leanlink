@@ -183,6 +183,37 @@ Uploading a picture also switches *Clean start screen* on (the adapter's name, v
 *Restore default* switches it off again. You can still change it by hand. **Pair your phone first**. The change **does not restart the adapter**; it takes effect the next time the adapter starts
 (unplug it and plug it in again).
 
+### How the car places the picture
+
+The adapter offers the car three picture sizes, but **the car decides** which one it uses and how it puts it on
+the screen. LeanLink cannot see that from the adapter, and it differs from car to car. Known cases:
+
+| Car | Mode | Clean start screen | What the car does |
+|---|---|---|---|
+| Volvo XC60 2023 (Google built-in), CarPlay window about 768×720 | CarPlay | Off | Uses **800x480**, stretched to the whole window (a round logo comes out about 1.5× taller than wide) |
+| same | CarPlay | On | Uses **800x480** at 1:1 from the **top-left corner**, cropped on the right at 768 px, black below it; a picture centred in 800x480 ends up 16 px right of and 120 px above the middle of the window |
+| VW Amarok | Android Auto | On (after upload) | The default LeanLink screen fills the display, but an uploaded picture shows as a **wide strip in the middle** with bars above and below (like 16:9 on a 4:3 screen) |
+
+Thanks to [issue #3](https://github.com/lachyn/leanlink/issues/3) for the Volvo measurements. In the Volvo case the
+logo sits in the middle of the window when it is centred at (384, 360) of the 800x480 picture. The settings page
+does not do that yet: it always centres the picture in each of the three sizes. Other Volvos and Polestars with Google
+built-in probably behave the same, but only the XC60 has been checked.
+
+**Calibration chart.** To see what your car does, open *Start screen image*, press *Calibration chart*, then *Upload*,
+and restart the adapter. The chart replaces your picture (upload your own again afterwards; uploading switches
+*Clean start screen* on, like a picture does, so the chart is shown the same way your picture would be). On the car
+screen:
+
+- the **large label** (`1024x480`, `800x480` or `768x884`) tells which of the three files the car uses;
+- the **coloured edges** with their names (TOP red, RIGHT green, BOTTOM blue, LEFT yellow) show where the car crops: a
+  missing edge is cut off;
+- the **pixel ruler** (lines every 100 px with numbers along the top and left) shows how much is cut off;
+- the **circle** must stay round: an oval means the car stretches the picture;
+- the **orange cross** marks the centre of the picture, so you can see how far it is from the centre of the screen.
+
+A photo of the chart on the car screen in an issue helps to make the placement right for that car. The chart is drawn
+in the browser; it is uploaded like any other picture. Confidence: **tested in a browser, not yet on an adapter**.
+
 It is not a vendor setting: the files are stored as `/mnt/logo/ll_splash/<WxH>.jpg` through
 `POST /cgi-bin/ll.cgi?img=<WxH>`. The script accepts only a JPEG that the on-adapter decoder `ll_jpg2bmp --check`
 decodes completely to exactly that size (a wrong size shows a black screen, see

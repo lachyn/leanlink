@@ -3,6 +3,13 @@
 Release images and checksums: <https://github.com/lachyn/leanlink/releases>. Versions are the build number the
 adapter shows (*Build Number* `<version>.<project>.2.LL`).
 
+## Next (not released yet)
+
+- **Calibration chart for the start screen picture.** *Start screen image → Calibration chart* uploads a test picture
+  that shows on the car screen which picture size the car uses, where it crops, whether it stretches and where the
+  centre is ([issue #3](https://github.com/lachyn/leanlink/issues/3)). The settings guide describes the known cases
+  (Volvo XC60 in CarPlay, VW Amarok in Android Auto).
+
 ## 26122226-LL
 
 - **CarPlay with your own start screen picture uses much less memory** (the pictures are linked instead of copied,

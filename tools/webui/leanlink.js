@@ -363,6 +363,48 @@ function llFitCanvas(im, w, h, col) {
 	return c;
 }
 
+/* Calibration chart for one picture size (issue #3): shows on the car which of the three files the car uses (the
+   large size label), where it crops (coloured edges with their names), whether it stretches (the circle must stay
+   round) and where the window centre is (pixel ruler every 100 px, crosshair in the picture centre). */
+function llChartCanvas(w, h) {
+	var c = document.createElement("canvas"); c.width = w; c.height = h;
+	var x = c.getContext("2d");
+	var lab = function (t, px, py, size, col, al, bl) {
+		x.font = "600 " + size + "px sans-serif"; x.fillStyle = col;
+		x.textAlign = al || "center"; x.textBaseline = bl || "middle"; x.fillText(t, px, py);
+	};
+	x.fillStyle = "#101418"; x.fillRect(0, 0, w, h);
+	x.lineWidth = 1;
+	for (var gx = 20; gx < w; gx += 20) {
+		x.strokeStyle = gx % 100 ? "#262c34" : "#5a6470";
+		x.beginPath(); x.moveTo(gx + 0.5, 0); x.lineTo(gx + 0.5, h); x.stroke();
+	}
+	for (var gy = 20; gy < h; gy += 20) {
+		x.strokeStyle = gy % 100 ? "#262c34" : "#5a6470";
+		x.beginPath(); x.moveTo(0, gy + 0.5); x.lineTo(w, gy + 0.5); x.stroke();
+	}
+	for (gx = 100; gx < w - 40; gx += 100) lab(String(gx), gx + 3, 12, 13, "#aab4c0", "left", "top");
+	for (gy = 100; gy < h - 30; gy += 100) lab(String(gy), 12, gy + 3, 13, "#aab4c0", "left", "top");
+	var e = 8;
+	x.fillStyle = "#e5484d"; x.fillRect(0, 0, w, e);
+	x.fillStyle = "#30a46c"; x.fillRect(w - e, 0, e, h);
+	x.fillStyle = "#3e83f8"; x.fillRect(0, h - e, w, e);
+	x.fillStyle = "#f5c518"; x.fillRect(0, 0, e, h);
+	lab("TOP", w / 2, e + 28, 16, "#e5484d");
+	lab("BOTTOM", w / 2, h - e - 14, 16, "#3e83f8");
+	lab("RIGHT", w - e - 6, h / 2 + 40, 16, "#30a46c", "right");
+	lab("LEFT", e + 6, h / 2 + 40, 16, "#f5c518", "left");
+	var r = Math.round(Math.min(w, h) * 0.4);
+	x.strokeStyle = "#ffffff"; x.lineWidth = 3;
+	x.beginPath(); x.arc(w / 2, h / 2, r, 0, 2 * Math.PI); x.stroke();
+	x.strokeStyle = "#ff8a00"; x.lineWidth = 2;
+	x.beginPath(); x.moveTo(w / 2 - 30, h / 2); x.lineTo(w / 2 + 30, h / 2);
+	x.moveTo(w / 2, h / 2 - 30); x.lineTo(w / 2, h / 2 + 30); x.stroke();
+	lab(w + "x" + h, w / 2, h / 2 - r / 2, Math.round(r / 3), "#ffffff");
+	lab("centre " + Math.round(w / 2) + ", " + Math.round(h / 2), w / 2, h / 2 + 50, 15, "#ff8a00");
+	return c;
+}
+
 /* ll.cgi mutating request with retries: the CGI answers {"ok":0,"err":"busy"} while another request holds its lock.
    Resolves with the JSON answer, rejects (Error with the CGI's message) if it still fails after 3 tries. */
 function llCgiRetry(query) {
@@ -449,6 +491,15 @@ function llSplashDialog() {
 			prev.appendChild(canv[0]);
 		}).catch(function () { fail(T("This file cannot be read as a picture.")); });
 	};
+	/* The chart goes through the same upload as a picture (and switches the clean start screen on like a picture
+	   does), so the car shows it exactly where it would show the user's own picture. */
+	var ch = mk("Calibration chart", "weui-btn_default", function () {
+		inp.value = ""; prev.innerHTML = "";
+		canv = LL_SPLASH_SIZES.map(function (s) { return llChartCanvas(s[0], s[1]); });
+		canv[0].style.cssText = "width:100%;height:auto;border-radius:8px;border:1px solid var(--ll-line);display:block";
+		prev.appendChild(canv[0]);
+		say(T("CHART_NOTE"));
+	});
 	var up = mk("Upload", "weui-btn_primary", function () {
 		if (!canv) { say(T("Choose a picture first."), "ll-bad"); return; }
 		busy = true;
@@ -504,7 +555,7 @@ function llSplashDialog() {
 		}).catch(function (e) { fail(T("Upload failed: {0}", [e && e.message ? e.message : e])); });
 	});
 	var cl = mk("Close", "weui-btn_default", function () { document.body.removeChild(ov); });
-	[h, note, fr, inp, prev, sta, up, rs, cl].forEach(function (n) { box.appendChild(n); });
+	[h, note, fr, inp, prev, sta, up, ch, rs, cl].forEach(function (n) { box.appendChild(n); });
 	document.body.appendChild(ov);
 }
 

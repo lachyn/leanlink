@@ -117,5 +117,7 @@
  "Restart now": "Reiniciar agora",
  "RESTART_BANNER": "As alterações entram em vigor depois de o adaptador reiniciar.",
  "RESTART_CONFIRM": "O adaptador reinicia (cerca de 30 s). O telefone sai do Wi-Fi dele; volte a ligar-se depois.",
- "RESTARTING": "A reiniciar… dentro de cerca de 30 s volte a ligar-se ao Wi-Fi do adaptador e recarregue esta página."
+ "RESTARTING": "A reiniciar… dentro de cerca de 30 s volte a ligar-se ao Wi-Fi do adaptador e recarregue esta página.",
+ "Calibration chart": "Imagem de calibração",
+ "CHART_NOTE": "Imagem de calibração pronta. Toque em Enviar e reinicie o adaptador. O ecrã do carro mostra então qual dos três tamanhos de imagem utiliza (a etiqueta grande), onde corta (as margens coloridas), se estica a imagem (o círculo deve continuar redondo) e onde fica o centro. Depois envie a sua própria imagem."
 }
