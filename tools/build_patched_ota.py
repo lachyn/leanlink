@@ -338,13 +338,17 @@ else
 \t\tfi
 \tdone
 \tlogwrapper $WORKDIR/ly_testcp {profile.testcp_flag} &
-\t# The vendor throws the CarPlay program's output away. Keep only the lines with the display size and view
-\t# areas the car sends (at most 100) and put them in the system log, so a problem report shows the car's
-\t# CarPlay window (issue #3). awk keeps reading after the limit, so rcpservice never gets a broken pipe.
 \tcp_bin=$WORKDIR/rcpservice
 \t[ -f /tmp/app/rcpservice ] && cp_bin=/tmp/app/rcpservice
-\tnice -n -9 $cp_bin {profile.crypto_flag} -ble 2>&1 | nice -n -9 logwrapper awk \\
-\t\t'n < 100 && /[Ww]idth|[Hh]eight|[Vv]iewArea|safeArea|HU display|HU main display/ {{ print "rcpservice: " $0; fflush(); n++ }}' &
+\tif [ -f /mnt/logo/ll_cp_debug ]; then
+\t\t# Diagnostics for testers, off by default (issue #3): put the lines with the display size and view areas
+\t\t# the car sends (at most 100) in the system log. awk keeps reading after the limit, so rcpservice never
+\t\t# gets a broken pipe.
+\t\tnice -n -9 $cp_bin {profile.crypto_flag} -ble 2>&1 | nice -n -9 logwrapper awk \\
+\t\t\t'n < 100 && /[Ww]idth|[Hh]eight|[Vv]iewArea|safeArea|HU display|HU main display/ {{ print "rcpservice: " $0; fflush(); n++ }}' &
+\telse
+\t\tnice -n -9 $cp_bin {profile.crypto_flag} -ble > /dev/null 2>&1 &
+\tfi
 \t$WORKDIR/lyUpdate.sh $WORKDIR &
 \tcp $WORKDIR/lyLoadModule.sh /tmp/
 \t/tmp/lyLoadModule.sh $LY_BOOT_MODE &

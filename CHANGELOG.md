@@ -9,10 +9,10 @@ adapter shows (*Build Number* `<version>.<project>.2.LL`).
   that shows on the car screen which picture size the car uses, where it crops, whether it stretches and where the
   centre is ([issue #3](https://github.com/lachyn/leanlink/issues/3)). The settings guide describes the known cases
   (Volvo XC60 in CarPlay, VW Amarok in Android Auto).
-- **CarPlay: the problem report shows the car's CarPlay screen size.** The vendor CarPlay program prints the display
-  size and view areas the car sends when it connects, but its output was thrown away. LeanLink now keeps those lines
-  (at most 100, nothing else) in the system log, as a first step towards placing the picture by the car's real CarPlay
-  window ([issue #3](https://github.com/lachyn/leanlink/issues/3)).
+- **CarPlay: optional log of the car's CarPlay screen size, for testers.** Off by default. With the file
+  `/mnt/logo/ll_cp_debug` on the adapter, the display size and view areas the car sends (at most 100 lines) go to the
+  system log and so to the problem report, as a first step towards placing the picture by the car's real CarPlay window
+  ([issue #3](https://github.com/lachyn/leanlink/issues/3)).
 
 ## 26122226-LL
 

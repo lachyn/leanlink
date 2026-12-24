@@ -215,6 +215,7 @@ Environment variables: `LEANLINK_DIRECT=1` (same as `-d`), `LEANLINK_IP` (defaul
 |---|---|
 | `/mnt/customer/app` | the application: start scripts, vendor programs, `system.json`, `logo/` (read-only) |
 | `/mnt/UDISK` | writable data: Bluetooth pairings, mode flags (`ly_linktype_aa`, `ly_default_aa_done`, `force_raa`) |
+| `/mnt/logo/ll_cp_debug` | create it (`touch`, then `sync` and restart) to log the CarPlay display size the car sends; delete it to switch the log off |
 | `/tmp/hostapd.conf` | the Wi-Fi access point configuration generated at boot |
 | `/tmp/udhcpd.conf` | DHCP configuration for the phone |
 | `/tmp/app` | programs unpacked to RAM for the current mode |
