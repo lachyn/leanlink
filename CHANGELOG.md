@@ -5,6 +5,8 @@ adapter shows (*Build Number* `<version>.<project>.2.LL`).
 
 ## Next (not released yet)
 
+- **Start screen picture without bars.** *Start screen image* has a new choice: *Show the whole picture* (as before) or
+  *Fill the screen*, which crops the edges instead of adding bars when the picture has another shape than the screen.
 - **Calibration chart for the start screen picture.** *Start screen image → Calibration chart* uploads a test picture
   that shows on the car screen which picture size the car uses, where it crops, whether it stretches and where the
   centre is ([issue #3](https://github.com/lachyn/leanlink/issues/3)). The settings guide describes the known cases

@@ -350,12 +350,13 @@ function llBorderColor(im) {
 	}
 	return [Math.round(r / n), Math.round(g / n), Math.round(b / n)];
 }
-/* "contain" fit: the whole picture visible and centred, the rest filled with the border colour */
-function llFitCanvas(im, w, h, col) {
+/* fill = false ("contain"): the whole picture visible and centred, the rest filled with the border colour.
+   fill = true ("cover"): the picture covers the whole screen size and its overhanging edges are cropped. */
+function llFitCanvas(im, w, h, col, fill) {
 	var c = document.createElement("canvas"); c.width = w; c.height = h;
 	var x = c.getContext("2d", { willReadFrequently: true });
 	x.fillStyle = "rgb(" + col.join(",") + ")"; x.fillRect(0, 0, w, h);
-	var s = Math.min(w / im.naturalWidth, h / im.naturalHeight);
+	var s = (fill ? Math.max : Math.min)(w / im.naturalWidth, h / im.naturalHeight);
 	var dw = Math.max(1, Math.round(im.naturalWidth * s)), dh = Math.max(1, Math.round(im.naturalHeight * s));
 	x.imageSmoothingEnabled = true;
 	x.imageSmoothingQuality = "high";
@@ -477,27 +478,43 @@ function llSplashDialog() {
 		b.onclick = function (e) { e.preventDefault(); if (!busy) fn(); };
 		return b;
 	};
-	var busy = false, canv = null;
+	var busy = false, canv = null, pic = null, picCol = null;
 	var say = function (t, cls) { sta.innerHTML = ""; var s = document.createElement("span"); if (cls) s.className = cls; s.textContent = t; sta.appendChild(s); };
 	var fail = function (m) { busy = false; say("✕ " + m, "ll-bad"); };
+	var show = function (c) {
+		prev.innerHTML = "";
+		c.style.cssText = "width:100%;height:auto;border-radius:8px;border:1px solid var(--ll-line);display:block";
+		prev.appendChild(c);
+	};
+	/* How the picture is placed: whole picture (bars where the shape differs) or fill the screen (cropped edges) */
+	var fit = document.createElement("select");
+	fit.style.cssText = "width:100%;margin:6px 0;padding:8px;font-size:.95rem;border:1px solid var(--ll-line);border-radius:8px;background:#fff;color:inherit";
+	["Show the whole picture", "Fill the screen (crops the edges)"].forEach(function (t, i) {
+		var o = document.createElement("option"); o.value = String(i); o.textContent = T(t); fit.appendChild(o);
+	});
+	/* The preview is the 800x480 file: a 1024x480 one would hide the bars of a wide picture. */
+	var draw = function () {
+		if (!pic) return;
+		canv = LL_SPLASH_SIZES.map(function (s) { return llFitCanvas(pic, s[0], s[1], picCol, fit.value == "1"); });
+		show(canv[1]);
+	};
+	fit.onchange = function () { if (!busy && pic) { say(""); draw(); } };
 	inp.onchange = function () {
-		canv = null; prev.innerHTML = ""; say("");
+		canv = null; pic = null; prev.innerHTML = ""; say("");
 		var f = inp.files && inp.files[0];
 		if (!f) return;
 		llLoadImage(f).then(function (im) {
-			var col = llBorderColor(im);
-			canv = LL_SPLASH_SIZES.map(function (s) { return llFitCanvas(im, s[0], s[1], col); });
-			canv[0].style.cssText = "width:100%;height:auto;border-radius:8px;border:1px solid var(--ll-line);display:block";
-			prev.appendChild(canv[0]);
+			if (inp.files[0] !== f) return;
+			picCol = llBorderColor(im); pic = im;
+			draw();
 		}).catch(function () { fail(T("This file cannot be read as a picture.")); });
 	};
 	/* The chart goes through the same upload as a picture (and switches the clean start screen on like a picture
 	   does), so the car shows it exactly where it would show the user's own picture. */
 	var ch = mk("Calibration chart", "weui-btn_default", function () {
-		inp.value = ""; prev.innerHTML = "";
+		inp.value = ""; pic = null;
 		canv = LL_SPLASH_SIZES.map(function (s) { return llChartCanvas(s[0], s[1]); });
-		canv[0].style.cssText = "width:100%;height:auto;border-radius:8px;border:1px solid var(--ll-line);display:block";
-		prev.appendChild(canv[0]);
+		show(canv[0]);
 		say(T("CHART_NOTE"));
 	});
 	var up = mk("Upload", "weui-btn_primary", function () {
@@ -555,7 +572,7 @@ function llSplashDialog() {
 		}).catch(function (e) { fail(T("Upload failed: {0}", [e && e.message ? e.message : e])); });
 	});
 	var cl = mk("Close", "weui-btn_default", function () { document.body.removeChild(ov); });
-	[h, note, fr, inp, prev, sta, up, ch, rs, cl].forEach(function (n) { box.appendChild(n); });
+	[h, note, fr, inp, fit, prev, sta, up, ch, rs, cl].forEach(function (n) { box.appendChild(n); });
 	document.body.appendChild(ov);
 }
 

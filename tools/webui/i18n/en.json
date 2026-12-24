@@ -118,6 +118,8 @@
  "RESTART_BANNER": "Changes take effect after the adapter restarts.",
  "RESTART_CONFIRM": "The adapter restarts (about 30 s). The phone leaves its Wi-Fi; join it again afterwards.",
  "RESTARTING": "Restarting… reconnect to the adapter's Wi-Fi in about 30 s and reload this page.",
+ "Show the whole picture": "Show the whole picture",
+ "Fill the screen (crops the edges)": "Fill the screen (crops the edges)",
  "Calibration chart": "Calibration chart",
  "CHART_NOTE": "Calibration chart ready. Press Upload and restart the adapter. The car screen then shows which of the three picture sizes it uses (the large label), where it crops (the coloured edges), whether it stretches (the circle should stay round) and where the centre is. Upload your own picture afterwards."
 }

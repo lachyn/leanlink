@@ -118,6 +118,8 @@
  "RESTART_BANNER": "Los cambios se aplican cuando el adaptador se reinicie.",
  "RESTART_CONFIRM": "El adaptador se reinicia (unos 30 s). El teléfono abandona su Wi-Fi; vuelva a conectarse después.",
  "RESTARTING": "Reiniciando… en unos 30 s vuelva a conectarse al Wi-Fi del adaptador y recargue esta página.",
+ "Show the whole picture": "Mostrar la imagen completa",
+ "Fill the screen (crops the edges)": "Llenar la pantalla (recorta los bordes)",
  "Calibration chart": "Carta de calibración",
  "CHART_NOTE": "Carta de calibración lista. Pulse Subir y reinicie el adaptador. La pantalla del coche mostrará cuál de los tres tamaños de imagen usa (la etiqueta grande), dónde recorta (los bordes de color), si estira la imagen (el círculo debe seguir redondo) y dónde está el centro. Después suba su propia imagen."
 }

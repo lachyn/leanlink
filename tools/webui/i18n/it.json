@@ -118,6 +118,8 @@
  "RESTART_BANNER": "Le modifiche hanno effetto dopo il riavvio dell'adattatore.",
  "RESTART_CONFIRM": "L'adattatore si riavvia (circa 30 s). Il telefono lascia il suo Wi-Fi; poi ricollegati.",
  "RESTARTING": "Riavvio in corso… tra circa 30 s ricollegati al Wi-Fi dell'adattatore e ricarica questa pagina.",
+ "Show the whole picture": "Mostra l'immagine intera",
+ "Fill the screen (crops the edges)": "Riempi lo schermo (ritaglia i bordi)",
  "Calibration chart": "Immagine di calibrazione",
  "CHART_NOTE": "Immagine di calibrazione pronta. Premi Carica e riavvia l'adattatore. Lo schermo dell'auto mostrerà quale delle tre dimensioni dell'immagine usa (l'etichetta grande), dove ritaglia (i bordi colorati), se allunga l'immagine (il cerchio deve restare rotondo) e dove si trova il centro. Poi carica la tua immagine."
 }

@@ -118,6 +118,8 @@
  "RESTART_BANNER": "Změny se projeví po restartu adaptéru.",
  "RESTART_CONFIRM": "Adaptér se restartuje (asi 30 s). Telefon opustí jeho Wi-Fi; poté se k ní připojte znovu.",
  "RESTARTING": "Restartuje se… asi za 30 s se znovu připojte k Wi-Fi adaptéru a obnovte tuto stránku.",
+ "Show the whole picture": "Zobrazit celý obrázek",
+ "Fill the screen (crops the edges)": "Vyplnit obrazovku (ořízne okraje)",
  "Calibration chart": "Kalibrační obrazec",
  "CHART_NOTE": "Kalibrační obrazec je připravený. Stiskněte Nahrát a restartujte adaptér. Na obrazovce auta pak uvidíte, kterou ze tří velikostí obrázku auto používá (velký popisek), kde ořezává (barevné okraje), jestli roztahuje (kruh má zůstat kulatý) a kde je střed. Potom nahrajte svůj obrázek."
 }

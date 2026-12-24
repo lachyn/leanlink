@@ -160,7 +160,7 @@ on ly5140 by the reporter (with hand-edited files); other models use the same me
 ## Start screen image
 
 Shows your own picture on the car screen while the adapter waits for the phone, in Android Auto and CarPlay
-mode. On the settings page open *Start screen image*, pick a picture, check the preview and press *Upload*.
+mode. On the settings page open *Start screen image*, pick a picture, choose how it fits, check the preview and press *Upload*.
 *Restore default* brings back the LeanLink screens.
 
 | Value | What it does |
@@ -168,8 +168,12 @@ mode. On the settings page open *Start screen image*, pick a picture, check the 
 | **Default** | The LeanLink start screens. |
 | Custom | Your picture is used at the next start. |
 
-The browser converts the picture for you: it is fitted to the car screen (the whole picture stays visible and
-centred, the rest is filled with the average colour of the picture's edge) and saved as three **JPEG** files for the
+| How the picture fits | What it does |
+|---|---|
+| **Show the whole picture** | The whole picture stays visible and centred; the rest is filled with the average colour of the picture's edge. A picture with another shape than the screen gets bars. |
+| Fill the screen (crops the edges) | The picture covers the whole screen without bars; what does not fit is cropped evenly on both sides (or top and bottom). |
+
+The preview shows the 800x480 file. The browser converts the picture for you and saves it as three **JPEG** files for the
 three screen sizes (1024x480, 800x480, 768x884). The same picture is used for Android Auto and CarPlay. The
 converter needs a current Chrome, Safari or Firefox. **Any photo works**, colourful and detailed ones too; dark
 pictures look best at night. The pictures are stored in the adapter's **logo partition** (`/mnt/logo`, about 500 kB
@@ -192,11 +196,11 @@ the screen. LeanLink cannot see that from the adapter, and it differs from car t
 |---|---|---|---|
 | Volvo XC60 2023 (Google built-in), CarPlay window about 768×720 | CarPlay | Off | Uses **800x480**, stretched to the whole window (a round logo comes out about 1.5× taller than wide) |
 | same | CarPlay | On | Uses **800x480** at 1:1 from the **top-left corner**, cropped on the right at 768 px, black below it; a picture centred in 800x480 ends up 16 px right of and 120 px above the middle of the window |
-| VW Amarok | Android Auto | On (after upload) | The default LeanLink screen fills the display, but an uploaded picture shows as a **wide strip in the middle** with bars above and below (like 16:9 on a 4:3 screen) |
+| VW Amarok | Android Auto | On (after upload) | Shows the whole picture. A 1024x480 picture had bars above and below, because the settings page added them when fitting it into another size: use *Fill the screen* |
 
 Thanks to [issue #3](https://github.com/lachyn/leanlink/issues/3) for the Volvo measurements. In the Volvo case the
 logo sits in the middle of the window when it is centred at (384, 360) of the 800x480 picture. The settings page
-does not do that yet: it always centres the picture in each of the three sizes. Other Volvos and Polestars with Google
+does not do that yet: it always centres the picture in each of the three sizes. *Fill the screen* does not help there either. Other Volvos and Polestars with Google
 built-in probably behave the same, but only the XC60 has been checked.
 
 **Calibration chart.** To see what your car does, open *Start screen image*, press *Calibration chart*, then *Upload*,
@@ -212,7 +216,8 @@ screen:
 - the **orange cross** marks the centre of the picture, so you can see how far it is from the centre of the screen.
 
 A photo of the chart on the car screen in an issue helps to make the placement right for that car. The chart is drawn
-in the browser; it is uploaded like any other picture. Confidence: **tested in a browser, not yet on an adapter**.
+in the browser; it is uploaded like any other picture. Confidence: **verified on
+an ly5140 adapter with the Android Auto head unit emulator** (it used 800x480, stretched to the whole 1280x720 screen).
 
 It is not a vendor setting: the files are stored as `/mnt/logo/ll_splash/<WxH>.jpg` through
 `POST /cgi-bin/ll.cgi?img=<WxH>`. The script accepts only a JPEG that the on-adapter decoder `ll_jpg2bmp --check`

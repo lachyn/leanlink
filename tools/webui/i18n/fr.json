@@ -118,6 +118,8 @@
  "RESTART_BANNER": "Les modifications prennent effet après le redémarrage de l'adaptateur.",
  "RESTART_CONFIRM": "L'adaptateur redémarre (environ 30 s). Le téléphone quitte son Wi-Fi ; reconnectez-vous ensuite.",
  "RESTARTING": "Redémarrage… dans environ 30 s, reconnectez-vous au Wi-Fi de l'adaptateur et rechargez cette page.",
+ "Show the whole picture": "Afficher l'image entière",
+ "Fill the screen (crops the edges)": "Remplir l'écran (rogne les bords)",
  "Calibration chart": "Mire de calibrage",
  "CHART_NOTE": "Mire de calibrage prête. Appuyez sur Envoyer et redémarrez l'adaptateur. L'écran de la voiture montre alors laquelle des trois tailles d'image elle utilise (la grande étiquette), où elle rogne (les bords colorés), si elle étire l'image (le cercle doit rester rond) et où se trouve le centre. Envoyez ensuite votre propre image."
 }

@@ -118,6 +118,8 @@
  "RESTART_BANNER": "Zmiany zaczną działać po ponownym uruchomieniu adaptera.",
  "RESTART_CONFIRM": "Adapter uruchomi się ponownie (ok. 30 s). Telefon opuści jego Wi-Fi; potem połącz się z nim znowu.",
  "RESTARTING": "Ponowne uruchamianie… za ok. 30 s połącz się ponownie z Wi-Fi adaptera i odśwież tę stronę.",
+ "Show the whole picture": "Pokaż cały obraz",
+ "Fill the screen (crops the edges)": "Wypełnij ekran (przycina krawędzie)",
  "Calibration chart": "Obraz kalibracyjny",
  "CHART_NOTE": "Obraz kalibracyjny gotowy. Naciśnij Wyślij i uruchom adapter ponownie. Ekran samochodu pokaże, którego z trzech rozmiarów obrazu używa (duży napis), gdzie przycina (kolorowe krawędzie), czy rozciąga obraz (koło powinno pozostać okrągłe) i gdzie jest środek. Potem wyślij własny obraz."
 }

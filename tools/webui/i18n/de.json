@@ -118,6 +118,8 @@
  "RESTART_BANNER": "Änderungen werden nach dem Neustart des Adapters wirksam.",
  "RESTART_CONFIRM": "Der Adapter startet neu (ca. 30 s). Das Telefon verlässt sein WLAN; verbinden Sie sich danach erneut.",
  "RESTARTING": "Neustart… verbinden Sie sich in ca. 30 s erneut mit dem WLAN des Adapters und laden Sie diese Seite neu.",
+ "Show the whole picture": "Ganzes Bild zeigen",
+ "Fill the screen (crops the edges)": "Bildschirm füllen (Ränder werden beschnitten)",
  "Calibration chart": "Kalibrierbild",
  "CHART_NOTE": "Kalibrierbild bereit. Tippen Sie auf Hochladen und starten Sie den Adapter neu. Der Bildschirm im Auto zeigt dann, welche der drei Bildgrößen das Auto verwendet (große Beschriftung), wo es beschneidet (farbige Ränder), ob es streckt (der Kreis sollte rund bleiben) und wo die Mitte liegt. Laden Sie danach Ihr eigenes Bild hoch."
 }
