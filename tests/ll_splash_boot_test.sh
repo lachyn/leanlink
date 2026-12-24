@@ -3,6 +3,9 @@
 # CarPlay branch) under busybox sh. /mnt, /tmp and WORKDIR are temp directories; the native ll_jpg2bmp build
 # (tools/jpeg2bmp/build.sh) stands in for the RISC-V binary. Usage: tests/ll_splash_boot_test.sh
 set -u
+# stop early with a clear message instead of dozens of misleading failures
+. "$(dirname "$0")/need.sh"
+need busybox python3 convert file
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 J=${LL_JPG2BMP_NATIVE:-/tmp/ll_jpg2bmp_native}
 [ -x "$J" ] || { echo "build the native helper first: tools/jpeg2bmp/build.sh"; exit 2; }

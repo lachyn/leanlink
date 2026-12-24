@@ -1,8 +1,11 @@
 #!/bin/bash
 # Test of the on-adapter ll.cgi (extracted from tools/build_patched_ota.py) under busybox sh.
 # /mnt/UDISK, /mnt/logo and the helper path are replaced by temp directories; "od" is made missing by an injected function so the
-# hexdump path is the one exercised. Usage: tests/ll_cgi_test.sh   (needs busybox, python3, ImageMagick, the native ll_jpg2bmp from tools/jpeg2bmp/build.sh)
+# hexdump path is the one exercised. Usage: tests/run.sh (everything in Docker) or tests/ll_cgi_test.sh   (needs busybox, hexdump, python3, ImageMagick, the native ll_jpg2bmp from tools/jpeg2bmp/build.sh)
 set -u
+# stop early with a clear message instead of dozens of misleading failures
+. "$(dirname "$0")/need.sh"
+need busybox python3 convert hexdump
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 SH="busybox sh"
@@ -76,9 +79,11 @@ mkdir $U/ll_splash.lock; date +%s > $U/ll_splash.lock/t
 chk "fresh lock -> busy" 'busy' "$(run POST img=1024x480 $(sz ok1024) $W/ok1024)"
 echo 1000 > $U/ll_splash.lock/t
 chk "stale stamp taken over" '"ok":1' "$(run POST img=1024x480 $(sz ok1024) $W/ok1024)"
-mkdir $U/ll_splash.lock; touch -d '10 minutes ago' $U/ll_splash.lock
+# python3 sets the time: busybox touch does not understand "10 minutes ago"
+mkdir $U/ll_splash.lock; python3 -c 'import os, sys, time; t = time.time() - 600; os.utime(sys.argv[1], (t, t))' $U/ll_splash.lock
 mkdir -p $L/ll_splash; echo old > $L/ll_splash/800x480.png
 chk "stale lock w/o stamp (find)" '"ok":1' "$(run POST img=800x480 $(sz ok800) $W/ok800)"
+rm -rf $U/ll_splash.lock   # a failure above must not block all following uploads
 chk "upload replaces legacy PNG of same size" '^0$' "$(ls $L/ll_splash | grep -c 800x480.png)"
 mkdir -p $L/ll_splash; echo x > $L/ll_splash/.up.123
 chk "leftover .up.* removed" '"ok":1' "$(run POST img=768x884 $(sz ok768) $W/ok768)"; chk "  gone" '^0$' "$(ls -A $L/ll_splash | grep -c '^\.up')"

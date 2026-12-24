@@ -2,6 +2,9 @@
 # Test of the raa.crt heal block of lyLink.sh (built by tools/build_patched_ota.py) under busybox sh, on temp copies.
 # Usage: tests/ll_cert_heal_test.sh   (needs busybox, python3)
 set -u
+# stop early with a clear message instead of dozens of misleading failures
+. "$(dirname "$0")/need.sh"
+need busybox python3
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 python3 - "$HERE" "$W" <<'PY'
