@@ -134,7 +134,9 @@ LL_SPLASH_PREP = """\tfor s in 1024x480 800x480 768x884; do
 """
 
 
-def render_ly_link_sh(profile: ModelProfile, debug: bool = False) -> bytes:
+def render_ly_link_sh(profile: ModelProfile, debug: bool = False, cplog: bool = False) -> bytes:
+    # --cplog test builds log the CarPlay display size always, other builds only with the flag file
+    cplog_if = "true" if cplog else "[ -f /mnt/logo/ll_cp_debug ]"
     dbg = DEBUG_SHELL_BLOCK if debug else ""
     script = f"""#!/bin/sh
 #LY_BOOT_MODE=$1
@@ -340,7 +342,7 @@ else
 \tlogwrapper $WORKDIR/ly_testcp {profile.testcp_flag} &
 \tcp_bin=$WORKDIR/rcpservice
 \t[ -f /tmp/app/rcpservice ] && cp_bin=/tmp/app/rcpservice
-\tif [ -f /mnt/logo/ll_cp_debug ]; then
+\tif {cplog_if}; then
 \t\t# Diagnostics for testers, off by default (issue #3): put the lines with the display size and view areas
 \t\t# the car sends (at most 100) in the system log. awk keeps reading after the limit, so rcpservice never
 \t\t# gets a broken pipe.
@@ -496,12 +498,16 @@ echo 3 > /proc/sys/vm/drop_caches
 PATCHED_OTTO_STUB = b"#!/bin/sh\nexit 0\n"
 
 
-def render_system_json(profile: ModelProfile, debug: bool = False) -> bytes:
+def build_suffix(debug: bool, cplog: bool) -> str:
+    return ("-cplog" if cplog else "") + ("-debug" if debug else "")
+
+
+def render_system_json(profile: ModelProfile, debug: bool = False, cplog: bool = False) -> bytes:
     payload = {
         "align": "right|bottom",
         "color": "#ffffff",
         # Debug images report e.g. 26122204.5140.2.LL-debug (project ID stays field 2 of the dotted version)
-        "appver": profile.patched_appver + ("-debug" if debug else ""),
+        "appver": profile.patched_appver + build_suffix(debug, cplog),
         "led": profile.led_cfg,
     }
     return (json.dumps(payload) + "\n").encode("ascii")
@@ -923,9 +929,9 @@ def check_requirements() -> None:
 
 
 def build_for_profile(profile: ModelProfile, stock_img: Path, out_img: Path, repo: str = DEFAULT_REPO,
-                      debug: bool = False) -> None:
+                      debug: bool = False, cplog: bool = False) -> None:
     out_img.parent.mkdir(parents=True, exist_ok=True)
-    print(f"=== Building {profile.ly_project} ({profile.radio_desc}) from {stock_img}{' [DEBUG]' if debug else ''} ===")
+    print(f"=== Building {profile.ly_project} ({profile.radio_desc}) from {stock_img}{' [CPLOG]' if cplog else ''}{' [DEBUG]' if debug else ''} ===")
 
     swu = lo.unwrap_envelope(lo.decrypt(stock_img.read_bytes()))
     archive = lo.CpioArchive.parse(swu)  # also proves a byte-identical re-pack of the stock archive
@@ -949,11 +955,11 @@ def build_for_profile(profile: ModelProfile, stock_img: Path, out_img: Path, rep
         )
 
         replacements = {
-            root / "app" / "lyLink.sh": (render_ly_link_sh(profile, debug), 0o755),
+            root / "app" / "lyLink.sh": (render_ly_link_sh(profile, debug, cplog), 0o755),
             root / "app" / "blink.sh": (PATCHED_BLINK_SH, 0o755),
             root / "app" / "lyLoadModule.sh": (PATCHED_LY_LOAD_MODULE_SH, 0o755),
             root / "app" / "otto_goc": (PATCHED_OTTO_STUB, 0o755),
-            root / "app" / "system.json": (render_system_json(profile, debug), 0o755),
+            root / "app" / "system.json": (render_system_json(profile, debug, cplog), 0o755),
         }
         web = root / "ota" / "www"
         new_html, new_js = patch_webui((web / "index.html").read_bytes(), (web / "js" / "cpbox.js").read_bytes(), repo)
@@ -1079,7 +1085,7 @@ def build_for_profile(profile: ModelProfile, stock_img: Path, out_img: Path, rep
     verify = lo.CpioArchive.parse(lo.unwrap_envelope(lo.decrypt(out_img.read_bytes())))
     assert verify.member("customer") == new_customer
     assert verify.member("kernel") == archive.member("kernel")
-    print(f"SUCCESS: wrote and verified {out_img} ({out_img.stat().st_size:,} bytes, appver={profile.patched_appver}{'-debug' if debug else ''})")
+    print(f"SUCCESS: wrote and verified {out_img} ({out_img.stat().st_size:,} bytes, appver={profile.patched_appver}{build_suffix(debug, cplog)})")
     if debug:
         print("WARNING: debug image. Anyone on the box Wi-Fi (public password) gets a root shell on port 8080.\n"
               "         Use it only on your own box and flash the normal image afterwards (docs/BUILDING.md).")
@@ -1096,6 +1102,9 @@ def main() -> None:
     parser.add_argument("--debug", action="store_true",
                         help="research only: add a root shell over HTTP on port 8080 (no password) and telnetd on "
                              "2323 if available; appver ends with .LL-debug, output *_debug.img (docs/BUILDING.md)")
+    parser.add_argument("--cplog", action="store_true",
+                        help="test build for CarPlay testers: always log the display size the car sends (issue #3); appver "
+                             "ends with .LL-cplog, output *_cplog.img. No root shell unless --debug is given too")
     parser.add_argument("--repo", default=DEFAULT_REPO,
                         help=f"GitHub owner/repo for the release link and problem reports (default {DEFAULT_REPO})")
     args = parser.parse_args()
@@ -1110,14 +1119,14 @@ def main() -> None:
         profile = PROFILES[model_id]
         stock = args.stock or BASE / profile.stock_relpath
         out = args.out or BASE / profile.out_relpath
-        if args.debug and not args.out:
-            out = out.with_name(out.stem + "_debug.img")
+        if (args.debug or args.cplog) and not args.out:
+            out = out.with_name(out.stem + build_suffix(args.debug, args.cplog).replace("-", "_") + ".img")
         if not stock.is_file():
             if args.model != "all":
                 raise SystemExit(f"Missing stock OTA image: {stock} (see docs/BUILDING.md)")
             print(f"SKIP {profile.ly_project}: {stock} not present")
             continue
-        build_for_profile(profile, stock, out, args.repo, args.debug)
+        build_for_profile(profile, stock, out, args.repo, args.debug, args.cplog)
         built += 1
     if not built:
         raise SystemExit("Nothing built: put the stock OTA images into stock/ (see docs/BUILDING.md)")

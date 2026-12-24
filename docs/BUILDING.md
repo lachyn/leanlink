@@ -99,6 +99,7 @@ Options:
 | `--stock PATH` | Use this stock image instead of `stock/<name>` (single model only). |
 | `--out PATH` | Write the result here instead of `build/<name>` (single model only). |
 | `--debug` | Research only: adds a root shell over HTTP (no password). See [Research and debugging](#research-and-debugging). |
+| `--cplog` | Test build for CarPlay testers: always logs the display size the car sends, without the flag file and without a root shell. The version ends with `.LL-cplog`, the output with `_cplog.img`; `tools/release.sh` does not publish it. |
 | `--repo OWNER/REPO` | GitHub repository the adapter's web UI links to (newest release, problem reports) (default `lachyn/leanlink`). Set it to your fork if you publish your own builds. |
 
 ### The JPEG decoder binary (only if you change it)
@@ -109,6 +110,11 @@ To rebuild it after changing `tools/jpeg2bmp/ll_jpg2bmp.c`, install [Zig](https:
 for the committed binary; it cross-compiles with its own musl) and run `ZIG=/path/to/zig tools/jpeg2bmp/build.sh`: it
 writes the binary, its sha256 and a native x86-64 build to `/tmp/ll_jpg2bmp_native` for `tests/ll_cgi_test.sh` and
 `tests/ll_splash_boot_test.sh`. Commit both files, because the builder refuses a binary whose hash differs.
+
+### Tests
+
+`tests/run.sh` runs all tests in a small Docker image with everything they need (works on Linux and macOS, no Zig
+needed). The scripts in `tests/` can also be run one by one; they say which tools are missing.
 
 ## 3. What the builder checks
 
