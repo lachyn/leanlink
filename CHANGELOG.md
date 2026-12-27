@@ -26,6 +26,7 @@ adapter shows (*Build Number* `<version>.<project>.2.LL`).
   `/mnt/logo/ll_cp_debug` on the adapter, the display size and view areas the car sends (at most 100 lines) go to the
   system log and so to the problem report, as a first step towards placing the picture by the car's real CarPlay window
   ([issue #3](https://github.com/lachyn/leanlink/issues/3)).
+  Since 26122229-LL this is the *CarPlay diagnostics* switch on the settings page.
 
 ## 26122226-LL
 
