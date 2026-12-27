@@ -229,8 +229,8 @@ those to the vendor program; a file that does not decode is skipped and the Lean
 uploaded by earlier builds (`<WxH>.png`) keep working until you upload a new one.
 `/cgi-bin/ll.cgi?img=reset` deletes them (only that folder; the Android Auto certificate `/mnt/logo/raa.crt` is never
 touched); `/cgi-bin/ll.cgi` reports `{"clean":0,"splash":["1024x480"],"free_kb":504}`. The pictures survive
-updates and are removed by *Restore factory settings: Everything*. Confidence: **tested in a browser, with the
-upload script and the decoder on a PC; not yet confirmed on an adapter**.
+updates and are removed by *Restore factory settings: Everything*. Confidence: **verified on
+an ly6071 and an ly5140 adapter** (upload, replacing the largest pictures, start screen in the Android Auto emulator).
 
 ## Unit Type
 

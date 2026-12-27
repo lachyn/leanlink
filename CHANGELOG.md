@@ -3,7 +3,7 @@
 Release images and checksums: <https://github.com/lachyn/leanlink/releases>. Versions are the build number the
 adapter shows (*Build Number* `<version>.<project>.2.LL`).
 
-## Next (not released yet)
+## 26122228-LL
 
 - **A large start screen picture can be replaced again.** With a large picture on the adapter the next upload failed with
   *write failed*, because the new file was written next to the old one and both did not fit. The adapter now checks the
