@@ -3,6 +3,13 @@
 Release images and checksums: <https://github.com/lachyn/leanlink/releases>. Versions are the build number the
 adapter shows (*Build Number* `<version>.<project>.2.LL`).
 
+## 26122229-LL
+
+- **CarPlay diagnostics is a switch on the settings page.** Off by default. Switched on, the screen size the car sends in
+  CarPlay is part of the problem report, so testers no longer need a separate test build
+  ([issue #3](https://github.com/lachyn/leanlink/issues/3)). It replaces creating the file `/mnt/logo/ll_cp_debug` by hand,
+  which was not possible without a shell on the adapter.
+
 ## 26122228-LL
 
 - **A large start screen picture can be replaced again.** With a large picture on the adapter the next upload failed with

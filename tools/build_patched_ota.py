@@ -82,7 +82,7 @@ PROFILES: dict[str, ModelProfile] = {
         crypto_flag="-k4",
         testcp_flag="-c=1",
         led_cfg="7-5",
-        patched_appver="26122228.6071.2.LL",
+        patched_appver="26122229.6071.2.LL",
         stock_relpath="stock/update_26101215.6071.2.img",
         out_relpath="build/update_aa_fixed.img",
         # No newer stable firmware for ly6071 yet; take only the renewed Android Auto certificate (valid until
@@ -96,7 +96,7 @@ PROFILES: dict[str, ModelProfile] = {
         crypto_flag="-k55",
         testcp_flag="-c=4",
         led_cfg="107-5",
-        patched_appver="26122228.5140.2.LL",
+        patched_appver="26122229.5140.2.LL",
         stock_relpath="stock/update_26120715.5140.2.img",
         out_relpath="build/update_5140_aa_fixed.img",
     ),
@@ -134,9 +134,7 @@ LL_SPLASH_PREP = """\tfor s in 1024x480 800x480 768x884; do
 """
 
 
-def render_ly_link_sh(profile: ModelProfile, debug: bool = False, cplog: bool = False) -> bytes:
-    # --cplog test builds log the CarPlay display size always, other builds only with the flag file
-    cplog_if = "true" if cplog else "[ -f /mnt/logo/ll_cp_debug ]"
+def render_ly_link_sh(profile: ModelProfile, debug: bool = False) -> bytes:
     dbg = DEBUG_SHELL_BLOCK if debug else ""
     script = f"""#!/bin/sh
 #LY_BOOT_MODE=$1
@@ -342,8 +340,8 @@ else
 \tlogwrapper $WORKDIR/ly_testcp {profile.testcp_flag} &
 \tcp_bin=$WORKDIR/rcpservice
 \t[ -f /tmp/app/rcpservice ] && cp_bin=/tmp/app/rcpservice
-\tif {cplog_if}; then
-\t\t# Diagnostics for testers, off by default (issue #3): put the lines with the display size and view areas
+\tif [ -f /mnt/logo/ll_cp_debug ]; then
+\t\t# "CarPlay diagnostics" on the settings page, off by default (issue #3): put the lines with the display size and view areas
 \t\t# the car sends (at most 100) in the system log. awk keeps reading after the limit, so rcpservice never
 \t\t# gets a broken pipe.
 \t\tnice -n -9 $cp_bin {profile.crypto_flag} -ble 2>&1 | nice -n -9 logwrapper awk \\
@@ -498,16 +496,12 @@ echo 3 > /proc/sys/vm/drop_caches
 PATCHED_OTTO_STUB = b"#!/bin/sh\nexit 0\n"
 
 
-def build_suffix(debug: bool, cplog: bool) -> str:
-    return ("-cplog" if cplog else "") + ("-debug" if debug else "")
-
-
-def render_system_json(profile: ModelProfile, debug: bool = False, cplog: bool = False) -> bytes:
+def render_system_json(profile: ModelProfile, debug: bool = False) -> bytes:
     payload = {
         "align": "right|bottom",
         "color": "#ffffff",
         # Debug images report e.g. 26122204.5140.2.LL-debug (project ID stays field 2 of the dotted version)
-        "appver": profile.patched_appver + build_suffix(debug, cplog),
+        "appver": profile.patched_appver + ("-debug" if debug else ""),
         "led": profile.led_cfg,
     }
     return (json.dumps(payload) + "\n").encode("ascii")
@@ -523,11 +517,12 @@ LL_CGI = b"""#!/bin/sh
 # never in /mnt/UDISK (512 KB, holds the pairing and settings). /mnt/logo/raa.crt (Android Auto certificate) is never
 # touched: reset removes only /mnt/logo/ll_splash. The flag and the lock stay in /mnt/UDISK (tiny).
 # Every successful mutating request also touches /tmp/ll_restart_needed (tmpfs, gone after a reboot): the status shows restart 1.
-# Every mutating request (upload, img=reset, clean=0/1) runs under the lock directory /mnt/UDISK/ll_splash.lock
+# Every mutating request (upload, img=reset, clean=0/1, cplog=0/1) runs under the lock directory /mnt/UDISK/ll_splash.lock
 # (mkdir is atomic). A lock older than 120 s is stale (crashed request) and is taken over.
 MAXSIZE=300000
 J=/mnt/customer/app/ll_jpg2bmp
 F=/mnt/logo/ll_clean_splash
+CD=/mnt/logo/ll_cp_debug
 D=/mnt/logo/ll_splash
 LK=/mnt/UDISK/ll_splash.lock
 T=
@@ -647,6 +642,8 @@ upload() {
 case "$QUERY_STRING" in
 clean=1) lock; touch "$F" /tmp/ll_restart_needed; sync ;;
 clean=0) lock; rm -f "$F"; touch /tmp/ll_restart_needed; sync ;;
+cplog=1) lock; touch "$CD" /tmp/ll_restart_needed; sync ;;
+cplog=0) lock; rm -f "$CD"; touch /tmp/ll_restart_needed; sync ;;
 img=reset) lock; rm -rf "$D"; touch /tmp/ll_restart_needed; sync ;;
 img=1024x480|img=800x480|img=768x884) upload ;;
 esac
@@ -656,13 +653,14 @@ for s in 1024x480 800x480 768x884; do
 	[ -f "$D/$s.jpg" ] && SP="$SP${SP:+,}\\"$s\\""
 done
 if [ -f "$F" ]; then C=1; else C=0; fi
+if [ -f "$CD" ]; then CP=1; else CP=0; fi
 if [ -f /tmp/ll_restart_needed ]; then R=1; else R=0; fi
 if [ -f /tmp/ll_patch_focus ]; then P=1; else P=0; fi
 FK=$(freekb)
 case "$FK" in ''|*[!0-9]*) FK=0 ;; esac
 SK=$(ls -l "$D"/*.jpg 2>/dev/null | awk '{ b += $5 } END { print int((b + 1023) / 1024) }' 2>/dev/null)
 case "$SK" in ''|*[!0-9]*) SK=0 ;; esac
-echo "{\\"clean\\":$C,\\"splash\\":[$SP],\\"free_kb\\":$FK,\\"splash_kb\\":$SK,\\"restart\\":$R,\\"patch\\":$P}"
+echo "{\\"clean\\":$C,\\"splash\\":[$SP],\\"free_kb\\":$FK,\\"splash_kb\\":$SK,\\"restart\\":$R,\\"patch\\":$P,\\"cplog\\":$CP}"
 """
 
 
@@ -911,6 +909,9 @@ def patch_webui(index_html: bytes, cpbox_js: bytes, repo: str = DEFAULT_REPO) ->
         '\t\t<a class="weui-cell weui-cell_access" id="div_splash" href="javascript:;">\n'
         '\t\t\t<div class="weui-cell__bd"><p>Start screen image</p></div>\n'
         '\t\t\t<div class="weui-cell__ft" id="ll_splash"></div>\n\t\t</a>\n'
+        '\t\t<a class="weui-cell weui-cell_access" id="div_cplog" href="javascript:;">\n'
+        '\t\t\t<div class="weui-cell__bd"><p>CarPlay diagnostics</p></div>\n'
+        '\t\t\t<div class="weui-cell__ft" id="ll_cplog"></div>\n\t\t</a>\n'
         '\t\t<a class="weui-cell weui-cell_access" id="div_led" ')
     # LeanLink versions end with ".LL"; read the project ID by field instead of fixed character positions.
     sub("appver = j.sys.appver.slice(-6, -2);", "appver = (j.sys.appver.split('.')[1] || '');")
@@ -931,10 +932,17 @@ def patch_webui(index_html: bytes, cpbox_js: bytes, repo: str = DEFAULT_REPO) ->
     import json as _json
     tr = {f.stem: _json.loads(f.read_text(encoding="utf-8")) for f in sorted((WEBUI_DIR / "i18n").glob("*.json"))}
     assert "en" in tr and all(set(d) == set(tr["en"]) for d in tr.values()), "i18n dictionaries must share the keys of en.json"
-    js = js.replace("@@I18N@@", _json.dumps(tr, ensure_ascii=False, separators=(",", ":")))
+    # The ly5140 partition is almost full: leave out comments and indentation, and store the dictionary keys only once.
+    import re as _re
+    js = _re.sub(r"(?ms)^[ \t]*/\*.*?\*/[ \t]*\n", "", js)
+    js = _re.sub(r"(?m)^[ \t]*//.*\n", "", js)
+    js = _re.sub(r"(?m)^[ \t]+", "", js)
+    keys = list(tr["en"])
+    dump = lambda v: _json.dumps(v, ensure_ascii=False, separators=(",", ":"))
+    js = js.replace("@@I18N@@", "(function(k,v){var r={};for(var l in v){r[l]={};for(var i=0;i<k.length;i++)r[l][k[i]]=v[l][i];}return r;})("
+                    + dump(keys) + "," + dump({lang: [d[k] for k in keys] for lang, d in tr.items()}) + ")")
     assert "@@" not in js
     vendor_js = strip_vendor_cloud(cpbox_js.decode("utf-8"))
-    import re as _re
     assert not _re.search(r"[\u4e00-\u9fff]", html), "Chinese text left in index.html"
     return html.encode("utf-8"), vendor_js.rstrip("\n").encode("utf-8") + b"\n\n" + js.encode("utf-8")
 
@@ -946,9 +954,9 @@ def check_requirements() -> None:
 
 
 def build_for_profile(profile: ModelProfile, stock_img: Path, out_img: Path, repo: str = DEFAULT_REPO,
-                      debug: bool = False, cplog: bool = False) -> None:
+                      debug: bool = False) -> None:
     out_img.parent.mkdir(parents=True, exist_ok=True)
-    print(f"=== Building {profile.ly_project} ({profile.radio_desc}) from {stock_img}{' [CPLOG]' if cplog else ''}{' [DEBUG]' if debug else ''} ===")
+    print(f"=== Building {profile.ly_project} ({profile.radio_desc}) from {stock_img}{' [DEBUG]' if debug else ''} ===")
 
     swu = lo.unwrap_envelope(lo.decrypt(stock_img.read_bytes()))
     archive = lo.CpioArchive.parse(swu)  # also proves a byte-identical re-pack of the stock archive
@@ -972,11 +980,11 @@ def build_for_profile(profile: ModelProfile, stock_img: Path, out_img: Path, rep
         )
 
         replacements = {
-            root / "app" / "lyLink.sh": (render_ly_link_sh(profile, debug, cplog), 0o755),
+            root / "app" / "lyLink.sh": (render_ly_link_sh(profile, debug), 0o755),
             root / "app" / "blink.sh": (PATCHED_BLINK_SH, 0o755),
             root / "app" / "lyLoadModule.sh": (PATCHED_LY_LOAD_MODULE_SH, 0o755),
             root / "app" / "otto_goc": (PATCHED_OTTO_STUB, 0o755),
-            root / "app" / "system.json": (render_system_json(profile, debug, cplog), 0o755),
+            root / "app" / "system.json": (render_system_json(profile, debug), 0o755),
         }
         web = root / "ota" / "www"
         new_html, new_js = patch_webui((web / "index.html").read_bytes(), (web / "js" / "cpbox.js").read_bytes(), repo)
@@ -1102,7 +1110,7 @@ def build_for_profile(profile: ModelProfile, stock_img: Path, out_img: Path, rep
     verify = lo.CpioArchive.parse(lo.unwrap_envelope(lo.decrypt(out_img.read_bytes())))
     assert verify.member("customer") == new_customer
     assert verify.member("kernel") == archive.member("kernel")
-    print(f"SUCCESS: wrote and verified {out_img} ({out_img.stat().st_size:,} bytes, appver={profile.patched_appver}{build_suffix(debug, cplog)})")
+    print(f"SUCCESS: wrote and verified {out_img} ({out_img.stat().st_size:,} bytes, appver={profile.patched_appver}{'-debug' if debug else ''})")
     if debug:
         print("WARNING: debug image. Anyone on the box Wi-Fi (public password) gets a root shell on port 8080.\n"
               "         Use it only on your own box and flash the normal image afterwards (docs/BUILDING.md).")
@@ -1119,9 +1127,6 @@ def main() -> None:
     parser.add_argument("--debug", action="store_true",
                         help="research only: add a root shell over HTTP on port 8080 (no password) and telnetd on "
                              "2323 if available; appver ends with .LL-debug, output *_debug.img (docs/BUILDING.md)")
-    parser.add_argument("--cplog", action="store_true",
-                        help="test build for CarPlay testers: always log the display size the car sends (issue #3); appver "
-                             "ends with .LL-cplog, output *_cplog.img. No root shell unless --debug is given too")
     parser.add_argument("--repo", default=DEFAULT_REPO,
                         help=f"GitHub owner/repo for the release link and problem reports (default {DEFAULT_REPO})")
     args = parser.parse_args()
@@ -1136,14 +1141,14 @@ def main() -> None:
         profile = PROFILES[model_id]
         stock = args.stock or BASE / profile.stock_relpath
         out = args.out or BASE / profile.out_relpath
-        if (args.debug or args.cplog) and not args.out:
-            out = out.with_name(out.stem + build_suffix(args.debug, args.cplog).replace("-", "_") + ".img")
+        if args.debug and not args.out:
+            out = out.with_name(out.stem + "_debug.img")
         if not stock.is_file():
             if args.model != "all":
                 raise SystemExit(f"Missing stock OTA image: {stock} (see docs/BUILDING.md)")
             print(f"SKIP {profile.ly_project}: {stock} not present")
             continue
-        build_for_profile(profile, stock, out, args.repo, args.debug, args.cplog)
+        build_for_profile(profile, stock, out, args.repo, args.debug)
         built += 1
     if not built:
         raise SystemExit("Nothing built: put the stock OTA images into stock/ (see docs/BUILDING.md)")

@@ -226,6 +226,7 @@ function llSettings(j) {
 	}
 	llClean();
 	llSplash();
+	llCplog();
 	/* Vendor reset (index.cgi): rst=1 forgets pairings and the start mode, rst=2 wipes /mnt/UDISK (also the
 	   settings). The vendor picker offered only rst=1 and read its label from txt19, which llHelp removes. */
 	llHelp("div_rst", "Restore factory settings", "Forget the paired phones only, or reset everything including the settings above. LeanLink stays installed.");
@@ -239,7 +240,7 @@ function llSettings(j) {
 				"Also resets the settings on this page to their defaults and removes the custom start screen picture. LeanLink stays installed. The box restarts; pair your phone again afterwards."],
 				"Restore factory settings", false,
 				/* Everything also removes the custom start screen picture (before the vendor wipe) */
-				function (v) { return v == 2 ? llCgiRetry("img=reset").then(function () { return llCgiRetry("clean=0"); }) : null; });
+				function (v) { return v == 2 ? llCgiRetry("img=reset").then(function () { return llCgiRetry("clean=0"); }).then(function () { return llCgiRetry("cplog=0"); }) : null; });
 		};
 	}
 
@@ -424,6 +425,26 @@ function llCgiRetry(query) {
 		});
 	}
 	return go();
+}
+
+/* CarPlay diagnostics (issue #3): flag file read by the start script, which then logs the display size the car sends. */
+function llCplog() {
+	llHelp("div_cplog", "CarPlay diagnostics", "For testers: writes the screen size the car sends in CarPlay to the system log, so that it is part of the problem report. Leave it off in normal use.");
+	var r = document.getElementById("div_cplog");
+	if (!r) return;
+	fetch("/cgi-bin/ll.cgi", { cache: "no-store" }).then(function (x) { return x.json(); })
+		.then(function (j) { llSet("ll_cplog", T(j.cplog == 1 ? "On" : "Off")); }).catch(function () { llSet("ll_cplog", "?"); });
+	r.setAttribute("href", "javascript:;");
+	r.onclick = function (e) {
+		e.preventDefault();
+		llMenu("ll_cplog", [{ label: T("On"), value: 1 }, { label: T("Off"), value: 0 }], function (v) {
+			llAsk(T("CarPlay diagnostics") + ": " + T(v ? "On" : "Off"), T(v ? "CPLOG_ON" : "CPLOG_OFF"), function () {
+				llCgiRetry("cplog=" + v)
+					.then(function (j) { llSet("ll_cplog", T(j.cplog == 1 ? "On" : "Off") + " \u00b7 " + T("after restart")); llRestartBar(j); })
+					.catch(function () { llSet("ll_cplog", T("failed ({0})", ["?"])); });
+			});
+		});
+	};
 }
 
 var llFreeKb = null, llSplashKb = 0, llSplashHave = [];

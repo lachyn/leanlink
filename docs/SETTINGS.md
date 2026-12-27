@@ -28,6 +28,7 @@ Some options appear only on some models (the page hides what your model does not
 - [CarPlay GPS source](#carplay-gps-source)
 - [Clean start screen](#clean-start-screen)
 - [Start screen image](#start-screen-image)
+- [CarPlay diagnostics](#carplay-diagnostics)
 - [Unit Type](#unit-type)
 - [Restore factory settings](#restore-factory-settings)
 - [Android Auto or CarPlay?](#android-auto-or-carplay)
@@ -46,6 +47,7 @@ Some options appear only on some models (the page hides what your model does not
 | CarPlay GPS source | Car GPS, Phone GPS only | The position in CarPlay maps jumps |
 | Clean start screen | Off (default), On | You use a custom background and do not want the adapter's name, version and icons on the car screen |
 | Start screen image | Default, Custom | You want your own picture (e.g. a car logo) on the car screen while the adapter waits for the phone |
+| CarPlay diagnostics | Off (default), On | You were asked for the CarPlay screen size of your car |
 | Unit Type | Default, Ford SYNC 2.0 | Only for a Ford SYNC 2.0 head unit with CarPlay |
 | Restore factory settings | | Pairing problems; after the first install |
 
@@ -231,6 +233,25 @@ uploaded by earlier builds (`<WxH>.png`) keep working until you upload a new one
 touched); `/cgi-bin/ll.cgi` reports `{"clean":0,"splash":["1024x480"],"free_kb":504}`. The pictures survive
 updates and are removed by *Restore factory settings: Everything*. Confidence: **verified on
 an ly6071 and an ly5140 adapter** (upload, replacing the largest pictures, start screen in the Android Auto emulator).
+
+## CarPlay diagnostics
+
+For testers. The adapter writes the display size and view areas the car sends in CarPlay (at most 100 lines) to the system
+log, and so to the problem report. We need them to place the start screen picture by the car's real CarPlay window
+([issue #3](https://github.com/lachyn/leanlink/issues/3)).
+
+| Value | What it does |
+|---|---|
+| **Off** (default) | Nothing is logged. |
+| On | The lines are logged from the next start. The filter runs during the whole CarPlay session, so switch it off afterwards. |
+
+1. Switch it on and restart the adapter.
+2. Connect CarPlay in the car and leave it on for a minute.
+3. *Save problem report* before you unplug the adapter or switch the car off: the log is lost without power.
+
+Only affects CarPlay. The page creates or deletes `/mnt/logo/ll_cp_debug` through `/cgi-bin/ll.cgi?cplog=1` / `cplog=0`. The
+setting survives updates; *Restore factory settings: Everything* switches it off. Confidence: **not yet confirmed with
+a real CarPlay car**.
 
 ## Unit Type
 
