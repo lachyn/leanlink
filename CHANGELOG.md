@@ -5,12 +5,16 @@ adapter shows (*Build Number* `<version>.<project>.2.LL`).
 
 ## Next (not released yet)
 
+- **A large start screen picture can be replaced again.** With a large picture on the adapter the next upload failed with
+  *write failed*, because the new file was written next to the old one and both did not fit. The adapter now checks the
+  new picture in RAM first and, if there is no room, deletes the old one before writing. Until you update: *Restore
+  default*, then upload.
 - **Start screen picture without bars.** *Start screen image* has a new choice: *Show the whole picture* (as before) or
   *Fill the screen*, which crops the edges instead of adding bars when the picture has another shape than the screen.
 - **Calibration chart for the start screen picture.** *Start screen image → Calibration chart* uploads a test picture
   that shows on the car screen which picture size the car uses, where it crops, whether it stretches and where the
   centre is ([issue #3](https://github.com/lachyn/leanlink/issues/3)). The settings guide describes the known cases
-  (Volvo XC60 in CarPlay, VW Amarok in Android Auto).
+  (Volvo XC60 and Peugeot e-208 in CarPlay, VW Amarok in Android Auto).
 - **CarPlay: optional log of the car's CarPlay screen size, for testers.** Off by default. With the file
   `/mnt/logo/ll_cp_debug` on the adapter, the display size and view areas the car sends (at most 100 lines) go to the
   system log and so to the problem report, as a first step towards placing the picture by the car's real CarPlay window

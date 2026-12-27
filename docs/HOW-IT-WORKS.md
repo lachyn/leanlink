@@ -46,7 +46,8 @@
 - **Start screen image (optional):** the settings page draws a picked picture on canvases of the three car screen sizes,
   saves them as JPEG and uploads them through `cgi-bin/ll.cgi` to `/mnt/logo/ll_splash/<WxH>.jpg` in the vendor's jffs2
   logo partition (not `/mnt/UDISK`: that is only 512 KB and holds the pairing). The script checks the JPEG start and runs
-  `app/ll_jpg2bmp --check` (full decode, exact size) and keeps 64 KB free. The vendor's splash converter (SDL_image in
+  `app/ll_jpg2bmp --check` (full decode, exact size) in RAM and keeps 64 KB free; if the new file does not fit next to the old one, the
+  old one is deleted first. The vendor's splash converter (SDL_image in
   `liblyx264.so`) reads an uncompressed BMP named `<WxH>.png` but has no JPEG decoder and does not scale, so at every
   boot the start script decodes each JPEG with `ll_jpg2bmp` (a static RISC-V binary built from `tools/jpeg2bmp/`, stb_image
   inside) into a 24-bit BMP in RAM (`/tmp/ll_splash`) before `raaservice` / `rcpservice` start, and links (Android Auto)

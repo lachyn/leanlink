@@ -35,7 +35,7 @@ chk() { # name expected-regex actual
 }
 reset_fs() { rm -f "$W/restart_flag"; rm -rf "$U" "$L"; mkdir -p "$U" "$L"; printf 'CERT\n' > "$L/raa.crt"; }
 # build CGI with injected shell functions ($1 = extra definitions)
-mk() { { echo '#!/bin/sh'; echo 'od() { return 127; }'; echo "${1:-}"; sed -e "s#/tmp/ll_restart_needed#$W/restart_flag#g" -e "s#/mnt/UDISK#$U#g" -e "s#/mnt/customer/app/ll_jpg2bmp#$J#g" -e "s#/mnt/logo#$L#g" "$W/ll.cgi.src" | tail -n +2; } > "$W/ll.cgi"; }
+mk() { { echo '#!/bin/sh'; echo 'od() { return 127; }'; echo "${1:-}"; sed -e "s#/tmp/ll_restart_needed#$W/restart_flag#g" -e "s#/tmp/ll_up#$W/ram_up#g" -e "s#/mnt/UDISK#$U#g" -e "s#/mnt/customer/app/ll_jpg2bmp#$J#g" -e "s#/mnt/logo#$L#g" "$W/ll.cgi.src" | tail -n +2; } > "$W/ll.cgi"; }
 run() { # method query clen body
   env REQUEST_METHOD=$1 QUERY_STRING="$2" CONTENT_LENGTH="$3" $SH "$W/ll.cgi" < "${4:-/dev/null}" 2>&1 | tail -n1; }
 sz() { stat -c %s "$W/$1"; }
@@ -105,6 +105,19 @@ mk "df() { echo hdr; echo \"x 9 9 304 9% /\"; }"
 chk "304 KB free, 249 KB file -> no space" 'no space"' "$(run POST img=1024x480 $(sz mid) $W/mid)"
 mk "df() { echo hdr; echo \"x 9 9 304 9% /\"; }"
 chk "status free_kb from df" 'free_kb":304' "$(run GET '' '')"
+# the new picture does not fit next to the old one (cp fails while the old one is there): the old one makes room
+full='cp() { [ -f "'$L'/ll_splash/1024x480.jpg" ] && { : > "$2"; return 1; }; command cp "$@"; }'
+rm -rf "$L/ll_splash"; mkdir -p "$L/ll_splash"; cp "$W/ok1024" "$L/ll_splash/1024x480.jpg"; mk "$full"
+chk "no room next to the old one -> replaced" '"ok":1' "$(run POST img=1024x480 $NEWB $W/red.jpg)"
+cmp -s "$L/ll_splash/1024x480.jpg" "$W/red.jpg" && chk "  new picture stored" . ok || chk "  new picture stored" '^ok$' BAD
+cp "$W/ok1024" "$L/ll_splash/1024x480.jpg"
+chk "broken picture with no room" 'not a JPEG of this size' "$(run POST img=1024x480 $(sz trunc) $W/trunc)"
+cmp -s "$L/ll_splash/1024x480.jpg" "$W/ok1024" && chk "  old picture kept" . ok || chk "  old picture kept" '^ok$' BAD
+mk 'cp() { : > "$2"; return 1; }'
+chk "flash cannot be written -> error" 'write failed' "$(run POST img=1024x480 $NEWB $W/red.jpg)"
+mk 'cp() { command head -c 10 "$1" > "$2"; }'
+chk "short copy without an error -> error" 'write failed' "$(run POST img=1024x480 $NEWB $W/red.jpg)"
+chk "  no staging files left" '^$' "$(ls -A $L/ll_splash | grep up; ls $W | grep ram_up)"
 mk 'df() { echo garbage; }'; chk "df garbage" 'no space info' "$(run POST img=1024x480 $CL $W/ok1024)"
 mk 'df() { return 127; }';  chk "df missing" 'no space info' "$(run POST img=1024x480 $CL $W/ok1024)"
 chk "status w/o df" 'free_kb":0' "$(run GET '' '')"

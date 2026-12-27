@@ -67,10 +67,13 @@ Where these are sold (search names, so you can recognise your box):
 | Ottocast Mini Pico – CarPlay kit | `CA525-T` | [product page](https://www.alza.cz/ottocast-mini-pico-d13244732.htm) | `MOTO98844` |
 | Ottocast Mini Cube 3.0 – CarPlay kit | `CP88-T` | [product page](https://www.alza.cz/ottocast-mini-cube-3-0-d13089339.htm) | `MOTO98755` |
 
-Related models, **not tested** (same vendor platform, project ID not verified; check *Build Number* as described
-below before installing anything): Ottocast Mini Cube 3.0 `CP88-TC` (USB-C,
-[Alza](https://www.alza.cz/ottocast-mini-cube-3-0-cp88-tc-d13205434.htm), `MOTO98792`) and Ottocast Mini Nova
-`CA530-T` ([Alza](https://www.alza.cz/ottocast-mini-nova-d13681351.htm), `MOTO987933`). If yours reports
+Ottocast Mini Cube 3.0 `CP88-TC` (USB-C, [Alza](https://www.alza.cz/ottocast-mini-cube-3-0-cp88-tc-d13205434.htm),
+`MOTO98792`) is `ly5140` too: a user runs LeanLink on it with CarPlay
+([issue #3](https://github.com/lachyn/leanlink/issues/3)); we have not tested it ourselves.
+
+Related model, **not tested** (same vendor platform, project ID not verified; check *Build Number* as described
+below before installing anything): Ottocast Mini Nova `CA530-T`
+([Alza](https://www.alza.cz/ottocast-mini-nova-d13681351.htm), `MOTO987933`). If yours reports
 `.6071.2` or `.5140.2`, it is supported; if not, open an issue with its Build Number.
 
 Other adapters that report project `ly6071` or `ly5140` should work too. To find yours: power the adapter from

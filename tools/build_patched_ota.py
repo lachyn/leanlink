@@ -82,7 +82,7 @@ PROFILES: dict[str, ModelProfile] = {
         crypto_flag="-k4",
         testcp_flag="-c=1",
         led_cfg="7-5",
-        patched_appver="26122227.6071.2.LL",
+        patched_appver="26122228.6071.2.LL",
         stock_relpath="stock/update_26101215.6071.2.img",
         out_relpath="build/update_aa_fixed.img",
         # No newer stable firmware for ly6071 yet; take only the renewed Android Auto certificate (valid until
@@ -96,7 +96,7 @@ PROFILES: dict[str, ModelProfile] = {
         crypto_flag="-k55",
         testcp_flag="-c=4",
         led_cfg="107-5",
-        patched_appver="26122227.5140.2.LL",
+        patched_appver="26122228.5140.2.LL",
         stock_relpath="stock/update_26120715.5140.2.img",
         out_relpath="build/update_5140_aa_fixed.img",
     ),
@@ -517,7 +517,7 @@ LL_CGI = b"""#!/bin/sh
 # LeanLink: clean start screen switch (flag /mnt/logo/ll_clean_splash) and custom start screen picture
 # (/mnt/logo/ll_splash/<WxH>.jpg). Only the exact query strings below change anything; the picture size name
 # comes from the case patterns, never from the request, and nothing from the request is executed or written
-# except the uploaded JPEG bytes into a staging file named by our own PID. The JPEG is checked with the decoder
+# except the uploaded JPEG bytes into staging files (RAM, then flash) named by our own PID. The JPEG is checked with the decoder
 # app/ll_jpg2bmp --check (full decode, exact size); the start script turns it into a BMP in RAM at every boot.
 # The pictures live in the vendor's "logo" partition (/mnt/logo, jffs2, the place ly_testcp uses for custom logos),
 # never in /mnt/UDISK (512 KB, holds the pairing and settings). /mnt/logo/raa.crt (Android Auto certificate) is never
@@ -531,10 +531,11 @@ F=/mnt/logo/ll_clean_splash
 D=/mnt/logo/ll_splash
 LK=/mnt/UDISK/ll_splash.lock
 T=
+N=
 HAVELOCK=
 hdr() { echo "Content-Type: application/json"; echo ""; }
 cleanup() {
-	[ -n "$T" ] && rm -f "$T" "$T.t"
+	[ -n "$T" ] && rm -f "$T" "$N"
 	[ -n "$HAVELOCK" ] && rm -rf "$LK"
 }
 trap cleanup EXIT
@@ -575,6 +576,13 @@ hexhead() {
 freekb() {
 	df -k /mnt/logo 2>/dev/null | awk 'END { print $(NF-2) }' 2>/dev/null
 }
+# store: copy the checked picture from RAM to a staging file on the logo partition, false if it does not fit
+store() {
+	cp "$T" "$N" 2>/dev/null && [ "$(ls -l "$N" 2>/dev/null | awk '{ print $5 }')" = "$CONTENT_LENGTH" ] && return 0
+	rm -f "$N"
+	sync
+	return 1
+}
 upload() {
 	S=${QUERY_STRING#img=}
 	case "$S" in
@@ -592,7 +600,7 @@ upload() {
 	case "$FREE" in
 	''|*[!0-9]*) fail "no space info" ;;
 	esac
-	# the file being replaced is freed by the replacing mv, so its size counts as available
+	# the file being replaced makes room for the new one (see store below), so its size counts as available
 	OLD=0
 	if [ -f "$D/$S.jpg" ]; then
 		OLD=$(ls -l "$D/$S.jpg" | awk '{ print $5 }')
@@ -600,8 +608,10 @@ upload() {
 	fi
 	[ $((FREE * 1024 + OLD - CONTENT_LENGTH)) -ge 65536 ] || fail "no space"
 	mkdir -p "$D" || fail "no storage"
-	rm -f "$D"/.up.*
-	T=$D/.up.$$
+	rm -f "$D"/.up.* /tmp/ll_up.*
+	# received and checked in RAM, so a broken upload never touches the flash or the current picture
+	T=/tmp/ll_up.$$
+	N=$D/.up.$$
 	# busybox without a usable "timeout" has no read deadline: a client that stalls mid-body keeps this
 	# request (and the lock, until it goes stale) until the web server drops the connection
 	TO=
@@ -618,8 +628,15 @@ upload() {
 	[ "$H" = "ffd8ff" ] || fail "not a JPEG"
 	[ -x "$J" ] || fail "no decoder"
 	"$J" --check "$T" $PW $PH 2>/dev/null || fail "not a JPEG of this size"
+	# Normally the new file is written next to the old one and replaces it with a rename. With large pictures both do
+	# not fit (jffs2 reports more free space than it can write): then the old one is deleted first.
+	if ! store; then
+		rm -f "$D/$S.jpg"
+		sync
+		store || fail "write failed"
+	fi
 	sync
-	mv -f "$T" "$D/$S.jpg" || fail "rename failed"
+	mv -f "$N" "$D/$S.jpg" || fail "rename failed"
 	rm -f "$D/$S.png"
 	sync
 	touch /tmp/ll_restart_needed
