@@ -15,6 +15,8 @@ adapter shows (*Build Number* `<version>.<project>.2.LL`).
   address, the song that was playing and one of the adapter's serial numbers could stay readable. Phone numbers from calls
   are masked too. Please do not post reports made with an older version
   ([issue #3](https://github.com/lachyn/leanlink/issues/3)).
+- **`flash.sh`: an interrupted update can be repeated.** After an interrupted update the adapter starts its rescue system
+  (Wi-Fi `CAR2-xxxx`); the script refused to write to it and now does.
 
 ## 26122229-LL
 
