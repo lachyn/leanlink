@@ -40,7 +40,7 @@
 - **LeanLink splash screens** on the car display (re-coloured versions of the vendor's screens with the LeanLink logo).
 - **Clean start screen (optional, off by default):** a switch on the settings page that hides the Bluetooth name,
   version and icons on the car screen (idea and first test by the reporter of [issue #1](https://github.com/lachyn/leanlink/issues/1)).
-  The vendor font stays as a valid but empty TrueType font and the two icons become transparent PNGs of the same
+  The vendor font stays as a valid but empty TrueType font (in CarPlay with the vendor's text widths) and the two icons become transparent PNGs of the same
   size, because deleting the font breaks CarPlay (black screen). The start script swaps them in when
   `/mnt/logo/ll_clean_splash` exists; the web page sets that file through `cgi-bin/ll.cgi`.
 - **Start screen image (optional):** the settings page draws a picked picture on canvases of the three car screen sizes,

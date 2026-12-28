@@ -82,7 +82,7 @@ PROFILES: dict[str, ModelProfile] = {
         crypto_flag="-k4",
         testcp_flag="-c=1",
         led_cfg="7-5",
-        patched_appver="26122229.6071.2.LL",
+        patched_appver="26122230.6071.2.LL",
         stock_relpath="stock/update_26101215.6071.2.img",
         out_relpath="build/update_aa_fixed.img",
         # No newer stable firmware for ly6071 yet; take only the renewed Android Auto certificate (valid until
@@ -96,7 +96,7 @@ PROFILES: dict[str, ModelProfile] = {
         crypto_flag="-k55",
         testcp_flag="-c=4",
         led_cfg="107-5",
-        patched_appver="26122229.5140.2.LL",
+        patched_appver="26122230.5140.2.LL",
         stock_relpath="stock/update_26120715.5140.2.img",
         out_relpath="build/update_5140_aa_fixed.img",
     ),
@@ -122,12 +122,13 @@ chmod 755 /tmp/dbg/cgi-bin/sh.cgi
 # Boot step shared by both start-script branches: decode /mnt/logo/ll_splash/<WxH>.jpg into /tmp/ll_splash/<WxH>.bmp.
 # ll_jpg2bmp writes the BMP through a temporary name, so a failed decode leaves no file and the stock picture
 # stays. Progress goes to the console log.
+# $ll_screen: "W H" of the car's CarPlay screen (CarPlay branch only), empty = decode the picture as it is
 LL_SPLASH_PREP = """\tfor s in 1024x480 800x480 768x884; do
 \t\trm -f /tmp/ll_splash/$s.bmp
 \t\tif [ -f /mnt/logo/ll_splash/$s.jpg ]; then
 \t\t\tmkdir -p /tmp/ll_splash
 \t\t\techo "lyLink: decoding start screen $s"
-\t\t\t$WORKDIR/ll_jpg2bmp /mnt/logo/ll_splash/$s.jpg /tmp/ll_splash/$s.bmp ${s%x*} ${s#*x} || rm -f /tmp/ll_splash/$s.bmp
+\t\t\t$WORKDIR/ll_jpg2bmp /mnt/logo/ll_splash/$s.jpg /tmp/ll_splash/$s.bmp ${s%x*} ${s#*x} $ll_screen || rm -f /tmp/ll_splash/$s.bmp
 \t\t\techo "lyLink: start screen $s done"
 \t\tfi
 \tdone
@@ -323,10 +324,17 @@ else
 \t\t$WORKDIR/my.ttf \\
 \t\t$WORKDIR/logo /tmp/app/
 \tif [ -f /mnt/logo/ll_clean_splash ]; then
-\t\tcp -f $WORKDIR/ll_blank/my.ttf /tmp/app/my.ttf
+\t\t# my_cp.ttf: invisible, but with the vendor's text widths. With zero widths the text drawing fails, and in CarPlay the
+\t\t# picture then stayed in the top left corner instead of filling the screen (issue #3).
+\t\tcp -f $WORKDIR/ll_blank/my_cp.ttf /tmp/app/my.ttf.ll && mv -f /tmp/app/my.ttf.ll /tmp/app/my.ttf
 \t\tcp -f $WORKDIR/ll_blank/bticon.png $WORKDIR/ll_blank/back_48.png /tmp/app/logo/
 \tfi
-\t# Custom start screen picture (one file serves both the Android Auto and the CarPlay screen)
+\t# Custom start screen picture (one file serves both the Android Auto and the CarPlay screen). The vendor program
+\t# stretches it to the car's CarPlay screen; with the screen size of the last connection it is prepared so that it
+\t# fills that screen with the right proportions.
+\tll_screen= ll_w= ll_h= ll_rest=
+\t[ -f /mnt/logo/ll_cp_size ] && read -r ll_w ll_h ll_rest < /mnt/logo/ll_cp_size
+\tcase "$ll_w$ll_h" in ''|*[!0-9]*) ;; *) [ -n "$ll_h" ] && [ -z "$ll_rest" ] && ll_screen="$ll_w $ll_h" ;; esac
 {LL_SPLASH_PREP}\tfor s in 1024x480 800x480 768x884; do
 \t\tif [ -f /tmp/ll_splash/$s.bmp ]; then
 \t\t\t# symlinks, not copies: the BMPs are 1-2 MB each and /tmp is RAM (the vendor opens the files by path)
@@ -359,6 +367,27 @@ else
 \tdone
 \t[ -n "$lypack2_pid" ] && wait $lypack2_pid
 \tnice -n -15 $WORKDIR/lylinkapp -w &
+
+\t# Remember the car's CarPlay screen size for the next start (see ll_screen above). The vendor program logs it when the car
+\t# connects. Look every 15 s until it is there, for 30 minutes at most; write only when it changed.
+\t(
+\t\ttries=0
+\t\twhile [ $tries -lt 120 ]; do
+\t\t\tsleep 15
+\t\t\ttries=$((tries + 1))
+\t\t\tsize=$(logcat -d 2>/dev/null | awk '/ly_startEncode2 huw *= *[0-9]+ +huh *= *[0-9]+/ {{
+\t\t\t\tsub(/.*huw *= */, ""); w = $1 + 0; sub(/.*huh *= */, ""); h = $1 + 0
+\t\t\t\tif (w >= 320 && w <= 4096 && h >= 240 && h <= 4096) s = w " " h }} END {{ print s }}')
+\t\t\t[ -n "$size" ] || continue
+\t\t\t[ -f /tmp/ll_size_reset ] && break
+\t\t\tif [ "$size" != "$(cat /mnt/logo/ll_cp_size 2>/dev/null)" ]; then
+\t\t\t\techo "$size" > /mnt/logo/ll_cp_size.new && mv -f /mnt/logo/ll_cp_size.new /mnt/logo/ll_cp_size
+\t\t\t\t[ -f /tmp/ll_size_reset ] && rm -f /mnt/logo/ll_cp_size
+\t\t\t\tsync
+\t\t\tfi
+\t\t\tbreak
+\t\tdone
+\t) &
 
 \t# CarPlay -> Android Auto switch. In CarPlay mode btapp reports an Android phone opening the AA RFCOMM
 \t# channel as "AA" on /dev/rf_serial, but no stock process reads it, so Android phones were locked out until
@@ -644,7 +673,7 @@ clean=1) lock; touch "$F" /tmp/ll_restart_needed; sync ;;
 clean=0) lock; rm -f "$F"; touch /tmp/ll_restart_needed; sync ;;
 cplog=1) lock; touch "$CD" /tmp/ll_restart_needed; sync ;;
 cplog=0) lock; rm -f "$CD"; touch /tmp/ll_restart_needed; sync ;;
-img=reset) lock; rm -rf "$D"; touch /tmp/ll_restart_needed; sync ;;
+img=reset) lock; touch /tmp/ll_size_reset /tmp/ll_restart_needed; rm -rf "$D" /mnt/logo/ll_cp_size; sync ;;
 img=1024x480|img=800x480|img=768x884) upload ;;
 esac
 hdr
@@ -664,11 +693,12 @@ echo "{\\"clean\\":$C,\\"splash\\":[$SP],\\"free_kb\\":$FK,\\"splash_kb\\":$SK,\
 """
 
 
-def blank_ttf(data: bytes) -> bytes:
+def blank_ttf(data: bytes, keep_widths: bool = False) -> bytes:
     """Valid TrueType font with the vendor font's structure (cmap, names, metrics tables) but only empty glyphs.
 
     The CarPlay service needs a loadable app/my.ttf (deleting it gives a black screen), so the font stays and
-    every glyph outline and advance width becomes zero: text drawn with it is invisible. Pure stdlib."""
+    every glyph outline becomes empty: text drawn with it is invisible. The advance widths become zero too, or stay as
+    they are with keep_widths: SDL_ttf refuses to draw text of zero width ("Text has zero width"). Pure stdlib."""
     if len(data) < 12 or data[:4] not in (b"\x00\x01\x00\x00", b"true"):
         raise ValueError("my.ttf is not a TrueType (glyf) font")
     num_tables = struct.unpack(">H", data[4:6])[0]
@@ -695,10 +725,12 @@ def blank_ttf(data: bytes) -> bytes:
     tables[b"glyf"] = b"\0\0\0\0"
     hhea = bytearray(tables[b"hhea"])
     n_hm = struct.unpack(">H", hhea[34:36])[0]
-    hhea[10:12] = b"\0\0"  # advanceWidthMax
+    if not keep_widths:
+        hhea[10:12] = b"\0\0"  # advanceWidthMax
     hhea[12:18] = b"\0" * 6  # minLeftSideBearing, minRightSideBearing, xMaxExtent
     tables[b"hhea"] = bytes(hhea)
-    tables[b"hmtx"] = b"\0" * (4 * n_hm + 2 * (num_glyphs - n_hm))
+    widths = [tables[b"hmtx"][4 * i:4 * i + 2] if keep_widths else b"\0\0" for i in range(n_hm)]
+    tables[b"hmtx"] = b"".join(w + b"\0\0" for w in widths) + b"\0" * (2 * (num_glyphs - n_hm))
     for gone in (b"hdmx", b"LTSH", b"VDMX", b"kern", b"GPOS"):  # hold per-glyph widths or kerning
         tables.pop(gone, None)
 
@@ -1025,6 +1057,7 @@ def build_for_profile(profile: ModelProfile, stock_img: Path, out_img: Path, rep
         blank = root / "app" / "ll_blank"
         blank.mkdir()
         (blank / "my.ttf").write_bytes(blank_ttf((root / "app" / "my.ttf").read_bytes()))
+        (blank / "my_cp.ttf").write_bytes(blank_ttf((root / "app" / "my.ttf").read_bytes(), keep_widths=True))
         for name in ("bticon.png", "back_48.png"):
             w, h = png_size((root / "app" / "logo" / name).read_bytes())
             (blank / name).write_bytes(transparent_png(w, h))
@@ -1091,7 +1124,7 @@ def build_for_profile(profile: ModelProfile, stock_img: Path, out_img: Path, rep
 
         new_customer = new_sqfs.read_bytes()
         new_info = lo.squashfs_info(new_customer)
-        # Only the files LeanLink adds (ll_blank/ with its 3 files, ll.cgi, ll_jpg2bmp) may change the inode count.
+        # Only the files LeanLink adds (ll_blank/ with its 4 files, ll.cgi, ll_jpg2bmp) may change the inode count.
         assert new_info.inodes == orig_info.inodes + added_inodes, \
             f"Inode count changed: {new_info.inodes} != {orig_info.inodes} + {added_inodes}"
         assert len(new_customer) <= CUSTOMER_SIZE_LIMIT, f"Customer too big: {len(new_customer)} > {CUSTOMER_SIZE_LIMIT}"

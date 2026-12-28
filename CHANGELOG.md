@@ -3,6 +3,18 @@
 Release images and checksums: <https://github.com/lachyn/leanlink/releases>. Versions are the build number the
 adapter shows (*Build Number* `<version>.<project>.2.LL`).
 
+## 26122230-LL (pre-release, waiting for a check in a car)
+
+- **CarPlay: your own start screen picture should fill the car's screen.** With the clean start screen on, the picture stayed
+  in the top left corner on screens larger than the picture ([issue #3](https://github.com/lachyn/leanlink/issues/3)). The
+  adapter now also remembers the size of the car's CarPlay screen, and from the next start on prepares the picture so
+  that it covers the whole screen, centred and with the right proportions; edges that do not fit are cropped. Not yet confirmed in a
+  car. Android Auto is unchanged.
+- **Problem report: private data is now really masked.** In reports from earlier versions the phone's Bluetooth name and
+  address, the song that was playing and one of the adapter's serial numbers could stay readable. Phone numbers from calls
+  are masked too. Please do not post reports made with an older version
+  ([issue #3](https://github.com/lachyn/leanlink/issues/3)).
+
 ## 26122229-LL
 
 - **CarPlay diagnostics is a switch on the settings page.** Off by default. Switched on, the screen size the car sends in

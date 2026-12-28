@@ -67,4 +67,47 @@ chk "CP: legacy PNG linked, not copied" 'mnt/logo/ll_splash/800x480.png$' "$(rea
 chk "CP: legacy PNG content" '^LEGACY$' "$(cat $R/tmp/app/logo/800x480.png)"
 setup; out=$(run aa)
 chk "AA: no pictures -> nothing decoded" '^$' "$out"
+# CarPlay screen size (issue #3): the picture is prepared for the car's screen, a circle must come out round there
+sed -n '/# Custom start screen picture (one file/,/logwrapper \$WORKDIR\/ly_testcp/p' "$W/lyLink.sh" | sed '$d' > "$W/size.frag"
+circle() { convert -size "$2" xc:'#203040' -fill none -stroke white -strokewidth 4 -draw "circle $3 $4" -quality 95 "$1"; }
+shape() { convert "$1" -resize "$2!" -fuzz 40% -fill black +opaque white -trim -format '%w %h %X %Y' info: | awk -v s="$2" '{ split(s, a, "x"); d = $1 - $2; cx = $3 + $1 / 2 - a[1] / 2; cy = $4 + $2 / 2 - a[2] / 2
+  print (d * d <= 9 && cx * cx <= 9 && cy * cy <= 9) ? "round+centred" : "bad " $0 }'; }
+for c in "1024x480 512,240 512,100 1920 720" "800x480 400,240 400,100 768 720"; do set -- $c
+  setup; circle $R/mnt/logo/ll_splash/$1.jpg $1 $2 $3; echo "$4 $5" > $R/mnt/logo/ll_cp_size; run size >/dev/null
+  chk "CP: $1 on a $4x$5 screen" '^round.centred$' "$(shape $R/tmp/ll_splash/$1.bmp $4x$5)"
+done
+for bad in '' '1920' '1920 720 9' 'a b' '1920;reboot 720'; do
+  setup; circle $R/mnt/logo/ll_splash/1024x480.jpg 1024x480 512,240 512,100; echo "$bad" > $R/mnt/logo/ll_cp_size; run size >/dev/null
+  chk "CP: bad size '$bad' -> picture as it is" '^round.centred$' "$(shape $R/tmp/ll_splash/1024x480.bmp 1024x480)"
+done
+setup; circle $R/mnt/logo/ll_splash/1024x480.jpg 1024x480 512,240 512,100; echo "1 1" > $R/mnt/logo/ll_cp_size; run size >/dev/null
+chk "CP: absurd size -> vendor picture" '^STOCK$' "$(cat $R/tmp/app/logo/1024x480.png)"
+setup; circle $R/mnt/logo/ll_splash/1024x480.jpg 1024x480 512,240 512,100; echo "1920 720" > $R/mnt/logo/ll_cp_size; run aa >/dev/null
+chk "AA: the CarPlay size is not used" '^round.centred$' "$(shape $R/tmp/ll_splash/1024x480.bmp 1024x480)"
+# remembering the size: the real awk and shell loop with a fake logcat
+sed -n "/# Remember the car's CarPlay screen size/,/^\t) &\$/p" "$W/lyLink.sh" | sed 's/^\(\t)\) &$/\1/' > "$W/save.frag"
+chk "size loop found in lyLink.sh" 'logcat -d' "$(cat "$W/save.frag")"
+line='01-01 00:00:09.268   190   381 I lyx264  : genH264.cpp:115 ly_startEncode2() ly_startEncode2 huw =1920  huh =720  bgw =1024  bgh =480  ver =x'
+save() { mkdir -p $R/bin; printf '#!/bin/sh\ncat "%s/log"\n' "$R" > $R/bin/logcat; printf '#!/bin/sh\n' > $R/bin/sync; chmod +x $R/bin/*; echo "$1" > $R/log
+  sed -e 's#/mnt/#@M@#g' -e 's#/tmp/#@T@#g' -e "s#@M@#$R/mnt/#g" -e "s#@T@#$R/tmp/#g" -e 's/^\(\t*\)sleep 15$/\1:/' "$W/save.frag" > $R/save.sh; PATH=$R/bin:$PATH $SH $R/save.sh; }
+setup; save "$line"; chk "size from the log is saved" '^1920 720$' "$(cat $R/mnt/logo/ll_cp_size)"; chk "  no staging file left" '^0$' "$(ls $R/mnt/logo | grep -c new)"
+save "${line/1920/768}"; chk "another car replaces it" '^768 720$' "$(cat $R/mnt/logo/ll_cp_size)"
+setup; touch $R/tmp/ll_size_reset; save "$line"; chk "size stays forgotten after Restore default" '^0$' "$(ls $R/mnt/logo | grep -c cp_size)"
+setup; save 'I lyx264  : ly_startEncode2() start'; chk "no size in the log -> nothing saved" '^0$' "$(ls $R/mnt/logo | grep -c cp_size)"
+setup; save "${line/1920/99999}"; chk "absurd size in the log -> nothing saved" '^0$' "$(ls $R/mnt/logo | grep -c cp_size)"
+# invisible font: SDL_ttf must draw it (vendor program: "Text has zero width") and nothing may be visible
+chk "CarPlay font: drawable and invisible" '^ok$' "$(python3 - "$HERE" "$W" 2>&1 <<'PY' | tail -1
+import sys, glob
+sys.path.insert(0, sys.argv[1] + "/tools")
+import build_patched_ota as b, pygame.font as f, pygame
+src = open(sorted(glob.glob("/usr/share/fonts/**/DejaVuSans.ttf", recursive=True))[0], "rb").read()
+open(sys.argv[2] + "/f.ttf", "wb").write(b.blank_ttf(src, keep_widths=True))
+f.init()
+for size in (12, 20, 30, 48):
+    for text in ("LeanLink-F02F", "1"):
+        s = f.Font(sys.argv[2] + "/f.ttf", size).render(text, True, (255, 255, 255))
+        assert s.get_width() > 0 and pygame.mask.from_surface(s, 0).count() == 0
+print("ok")
+PY
+)"
 echo; [ $FAILS = 0 ] && echo "ALL PASSED" || { echo "$FAILS FAILED"; exit 1; }

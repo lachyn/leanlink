@@ -663,15 +663,31 @@ function llFlash() {
 
 /* Problem report: stays on this device / goes to the LeanLink issue tracker, never to the vendor cloud. */
 function llRedact(t) {
-	return t.replace(/\b([0-9a-f]{2}[:-]){5}[0-9a-f]{2}\b/gi, function (m) { return m.slice(0, 9) + "xx:xx:xx"; })
+	// btapp's serial messages carry phone names, addresses, songs and numbers: keep only the command codes. In these
+	// lines the log has the characters \r\n, not a line break, so \b does not match before the next command.
+	return t.replace(/(serial tx \w+ [^\n"]*")([^\n]*)/g, function (m, head, data) {
+			return head + data.replace(/"[^"]*$/, "").split("\\r\\n").map(function (c) { return /^([A-Z]{2}\d{0,2})?$/.test(c) ? c : c.slice(0, 2) + "<redacted>"; }).join("\\r\\n") + '"';
+		})
+		.replace(/(SERIAL CMD\[\w*\]: )((?:AT)?#?[A-Z]{2})([^\n]*)/g, function (m, head, cmd, arg) { return head + cmd + (/^\d{0,2}\s*$/.test(arg) ? arg : "<redacted>"); })
+		.replace(/(\+(?:CLIP|CLCC|CCWA|CNUM|COPS|CPBR|BINP)[:=]|\bATD)[^\\\n]*/g, "$1<redacted>")  /* phone numbers, operator */
+		.replace(/(, number )[^\n]*/g, "$1<redacted>")
+		/* memory dumps: an address split over two lines is still an address */
+		.replace(/( \+[0-9a-f]{4}: |aic: TX\[\d+\] )[^\n]*/g, "$1<redacted>")
+		.replace(/(\[rcpp\] *: Info: )[^\n]*\|(?=\s*(?:\n|$))/g, "$1<redacted>")
+		.replace(/(GOC IND MI emit scope=\w+ |AVRCP GET_ELEMENT attr [^\n]*?value=)[^\n]*/g, "$1<redacted>")  /* songs */
+		.replace(/((?:device|local) name: |pairing name stored [^\n]*?-> )[^\n]*/g, "$1<redacted>")
+		.replace(/\b([0-9a-f]{2}[:-]){5}[0-9a-f]{2}\b/gi, function (m) { return m.slice(0, 9) + "xx:xx:xx"; })
 		.replace(/("sn":\s*")([0-9a-f]{8})[0-9a-f]+/gi, "$1$2xxxxxxxxxxxxxxxxxxxxxxxx")
-		.replace(/\b(MX\d|SS|SV|JH|DB|mac=)([0-9A-F]{6})[0-9A-F]{6}/gi, "$1$2XXXXXX")   /* MACs without separators */
+		.replace(/(\\[rn]|\b)(MX\d|MZ\d|SS|SV|JH|DB|mac=)([0-9A-F]{6})[0-9A-F]{6}/gi, "$1$2$3XXXXXX")   /* MACs without separators */
+		.replace(/(Device-?ID\W{1,6})(?:0x)?[0-9a-f]{10,}/gi, "$1<redacted>")               /* also a MAC as a decimal number */
+		.replace(/([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{6})[0-9a-f]{6}/gi, "$1XXXXXX")
 		.replace(/\b([0-9A-F]{6})[0-9A-F]{6}\b/gi, "$1XXXXXX")
-		.replace(/\b([0-9a-f]{8})[0-9a-f]{24}\b/gi, "$1xxxxxxxxxxxxxxxxxxxxxxxx")        /* chip serial (SID) */
+		.replace(/\b([0-9a-f]{8})[0-9a-f]{24,}\b/gi, "$1xxxxxxxxxxxxxxxxxxxxxxxx")       /* chip and CarPlay serial */
 		.replace(/(adapter_event\(\) )[^(\n]*/g, "$1<redacted> ")
-		.replace(/(xx:xx:xx\)?\s*)\([^)\n]*\)/gi, "$1(<redacted>)")
-		.replace(/(name=)[^\n,]*/g, "$1<redacted>")                                       /* paired phone names */
-		.replace(/(\b(?:MX\d|SA)[0-9A-FX]{0,12})[^\n"\\]*/g, "$1<redacted>");
+		.replace(/(xx:xx:xx\)?[ \t]*)\([^\n]*\)/gi, "$1(<redacted>)")
+		.replace(/(name=)[^\n]*?(?=,\s*\w+=|\n|$)/g, "$1<redacted>")                                       /* paired phone names */
+		.replace(/((?:\\[rn]|\b)MX\d[0-9A-FX]{0,12})[^\n"\\]*/g, "$1<redacted>")
+		.replace(/((?:\\[rn]|\b)SA)[^\n"\\]*/g, "$1<redacted>");
 }
 
 function llDecodeLog(buf) {

@@ -198,13 +198,21 @@ the screen. LeanLink cannot see that from the adapter, and it differs from car t
 |---|---|---|---|
 | Volvo XC60 2023 (Google built-in), CarPlay window about 768×720 | CarPlay | Off | Uses **800x480**, stretched to the whole window (a round logo comes out about 1.5× taller than wide) |
 | same | CarPlay | On | Uses **800x480** at 1:1 from the **top-left corner**, cropped on the right at 768 px, black below it; a picture centred in 800x480 ends up 16 px right of and 120 px above the middle of the window |
-| Peugeot e-208 2021 (Mini Pico) | CarPlay | On (after upload) | Uses **1024x480** at 1:1 from the **top-left corner** of a larger window, the rest stays empty. Read from a photo: the window is roughly 1920x720, so no placement inside the 1024x480 picture can centre it |
+| Peugeot e-208 2021 (Mini Pico) | CarPlay | On (after upload) | Uses **1024x480** at 1:1 from the **top-left corner** of a larger window, the rest stays empty. The car reports a 1920x720 window (from a problem report), so no placement inside the 1024x480 picture can centre it |
 | VW Amarok | Android Auto | On (after upload) | Uses **800x480** on the whole screen, not cropped and not stretched (checked with the calibration chart). A 1024x480 picture had bars above and below, because the settings page added them when fitting it into 800x480: use *Fill the screen* or a picture made in 800x480 |
 
 Thanks to [issue #3](https://github.com/lachyn/leanlink/issues/3) for the Volvo measurements and the Peugeot photos. In the Volvo case the
 logo sits in the middle of the window when it is centred at (384, 360) of the 800x480 picture. The settings page
 does not do that yet: it always centres the picture in each of the three sizes. *Fill the screen* does not help there either. Other Volvos and Polestars with Google
 built-in probably behave the same, but only the XC60 has been checked.
+
+**CarPlay since 26122230-LL (not yet confirmed in a car).** The table above describes earlier versions. The invisible font of the
+clean start screen now keeps the vendor's text widths, because with zero widths the vendor program reported *Text has zero
+width* and probably skipped stretching the picture. About 15 seconds after CarPlay connects, the adapter saves the car's
+screen size in `/mnt/logo/ll_cp_size`. At the next start it prepares the picture for that size: cropped around the centre and
+squeezed, so that it has the right proportions once it is stretched to the screen. This also applies to *Show the whole
+picture* and to the calibration chart. In another car the first start still uses the size of the previous one. *Restore default* forgets the
+size. Android Auto does not use it.
 
 **Calibration chart.** To see what your car does, open *Start screen image*, press *Calibration chart*, then *Upload*,
 and restart the adapter. The chart replaces your picture (upload your own again afterwards; uploading switches
@@ -305,8 +313,8 @@ Vendor online updates are disabled because they would replace LeanLink with the 
 ## Problem report
 
 Fill in the car make, model, year and a description, then *Save problem report*. The adapter's status and system
-log are saved as a text file on your device, with the serial number, MAC addresses and paired phone names
-masked. The page then offers a pre-filled GitHub issue to which you attach the file. Nothing is sent to the
+log are saved as a text file on your device, with serial numbers, MAC addresses, paired phone names, phone
+numbers and song titles masked (up to 26122229-LL some of these were left in). Have a look at the file before you post it. The page then offers a pre-filled GitHub issue to which you attach the file. Nothing is sent to the
 vendor or anywhere else automatically.
 
 The system log can also be downloaded by hand from `http://192.168.1.101/cgi-bin/index.cgi?id=logcat` and
