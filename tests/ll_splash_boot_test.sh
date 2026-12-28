@@ -96,6 +96,7 @@ setup; touch $R/tmp/ll_size_reset; save "$line"; chk "size stays forgotten after
 setup; save 'I lyx264  : ly_startEncode2() start'; chk "no size in the log -> nothing saved" '^0$' "$(ls $R/mnt/logo | grep -c cp_size)"
 setup; save "${line/1920/99999}"; chk "absurd size in the log -> nothing saved" '^0$' "$(ls $R/mnt/logo | grep -c cp_size)"
 # invisible font: SDL_ttf must draw it (vendor program: "Text has zero width") and nothing may be visible
+chk "CP: clean start screen hides both arrow files" '^2$' "$(grep -c 'll_blank/back_48.png /tmp/app/logo/\(48X48.png\)\{0,1\}$' "$W/lyLink.sh")"
 chk "CarPlay font: drawable and invisible" '^ok$' "$(python3 - "$HERE" "$W" 2>&1 <<'PY' | tail -1
 import sys, glob
 sys.path.insert(0, sys.argv[1] + "/tools")

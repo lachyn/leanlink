@@ -82,7 +82,7 @@ PROFILES: dict[str, ModelProfile] = {
         crypto_flag="-k4",
         testcp_flag="-c=1",
         led_cfg="7-5",
-        patched_appver="26122230.6071.2.LL",
+        patched_appver="26122231.6071.2.LL",
         stock_relpath="stock/update_26101215.6071.2.img",
         out_relpath="build/update_aa_fixed.img",
         # No newer stable firmware for ly6071 yet; take only the renewed Android Auto certificate (valid until
@@ -96,7 +96,7 @@ PROFILES: dict[str, ModelProfile] = {
         crypto_flag="-k55",
         testcp_flag="-c=4",
         led_cfg="107-5",
-        patched_appver="26122230.5140.2.LL",
+        patched_appver="26122231.5140.2.LL",
         stock_relpath="stock/update_26120715.5140.2.img",
         out_relpath="build/update_5140_aa_fixed.img",
     ),
@@ -328,6 +328,7 @@ else
 \t\t# picture then stayed in the top left corner instead of filling the screen (issue #3).
 \t\tcp -f $WORKDIR/ll_blank/my_cp.ttf /tmp/app/my.ttf.ll && mv -f /tmp/app/my.ttf.ll /tmp/app/my.ttf
 \t\tcp -f $WORKDIR/ll_blank/bticon.png $WORKDIR/ll_blank/back_48.png /tmp/app/logo/
+\t\tcp -f $WORKDIR/ll_blank/back_48.png /tmp/app/logo/48X48.png
 \tfi
 \t# Custom start screen picture (one file serves both the Android Auto and the CarPlay screen). The vendor program
 \t# stretches it to the car's CarPlay screen; with the screen size of the last connection it is prepared so that it

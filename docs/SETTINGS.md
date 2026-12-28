@@ -206,9 +206,9 @@ logo sits in the middle of the window when it is centred at (384, 360) of the 80
 does not do that yet: it always centres the picture in each of the three sizes. *Fill the screen* does not help there either. Other Volvos and Polestars with Google
 built-in probably behave the same, but only the XC60 has been checked.
 
-**CarPlay since 26122230-LL (not yet confirmed in a car).** The table above describes earlier versions. The invisible font of the
+**CarPlay since 26122231-LL (not yet confirmed in a car).** The table above describes earlier versions. The invisible font of the
 clean start screen now keeps the vendor's text widths, because with zero widths the vendor program reported *Text has zero
-width* and probably skipped stretching the picture. About 15 seconds after CarPlay connects, the adapter saves the car's
+width* and skipped stretching the picture. About 15 seconds after CarPlay connects, the adapter saves the car's
 screen size in `/mnt/logo/ll_cp_size`. At the next start it prepares the picture for that size: cropped around the centre and
 squeezed, so that it has the right proportions once it is stretched to the screen. This also applies to *Show the whole
 picture* and to the calibration chart. In another car the first start still uses the size of the previous one. *Restore default* forgets the
