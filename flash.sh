@@ -78,7 +78,11 @@ if [ "$FORCE" = 0 ]; then
     esac
     [ "$imgmodel" = "$MODEL" ] || die "image '$base' is for ly$imgmodel but the box is ly$MODEL - refusing"
 fi
-[ "$UPDATE" = 0 ] || die "updater is busy (update=$UPDATE); power-cycle the box and retry"
+# After an interrupted update the box starts its rescue system (firmware 00000000, Wi-Fi CAR2-xxxx) and reports state 4
+# (the last update failed) until a new image is written; a restart does not clear it.
+RESCUE=0
+case "$APPVER/$UPDATE" in 00000000.*/4) RESCUE=1; log "The box is in its rescue system after an interrupted update - writing a new image." ;; esac
+[ "$UPDATE" = 0 ] || [ "$RESCUE" = 1 ] || die "updater is busy (update=$UPDATE); power-cycle the box and retry"
 
 # 3. Upload
 log "Uploading $IMG ..."
@@ -96,6 +100,7 @@ while :; do
     st=$(host_json "$IP" | json_field update)
     log "  updater state: ${st:-?} (${i}s)"
     [ "$st" = 3 ] && break
+    [ "$st" = 4 ] && [ "$RESCUE" = 1 ] && [ $i -le 15 ] && continue   # still the old state, the write has not started yet
     case "$st" in 4|5|6|7|8|9) die "update failed with state $st" ;; esac
     [ $i -ge 600 ] && die "timeout waiting for update to finish"
 done

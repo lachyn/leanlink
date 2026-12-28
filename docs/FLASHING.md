@@ -169,7 +169,8 @@ Download the stock image of your model from the vendor (links in
 - **A phone does not pair or reconnect:** *Restore factory settings* → *Forget phones*, then pair again.
 - **Adapter does not start (no Wi-Fi, nothing in the car):** an update writes only the kernel and the
   application; the bootloader and the recovery system stay intact, so an interrupted write can be repeated.
-  Power it from a PC, wait two minutes and upload again once its Wi-Fi appears. If it never appears, open an
+  Power it from a PC, wait two minutes and upload again once its Wi-Fi appears
+  (`CAR2-xxxx` in the rescue system). If it never appears, open an
   issue and describe what you see; the last resort (Allwinner USB recovery with the vendor's full flash image)
   needs tools that are not part of LeanLink.
 
