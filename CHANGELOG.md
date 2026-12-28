@@ -3,15 +3,14 @@
 Release images and checksums: <https://github.com/lachyn/leanlink/releases>. Versions are the build number the
 adapter shows (*Build Number* `<version>.<project>.2.LL`).
 
-## 26122231-LL (pre-release, waiting for a check in a car)
+## 26122231-LL
 
-Replaces the withdrawn test version 26122230-LL, which showed the back arrow on the clean CarPlay start screen.
-
-- **CarPlay: your own start screen picture should fill the car's screen.** With the clean start screen on, the picture stayed
+- **CarPlay: your own start screen picture fills the car's screen.** With the clean start screen on, the picture stayed
   in the top left corner on screens larger than the picture ([issue #3](https://github.com/lachyn/leanlink/issues/3)). The
   adapter now also remembers the size of the car's CarPlay screen, and from the next start on prepares the picture so
-  that it covers the whole screen, centred and with the right proportions; edges that do not fit are cropped. Checked by
-  drawing a 1920x720 start screen on a Mini Pico, not yet confirmed in a car. Android Auto is unchanged.
+  that it covers the whole screen, centred and with the right proportions; edges that do not fit are cropped. Confirmed
+  in a Peugeot e-208 (1920x720) with a Mini Pico. Android Auto is unchanged.
+- **CarPlay: the back arrow is hidden too** when the clean start screen is on.
 - **Problem report: private data is now really masked.** In reports from earlier versions the phone's Bluetooth name and
   address, the song that was playing and one of the adapter's serial numbers could stay readable. Phone numbers from calls
   are masked too. Please do not post reports made with an older version
