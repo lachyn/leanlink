@@ -3,6 +3,13 @@
 Release images and checksums: <https://github.com/lachyn/leanlink/releases>. Versions are the build number the
 adapter shows (*Build Number* `<version>.<project>.2.LL`).
 
+## Unreleased
+
+- **`flash_windows.bat` checks the restart.** It sent the restart request once and printed DONE even when the adapter had
+  not restarted ([issue #5](https://github.com/lachyn/leanlink/issues/5)). It now waits until the adapter is back and
+  repeats the request if needed. Not tested on Windows yet.
+- **README: XARI CP10** (`ly6071`) works, reported by a user.
+
 ## 26122231-LL
 
 - **CarPlay: your own start screen picture fills the car's screen.** With the clean start screen on, the picture stayed

@@ -96,11 +96,39 @@ exit /b 1
 
 :written
 echo [4/5] Write complete! Setting 5 GHz ^(channel 36^) and restarting...
-curl.exe -s --max-time 4 "http://%BOX_IP%/cgi-bin/index.cgi?id=set&wifi=36" >nul 2>nul
-curl.exe -s --max-time 4 "http://%BOX_IP%/cgi-bin/index.cgi?id=set&conn=aoa" >nul 2>nul
-timeout /t 8 /nobreak >nul
+curl.exe -s --max-time 5 "http://%BOX_IP%/cgi-bin/index.cgi?id=set&wifi=36" >nul 2>nul
+echo       Waiting for the box to restart into the new firmware...
+rem LeanLink restarts by itself after the write. The stock firmware stays at update=3 (LED solid white) until
+rem restarted, and wifi=36 restarts it only when the channel changes. So wait until the box answers with
+rem update=0, and while it still reports 3, send a restart request (conn=aoa) about every 25 s.
+set "TRIES=0"
+set "WAIT3=0"
+
+:wait_restart
+timeout /t 3 /nobreak >nul
+set /a TRIES+=1
+curl.exe -s --max-time 3 "http://%BOX_IP%/cgi-bin/index.cgi?id=host" > "%TEMP%\car2_poll.json" 2>nul
+findstr /C:"\"update\": 0" "%TEMP%\car2_poll.json" >nul 2>nul
+if not errorlevel 1 goto :restarted
+findstr /C:"\"update\": 3" "%TEMP%\car2_poll.json" >nul 2>nul
+if not errorlevel 1 set /a WAIT3+=1
+if %WAIT3% GEQ 8 (
+    echo       The box did not restart by itself - sending a restart request...
+    curl.exe -s --max-time 5 "http://%BOX_IP%/cgi-bin/index.cgi?id=set&conn=aoa" >nul 2>nul
+    set "WAIT3=0"
+)
+if %TRIES% EQU 10 echo       If this computer lost the box Wi-Fi, join it again ^(LeanLink-xxxx or CAR2-xxxx^).
+if %TRIES% LSS 60 goto :wait_restart
+echo.
+echo [ERROR] The update is written, but the restart could not be confirmed.
+echo         Unplug the box and plug it back in, then join its Wi-Fi and check
+echo         Build Number on http://192.168.1.101/ - it should end with .LL
+pause
+exit /b 1
+
+:restarted
 echo.
 echo ====================================================================
-echo [5/5] DONE! The box (%MODEL%) restarts into the new firmware ^(about 30 s^).
+echo [5/5] DONE! The box (%MODEL%) has restarted into the new firmware.
 echo ====================================================================
 pause

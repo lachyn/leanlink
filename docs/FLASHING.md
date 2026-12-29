@@ -83,7 +83,8 @@ Steps 1–9 above. Works on Android, iPhone, Windows, macOS and Linux.
 
 ### Windows script
 
-`flash_windows.bat` uploads, waits for the write, sets 5 GHz channel 36 and restarts the adapter.
+`flash_windows.bat` uploads, waits for the write, sets 5 GHz channel 36, restarts the adapter and waits
+until it is back.
 It needs `curl.exe`, which is built into Windows 10 1803 and later.
 
 1. Put `flash_windows.bat` and the image into one folder.

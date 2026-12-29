@@ -71,6 +71,9 @@ Ottocast Mini Cube 3.0 `CP88-TC` (USB-C, [Alza](https://www.alza.cz/ottocast-min
 `MOTO98792`) is `ly5140` too: a user runs LeanLink on it with CarPlay
 ([issue #3](https://github.com/lachyn/leanlink/issues/3)); we have not tested it ourselves.
 
+XARI CP10 (the box also says Ottocast and "Mini Pebble CP10", sold in Poland) is `ly6071`: a user runs LeanLink on it
+with wireless Android Auto ([issue #5](https://github.com/lachyn/leanlink/issues/5)); we have not tested it ourselves.
+
 Related model, **not tested** (same vendor platform, project ID not verified; check *Build Number* as described
 below before installing anything): Ottocast Mini Nova `CA530-T`
 ([Alza](https://www.alza.cz/ottocast-mini-nova-d13681351.htm), `MOTO987933`). If yours reports
