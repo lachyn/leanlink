@@ -3,8 +3,23 @@
 Release images and checksums: <https://github.com/lachyn/leanlink/releases>. Versions are the build number the
 adapter shows (*Build Number* `<version>.<project>.2.LL`).
 
-## Unreleased
+## 26122232-LL
 
+> [!WARNING]
+> **This version changes the default behaviour.** In Android Auto mode the phone now connects right after power-on (*Fast
+> start*). Versions 26122221 to 26122231 always waited for the car. If Android Auto starts dropping after the update, set
+> *Phone connection* to *Wait for the car* on the settings page and restart the adapter: that is how it worked until now.
+
+- **Android Auto connects quickly again.** Since 26122221 the adapter waited for the car before it switched Bluetooth on,
+  which made every start about 20 s slower. The phone now connects right after power-on, as before. The new setting
+  **Phone connection** brings the waiting back (*Wait for the car*): use it if the phone connects while the car is off or
+  Android Auto keeps disconnecting after the car starts.
+- **Fewer dropped first connections after an update (*Wait for the car*).** Every update deleted the stored picture format, so
+  the adapter restarted once in the middle of the first connection. It now keeps a copy. The copy does not exist yet
+  when you install this version, so it helps from the next update on.
+- **Settings page: a setting that could not be saved is reported as failed**, not as changed.
+- **Problem report: more identifiers are masked.** The Wi-Fi addresses of the adapter and the phone in some kernel lines and a
+  chip identifier stayed readable ([issue #5](https://github.com/lachyn/leanlink/issues/5)).
 - **`flash_windows.bat` checks the restart.** It sent the restart request once and printed DONE even when the adapter had
   not restarted ([issue #5](https://github.com/lachyn/leanlink/issues/5)). It now waits until the adapter is back and
   repeats the request if needed. Not tested on Windows yet.
