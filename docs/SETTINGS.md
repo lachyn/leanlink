@@ -90,8 +90,12 @@ Waits before the adapter starts Bluetooth, Wi-Fi and its USB connection to the c
 | 30 s | Starts 30 s after power-on. |
 
 **Change it when** the car's head unit boots slowly and does not notice the adapter after you start the engine.
-Confidence: **high** for Android Auto (the delay is in the Android Auto service); **medium** for CarPlay (very
-likely the same, not visible in the code).
+
+**CarPlay:** the times above apply to Android Auto. In CarPlay mode the delay is different: with *30 s* the adapter's
+log shows a wait of 20 s, and Bluetooth and Wi-Fi start right away. How long *15 s* waits in CarPlay is not known yet.
+
+Confidence: **high** for Android Auto (the delay is in the Android Auto service); for CarPlay taken from one log
+([issue #7](https://github.com/lachyn/leanlink/issues/7)).
 
 ## CarPlay video mode
 
