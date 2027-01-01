@@ -105,19 +105,21 @@ All steps, scripts for Windows, macOS and Linux, and how to go back to stock:
 
 In Android Auto mode you choose on the settings page (*Phone connection*) when the phone connects:
 
-| | Fast start (default) | Wait for the car |
+| | Wait for the car (default) | Fast start |
 |---|---|---|
-| The phone connects | as soon as the adapter has power | after the car asks for Android Auto |
-| The car sees the adapter after | about 10 s | about 30 s |
-| Choose it when | everything works | the phone connects to a car that is off, or Android Auto keeps disconnecting after the car starts |
+| The phone connects | after the car asks for Android Auto | as soon as the adapter has power |
+| The car sees the adapter after | about 30 s | about 10 s |
+| Good for | every car | cars that are ready quickly and switch the USB port off with the ignition |
 
-**Why there are two.** Some cars keep the USB port powered when they are off, or are ready later than the phone. The phone
-then connects, gets no answer, disconnects after 10 s and the adapter's Android Auto program crashes. *Wait for the car*
-prevents that, but every start takes about 20 s longer: without a phone the vendor's program shows the adapter to the car
-only after 25 s. Meanwhile the car shows its own screen and then the start screen picture.
+**Why waiting is the default.** Some cars keep the USB port powered when they are off, or are ready later than the phone. The
+phone then connects, gets no answer, disconnects after 10 s and the adapter's Android Auto program crashes. *Wait for the
+car* prevents that, but every start takes about 20 s longer.
 
-**Updating from 26122221 to 26122231?** Those versions always waited. After the update *Fast start* is on. If your car had
-the problem above, set *Wait for the car* again and restart the adapter. CarPlay is not affected.
+**Known weak spot of *Fast start*.** Without a phone, the vendor's program shows the adapter to the car by itself after 25 s. A
+phone that arrives just then can lose the connection, and the start screen picture stays on. Unplug the adapter and plug it
+in again.
+
+CarPlay is not affected by this setting.
 
 ## Česky
 
@@ -155,19 +157,20 @@ heslo `88888888`), otevřete <http://192.168.1.101/> a podívejte se na *Build N
 
 V režimu Android Auto si na stránce nastavení (*Připojení telefonu*) vyberete, kdy se telefon připojí:
 
-| | Rychlý start (výchozí) | Čekat na auto |
+| | Čekat na auto (výchozí) | Rychlý start |
 |---|---|---|
-| Telefon se připojí | hned, jak má adaptér napájení | až si auto řekne o Android Auto |
-| Auto uvidí adaptér asi za | 10 s | 30 s |
-| Kdy zvolit | když vše funguje | když se telefon připojuje k vypnutému autu nebo se Android Auto po nastartování opakovaně odpojuje |
+| Telefon se připojí | až si auto řekne o Android Auto | hned, jak má adaptér napájení |
+| Auto uvidí adaptér asi za | 30 s | 10 s |
+| Pro koho | pro všechna auta | pro auta, která jsou rychle připravená a USB vypínají se zapalováním |
 
-**Proč jsou dvě možnosti.** Některá auta nechávají USB pod napětím i po vypnutí nebo jsou připravená později než telefon.
+**Proč je výchozí čekání.** Některá auta nechávají USB pod napětím i po vypnutí nebo jsou připravená později než telefon.
 Telefon se pak připojí, auto neodpoví, po 10 s se telefon odpojí a program Android Auto v adaptéru spadne. *Čekat na auto*
-tomu zabrání, ale každý start trvá asi o 20 s déle: bez telefonu ukáže program výrobce adaptér autu až po 25 s. Auto mezitím
-ukazuje vlastní obrazovku a potom úvodní obrázek.
+tomu zabrání, ale každý start trvá asi o 20 s déle.
 
-**Aktualizujete z verze 26122221 až 26122231?** Ty čekaly na auto vždy. Po aktualizaci je zapnutý *Rychlý start*. Pokud vaše
-auto mělo popsaný problém, nastavte znovu *Čekat na auto* a adaptér restartujte. CarPlay se to netýká.
+**Známá slabina *Rychlého startu*.** Když telefon nepřijde, program výrobce po 25 s ukáže adaptér autu sám. Telefon, který
+přijde zrovna v tu chvíli, může o spojení přijít a na obrazovce zůstane úvodní obrázek. Adaptér vytáhněte a znovu zapojte.
+
+CarPlay se tohle nastavení netýká.
 
 ### Další návody
 

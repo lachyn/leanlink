@@ -227,7 +227,7 @@ function llSettings(j) {
 	llClean();
 	llSplash();
 	llCplog();
-	llBtWait();
+	llBtFast();
 	/* Vendor reset (index.cgi): rst=1 forgets pairings and the start mode, rst=2 wipes /mnt/UDISK (also the
 	   settings). The vendor picker offered only rst=1 and read its label from txt19, which llHelp removes. */
 	llHelp("div_rst", "Restore factory settings", "Forget the paired phones only, or reset everything including the settings above. LeanLink stays installed.");
@@ -242,7 +242,7 @@ function llSettings(j) {
 				"Restore factory settings", false,
 				/* Both delete the copy of videoInfo (it holds the last phone's Bluetooth address); Everything also removes
 				   the custom start screen picture (before the vendor wipe) */
-				function (v) { return v == 2 ? llCgiRetry("img=reset").then(function () { return llCgiRetry("clean=0"); }).then(function () { return llCgiRetry("cplog=0"); }).then(function () { return llCgiRetry("btwait=0"); }).then(function () { return llCgiRetry("vinfo=reset"); }) : llCgiRetry("vinfo=reset").catch(function () { return null; }); });
+				function (v) { return v == 2 ? llCgiRetry("img=reset").then(function () { return llCgiRetry("clean=0"); }).then(function () { return llCgiRetry("cplog=0"); }).then(function () { return llCgiRetry("btfast=0"); }).then(function () { return llCgiRetry("vinfo=reset"); }) : llCgiRetry("vinfo=reset").catch(function () { return null; }); });
 		};
 	}
 
@@ -450,21 +450,21 @@ function llCplog() {
 }
 
 /* When the phone connects in Android Auto mode: flag file read by the start script (Bluetooth at power-on or after the car's request). */
-function llBtWait() {
-	llHelp("div_btwait", "Phone connection", "Android Auto only. Fast start: the phone connects as soon as the adapter has power. Wait for the car: the phone connects only after the car starts Android Auto, about 30 s later.");
-	var r = document.getElementById("div_btwait");
+function llBtFast() {
+	llHelp("div_btfast", "Phone connection", "Android Auto only. Fast start: the phone connects as soon as the adapter has power. Wait for the car: the phone connects only after the car starts Android Auto, about 30 s later.");
+	var r = document.getElementById("div_btfast");
 	if (!r) return;
-	var name = function (v) { return T(v == 1 ? "Wait for the car" : "Fast start"); };
+	var name = function (v) { return T(v == 1 ? "Fast start" : "Wait for the car"); };
 	fetch("/cgi-bin/ll.cgi", { cache: "no-store" }).then(function (x) { return x.json(); })
-		.then(function (j) { llSet("ll_btwait", name(j.btwait)); }).catch(function () { llSet("ll_btwait", "?"); });
+		.then(function (j) { llSet("ll_btfast", name(j.btfast)); }).catch(function () { llSet("ll_btfast", "?"); });
 	r.setAttribute("href", "javascript:;");
 	r.onclick = function (e) {
 		e.preventDefault();
-		llMenu("ll_btwait", [{ label: T("Fast start"), value: 0 }, { label: T("Wait for the car"), value: 1 }], function (v) {
-			llAsk(T("Phone connection") + ": " + name(v), T(v ? "BTWAIT_ON" : "BTWAIT_OFF"), function () {
-				llCgiRetry("btwait=" + v)
-					.then(function (j) { llSet("ll_btwait", name(j.btwait) + " \u00b7 " + T("after restart")); llRestartBar(j); })
-					.catch(function () { llSet("ll_btwait", T("failed ({0})", ["?"])); });
+		llMenu("ll_btfast", [{ label: T("Wait for the car"), value: 0 }, { label: T("Fast start"), value: 1 }], function (v) {
+			llAsk(T("Phone connection") + ": " + name(v), T(v ? "BTFAST_ON" : "BTFAST_OFF"), function () {
+				llCgiRetry("btfast=" + v)
+					.then(function (j) { llSet("ll_btfast", name(j.btfast) + " \u00b7 " + T("after restart")); llRestartBar(j); })
+					.catch(function () { llSet("ll_btfast", T("failed ({0})", ["?"])); });
 			});
 		});
 	};

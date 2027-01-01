@@ -150,10 +150,6 @@ Same as steps 1–7: download the new image, connect to `LeanLink-xxxx`, *Firmwa
 *Upload and install*. The page links to the newest release and checks the file before sending it (complete,
 checksum correct, right model). Settings and pairings stay; no factory reset needed.
 
-**Updating from 26122221 to 26122231:** those versions always waited for the car before the phone could connect. Newer ones
-use *Fast start*. If Android Auto starts dropping after the update, set *Phone connection* to *Wait for the car* on the
-settings page and restart the adapter.
-
 ## Going back to stock
 
 Download the stock image of your model from the vendor (links in

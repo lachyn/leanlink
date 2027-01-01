@@ -46,7 +46,7 @@ Some options appear only on some models (the page hides what your model does not
 | CarPlay video mode | Standard, Compatibility | The CarPlay picture is black, frozen or distorted |
 | CarPlay audio after calls | Standard, Re-sync after calls | CarPlay music stays silent after a phone call |
 | CarPlay GPS source | Car GPS, Phone GPS only | The position in CarPlay maps jumps |
-| Phone connection | Fast start (default), Wait for the car | The phone connects while the car is off, or Android Auto keeps disconnecting after the car starts |
+| Phone connection | Wait for the car (default), Fast start | You want Android Auto sooner and your car is ready quickly |
 | Clean start screen | Off (default), On | You use a custom background and do not want the adapter's name, version and icons on the car screen |
 | Start screen image | Default, Custom | You want your own picture (e.g. a car logo) on the car screen while the adapter waits for the phone |
 | CarPlay diagnostics | Off (default), On | You were asked for the CarPlay screen size of your car |
@@ -144,18 +144,21 @@ When the phone connects to the adapter in Android Auto mode.
 
 | Value | What it does |
 |---|---|
-| **Fast start** (default) | Bluetooth starts at power-on, so the phone connects while the car is still starting. |
-| Wait for the car | Bluetooth starts only after the car asks for Android Auto. The phone connects about 30 s later. |
+| **Wait for the car** (default) | Bluetooth starts only after the car asks for Android Auto. |
+| Fast start | Bluetooth starts at power-on, so the phone connects while the car is still starting, about 20 s sooner. |
 
-**Change it when** the phone connects to the adapter while the car is off (for example when the USB port keeps its power),
-or when Android Auto keeps disconnecting after the car starts: some cars are ready later than the phone.
+**Change it when** you want Android Auto sooner and your car is ready quickly. Go back to *Wait for the car* when the phone
+connects to the adapter while the car is off, or when Android Auto keeps disconnecting after the car starts.
+
+With *Fast start*, a phone that arrives about 25 s after the adapter got power can lose the connection: the vendor's program
+sets up USB by itself at that moment. The start screen picture stays on; unplug the adapter and plug it in again.
 
 With *Wait for the car* the very first connection can drop once after a few seconds: the adapter does not know the picture
 format yet, stores it, restarts and connects again by itself. The same can happen when you change the phone or the car.
 
 Only affects Android Auto. Versions 26122221 to 26122231 always waited for the car. The page creates or deletes
-`/mnt/logo/ll_bt_wait` through `/cgi-bin/ll.cgi?btwait=1` / `btwait=0`. The setting survives updates; *Restore factory
-settings: Everything* returns it to *Fast start*.
+`/mnt/logo/ll_bt_fast` through `/cgi-bin/ll.cgi?btfast=1` / `btfast=0`. The setting survives updates; *Restore factory
+settings: Everything* returns it to *Wait for the car*.
 
 ## Clean start screen
 

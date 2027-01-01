@@ -309,9 +309,10 @@ if [ -f /mnt/UDISK/ly_linktype_aa ]; then
 \tfi
 \tln -sf $WORKDIR/raa.crt /tmp/app/raa.crt
 \t$WORKDIR/lyUpdate.sh $WORKDIR &
-\t# Phone connection: by default lyLoadModule.sh starts btapp at power-on. With "Wait for the car" on the settings page
-\t# (/mnt/logo/ll_bt_wait) it does not, and the loop below starts btapp when the car asks for Android Auto.
-\t[ -f /mnt/logo/ll_bt_wait ] && touch /tmp/ll_bt_gate
+\t# Phone connection: by default lyLoadModule.sh does not start btapp, the loop below does when the car asks for Android
+\t# Auto. With "Fast start" on the settings page (/mnt/logo/ll_bt_fast) btapp starts at power-on. Weak spot of the fast
+\t# start: raaservice offers USB by itself 25 s after its start; a phone that joins right then loses the car.
+\t[ -f /mnt/logo/ll_bt_fast ] || touch /tmp/ll_bt_gate
 \tcp $WORKDIR/lyLoadModule.sh /tmp/
 \t/tmp/lyLoadModule.sh $LY_BOOT_MODE &
 
@@ -324,7 +325,7 @@ if [ -f /mnt/UDISK/ly_linktype_aa ]; then
 \t# vendor logic is enough: raaservice switches Bluetooth off when the phone's session starts and on again only
 \t# at the next AOAP, so a car in after-run does not pull the phone back. btapp is never stopped here (stopping
 \t# it after a projection restarted the adapter on the bench). The price: without a phone raaservice shows the adapter to
-\t# the car only 25 s after its start, so the phone joins about 30 s later than with Bluetooth on from power-on.
+\t# the car only 25 s after its start, so the phone joins about 20 s later than with Bluetooth on from power-on.
 \t# Watchdog: a raaservice that crashed while the gadget was unbound may leave it unbound; re-bind after
 \t# ~10 s, but only when a USB function is linked (without one the write only fails).
 \t(
@@ -530,7 +531,7 @@ fi
 # Fix Bug B: raaservice (src/wpa.c) reads & rewrites /tmp/udhcpd.conf directly
 cp -rf /tmp/udhcpd_ap.conf /tmp/udhcpd.conf
 
-# Android Auto mode: btapp is started by the gate in lyLink.sh (/tmp/ll_bt_gate) when "Wait for the car" is on.
+# Android Auto mode: btapp is started by the gate in lyLink.sh (/tmp/ll_bt_gate) unless "Fast start" is on.
 if [ ! -f /tmp/blink ] && [ ! -f /tmp/ll_bt_gate ]; then
 \tblink.sh ${LY_BOOT_MODE} ${LY_DEBUG_MODE} &
 \ttouch /tmp/blink
@@ -594,13 +595,13 @@ LL_CGI = b"""#!/bin/sh
 # never in /mnt/UDISK (512 KB, holds the pairing and settings). /mnt/logo/raa.crt (Android Auto certificate) is never
 # touched: reset removes only /mnt/logo/ll_splash. The flag and the lock stay in /mnt/UDISK (tiny).
 # Every successful mutating request also touches /tmp/ll_restart_needed (tmpfs, gone after a reboot): the status shows restart 1.
-# Every mutating request (upload, img=reset, clean=0/1, cplog=0/1, btwait=0/1, vinfo=reset) runs under the lock directory /mnt/UDISK/ll_splash.lock
+# Every mutating request (upload, img=reset, clean=0/1, cplog=0/1, btfast=0/1, vinfo=reset) runs under the lock directory /mnt/UDISK/ll_splash.lock
 # (mkdir is atomic). A lock older than 120 s is stale (crashed request) and is taken over.
 MAXSIZE=300000
 J=/mnt/customer/app/ll_jpg2bmp
 F=/mnt/logo/ll_clean_splash
 CD=/mnt/logo/ll_cp_debug
-BW=/mnt/logo/ll_bt_wait
+BF=/mnt/logo/ll_bt_fast
 D=/mnt/logo/ll_splash
 LK=/mnt/UDISK/ll_splash.lock
 T=
@@ -722,8 +723,8 @@ clean=1) lock; touch "$F" 2>/dev/null || fail "write failed"; touch /tmp/ll_rest
 clean=0) lock; rm -f "$F" 2>/dev/null || fail "write failed"; touch /tmp/ll_restart_needed; sync ;;
 cplog=1) lock; touch "$CD" 2>/dev/null || fail "write failed"; touch /tmp/ll_restart_needed; sync ;;
 cplog=0) lock; rm -f "$CD" 2>/dev/null || fail "write failed"; touch /tmp/ll_restart_needed; sync ;;
-btwait=1) lock; touch "$BW" 2>/dev/null || fail "write failed"; touch /tmp/ll_restart_needed; sync ;;
-btwait=0) lock; rm -f "$BW" 2>/dev/null || fail "write failed"; touch /tmp/ll_restart_needed; sync ;;
+btfast=1) lock; touch "$BF" 2>/dev/null || fail "write failed"; touch /tmp/ll_restart_needed; sync ;;
+btfast=0) lock; rm -f "$BF" 2>/dev/null || fail "write failed"; touch /tmp/ll_restart_needed; sync ;;
 img=reset) lock; touch /tmp/ll_size_reset /tmp/ll_restart_needed; rm -rf "$D" /mnt/logo/ll_cp_size 2>/dev/null || fail "write failed"; sync ;;
 vinfo=reset) lock; rm -f /mnt/logo/ll_videoinfo 2>/dev/null || fail "write failed"; sync ;;
 img=1024x480|img=800x480|img=768x884) upload ;;
@@ -735,14 +736,14 @@ for s in 1024x480 800x480 768x884; do
 done
 if [ -f "$F" ]; then C=1; else C=0; fi
 if [ -f "$CD" ]; then CP=1; else CP=0; fi
-if [ -f "$BW" ]; then B=1; else B=0; fi
+if [ -f "$BF" ]; then B=1; else B=0; fi
 if [ -f /tmp/ll_restart_needed ]; then R=1; else R=0; fi
 if [ -f /tmp/ll_patch_focus ]; then P=1; else P=0; fi
 FK=$(freekb)
 case "$FK" in ''|*[!0-9]*) FK=0 ;; esac
 SK=$(ls -l "$D"/*.jpg 2>/dev/null | awk '{ b += $5 } END { print int((b + 1023) / 1024) }' 2>/dev/null)
 case "$SK" in ''|*[!0-9]*) SK=0 ;; esac
-echo "{\\"clean\\":$C,\\"splash\\":[$SP],\\"free_kb\\":$FK,\\"splash_kb\\":$SK,\\"restart\\":$R,\\"patch\\":$P,\\"cplog\\":$CP,\\"btwait\\":$B}"
+echo "{\\"clean\\":$C,\\"splash\\":[$SP],\\"free_kb\\":$FK,\\"splash_kb\\":$SK,\\"restart\\":$R,\\"patch\\":$P,\\"cplog\\":$CP,\\"btfast\\":$B}"
 """
 
 
@@ -988,9 +989,9 @@ def patch_webui(index_html: bytes, cpbox_js: bytes, repo: str = DEFAULT_REPO) ->
     sub("\t\t\tqueryNewVer();\n", "\t\t\tllInit(j);\n")
     # LeanLink row: clean start screen (state lives in /mnt/logo/ll_clean_splash, read and set via cgi-bin/ll.cgi)
     sub('\t\t<a class="weui-cell weui-cell_access" id="div_led" ',
-        '\t\t<a class="weui-cell weui-cell_access" id="div_btwait" href="javascript:;">\n'
+        '\t\t<a class="weui-cell weui-cell_access" id="div_btfast" href="javascript:;">\n'
         '\t\t\t<div class="weui-cell__bd"><p>Phone connection</p></div>\n'
-        '\t\t\t<div class="weui-cell__ft" id="ll_btwait"></div>\n\t\t</a>\n'
+        '\t\t\t<div class="weui-cell__ft" id="ll_btfast"></div>\n\t\t</a>\n'
         '\t\t<a class="weui-cell weui-cell_access" id="div_clean" href="javascript:;">\n'
         '\t\t\t<div class="weui-cell__bd"><p>Clean start screen</p></div>\n'
         '\t\t\t<div class="weui-cell__ft" id="ll_clean"></div>\n\t\t</a>\n'

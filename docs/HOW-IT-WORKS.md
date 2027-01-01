@@ -21,7 +21,7 @@
 | Two extras nobody here uses run all the time: a Bluetooth link for the vendor's phone app (Ottopilot) that scans every 5 s, and a second Wi-Fi network for Huawei HiCar | Pairing failures; the shared radio and the little memory are partly wasted | Both removed; the radio serves only your phone's connection |
 | After a factory reset the adapter starts in CarPlay mode | Android-only cars never see Android Auto | First start after install or reset is Android Auto; iPhones still switch it to CarPlay automatically |
 | Once an iPhone has used the adapter, it stays in CarPlay mode and ignores Android phones | An Android phone connected later never gets Android Auto, only a factory reset helps | When an Android phone asks for Android Auto and no iPhone is connected, the adapter switches to Android Auto by itself (it restarts once, ~20 s) |
-| Bluetooth starts at power-on, and the Android Auto service switches it on 25 s later even without a car | The phone connects before the car is ready (ignition off, adapter on a charger), the session ends after 10 s and the service crashes; some cars end up in a loop | Setting *Phone connection*: with *Wait for the car* Bluetooth starts only when the car starts Android Auto. The default *Fast start* keeps Bluetooth on from power-on, because waiting makes every start about 20 s slower |
+| Bluetooth starts at power-on, and the Android Auto service switches it on 25 s later even without a car | The phone connects before the car is ready (ignition off, adapter on a charger), the session ends after 10 s and the service crashes; some cars end up in a loop | Bluetooth starts only when the car starts Android Auto (*Phone connection: Wait for the car*, the default). *Fast start* switches it on at power-on |
 | Default Wi-Fi channel 149 (US / China band) | Weak or no link with some phones in Europe | Default channel 36 |
 
 ### Additions
@@ -87,7 +87,7 @@ Android Auto program in memory.
 init → /mnt/customer/app/lyLink.sh
          ├─ /mnt/UDISK/ly_linktype_aa present → Android Auto mode
          │     ├─ lyLoadModule.sh &   Wi-Fi access point (lyhostapd) + DHCP (udhcpd)
-         │     ├─ watchdog loop &     USB watchdog; with *Wait for the car* also starts blink.sh
+         │     ├─ watchdog loop &     USB watchdog; unless *Fast start* is on also starts blink.sh
          │     └─ raaservice          Android Auto relay: Bluetooth hand-over, Wi-Fi, USB to the car
          └─ otherwise → CarPlay mode (mdnsd, rcpservice, lylinkapp)
 blink.sh → btapp (Bluetooth stack)
@@ -162,8 +162,9 @@ additions are in [`tools/webui/leanlink.js`](../tools/webui/leanlink.js).
    (`ctrl:40.35`); `raaservice` re-opens Bluetooth every 2 s and the phone connects within 7 to 9 s. After the
    session starts, the vendor logic switches Bluetooth off and on again only at the next accessory start, so a
    car in after-run does not pull the phone back. The price: without a phone `raaservice` shows the adapter to the
-   car only 25 s after its start, so every start takes about 20 s longer. Versions 26122221 to 26122231 always
-   waited; now it is a setting and the default is *Fast start*. When the car connects before the phone, `raaservice`
+   car only 25 s after its start, so every start takes about 20 s longer. *Fast start* switches
+   Bluetooth on at power-on instead. Its weak spot: 25 s after its start `raaservice` sets up USB by itself, and when a phone has
+   just joined and the car is switching to accessory mode, that breaks the connection (seen in the adapter's log). When the car connects before the phone, `raaservice`
    also compares the phone's video header (SPS/PPS) with the one stored in `/mnt/UDISK/videoInfo` and restarts the
    adapter when it differs or is missing. Every firmware update deletes that file, so LeanLink keeps a copy in
    `/mnt/logo/ll_videoinfo` and puts it back at the next start.

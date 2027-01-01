@@ -5,15 +5,10 @@ adapter shows (*Build Number* `<version>.<project>.2.LL`).
 
 ## 26122232-LL
 
-> [!WARNING]
-> **This version changes the default behaviour.** In Android Auto mode the phone now connects right after power-on (*Fast
-> start*). Versions 26122221 to 26122231 always waited for the car. If Android Auto starts dropping after the update, set
-> *Phone connection* to *Wait for the car* on the settings page and restart the adapter: that is how it worked until now.
-
-- **Android Auto connects quickly again.** Since 26122221 the adapter waited for the car before it switched Bluetooth on,
-  which made every start about 20 s slower. The phone now connects right after power-on, as before. The new setting
-  **Phone connection** brings the waiting back (*Wait for the car*): use it if the phone connects while the car is off or
-  Android Auto keeps disconnecting after the car starts.
+- **New setting *Phone connection*: *Fast start* for Android Auto.** The default stays as it was, *Wait for the car*. With
+  *Fast start* the phone connects right after power-on and Android Auto starts about 20 s sooner. Known weak spot: when the
+  phone arrives about 25 s after the adapter got power, Android Auto may not start. Unplug the adapter and plug it in
+  again. In cars that are ready late or keep the USB port powered when off, stay with *Wait for the car*.
 - **Fewer dropped first connections after an update (*Wait for the car*).** Every update deleted the stored picture format, so
   the adapter restarted once in the middle of the first connection. It now keeps a copy. The copy does not exist yet
   when you install this version, so it helps from the next update on.
