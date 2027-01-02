@@ -73,7 +73,7 @@ Where these are sold (search names, so you can recognise your box):
 |---|---|---|---|
 | Ottocast Mini Cube 3.0 `CP88-TC` (USB-C) | `ly5140` | CarPlay, Volvo XC60 | [#3](https://github.com/lachyn/leanlink/issues/3) |
 | `CP88-TC2` (USB-C) | `ly5140` | CarPlay, Volvo C40 Recharge 2023 | [#6](https://github.com/lachyn/leanlink/issues/6) |
-| XARI CP10 (the box also says Ottocast and "Mini Pebble CP10", sold in Poland) | `ly6071` | Android Auto, BMW X6 E71 (CIC with a community plugin) | [#5](https://github.com/lachyn/leanlink/issues/5) |
+| XARI CP10 (the box also says Ottocast and "Mini Pebble CP10", sold in Poland) | `ly6071` | Android Auto, BMW X6 E71 (CIC head unit, Android Auto added by the community AAPlugin) | [#5](https://github.com/lachyn/leanlink/issues/5) |
 
 `CP88-TC` is also on [Alza](https://www.alza.cz/ottocast-mini-cube-3-0-cp88-tc-d13205434.htm) (`MOTO98792`).
 
