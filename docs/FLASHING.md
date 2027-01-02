@@ -80,7 +80,21 @@ Steps 1–9 above. Works on Android, iPhone, Windows, macOS and Linux.
 
 - **Android:** open `flasher.html` from the Files app in Chrome.
 - **iPhone / iPad:** save the files to *Files*; if Files only shows a preview of `flasher.html`, use
-  Share → Open in Safari. Not tested on our side yet; reports welcome.
+  Share → Open in Safari. If the Upload button does not work, you can upload the image with
+  [a-Shell](https://apps.apple.com/app/a-shell/id1473805438) (free) and `curl`:
+
+  ```bash
+  curl -4 -F "file=@leanlink-5140-<version>-LL.img" http://192.168.1.101/cgi-bin/index.cgi?id=ota
+  ```
+
+  `-4` forces IPv4, which avoids connection timeouts on some iPhones. After the upload, check the status,
+  set 5 GHz channel 36 and reboot — same as steps 6–7 above, or with `curl`:
+
+  ```bash
+  curl -4 http://192.168.1.101/cgi-bin/index.cgi?id=host          # wait for "update": 3
+  curl -4 "http://192.168.1.101/cgi-bin/index.cgi?id=set&wifi=36"
+  curl -4 "http://192.168.1.101/cgi-bin/index.cgi?id=set&conn=aoa"  # reboot
+  ```
 
 ### Windows script
 

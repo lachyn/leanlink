@@ -68,12 +68,15 @@ Where these are sold (search names, so you can recognise your box):
 | Ottocast Mini Pico – CarPlay kit | `CA525-T` | [product page](https://www.alza.cz/ottocast-mini-pico-d13244732.htm) | `MOTO98844` |
 | Ottocast Mini Cube 3.0 – CarPlay kit | `CP88-T` | [product page](https://www.alza.cz/ottocast-mini-cube-3-0-d13089339.htm) | `MOTO98755` |
 
-Ottocast Mini Cube 3.0 `CP88-TC` (USB-C, [Alza](https://www.alza.cz/ottocast-mini-cube-3-0-cp88-tc-d13205434.htm),
-`MOTO98792`) is `ly5140` too: a user runs LeanLink on it with CarPlay
-([issue #3](https://github.com/lachyn/leanlink/issues/3)); we have not tested it ourselves.
+**Confirmed by users** (not tested by us):
 
-XARI CP10 (the box also says Ottocast and "Mini Pebble CP10", sold in Poland) is `ly6071`: a user runs LeanLink on it
-with wireless Android Auto ([issue #5](https://github.com/lachyn/leanlink/issues/5)); we have not tested it ourselves.
+| Model | Project ID | Connector | Confirmed with | Issue |
+|---|---|---|---|---|
+| Ottocast Mini Cube 3.0 `CP88-TC` | `ly5140` | USB-C | CarPlay, Volvo XC60 | [#3](https://github.com/lachyn/leanlink/issues/3) |
+| `CP88-TC2` | `ly5140` | USB-C | CarPlay, Volvo C40 Recharge 2023 | [#6](https://github.com/lachyn/leanlink/issues/6) |
+| XARI CP10 ("Mini Pebble CP10") | `ly6071` | USB-A | Android Auto, BMW CIC | [#5](https://github.com/lachyn/leanlink/issues/5) |
+
+`CP88-TC` is also on [Alza](https://www.alza.cz/ottocast-mini-cube-3-0-cp88-tc-d13205434.htm) (`MOTO98792`).
 
 Related model, **not tested** (same vendor platform, project ID not verified; check *Build Number* as described
 below before installing anything): Ottocast Mini Nova `CA530-T`
