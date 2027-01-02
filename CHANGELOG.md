@@ -3,8 +3,21 @@
 Release images and checksums: <https://github.com/lachyn/leanlink/releases>. Versions are the build number the
 adapter shows (*Build Number* `<version>.<project>.2.LL`).
 
-## Unreleased
+## 26122233-LL
 
+- **Android Auto starts about 20 s sooner without turning off the Bluetooth gate.** Before, the adapter waited 25 s
+  after power-on before showing itself to the car over USB when no phone was connected yet. LeanLink now shortens
+  that wait in memory to 4.5 s (fix 14 in [How it works](docs/HOW-IT-WORKS.md#bugs-fixed-with-the-evidence)), so the
+  car sees the adapter in about 6 s while the phone still connects only after the car asks for Android Auto.
+- **Fixed a 20 s timer race that could drop Android Auto right after connecting.** When the car started Android Auto
+  near the end of the adapter's 20 s USB retry window, the retry timer (`ly_timeout`) was not cancelled and closed the
+  active handshake (reproduced on the bench; may also be behind the drops in
+  [issue #5](https://github.com/lachyn/leanlink/issues/5)). `SetAOAMode` now cancels that timer immediately in memory
+  (fix 15).
+- **Settings page:** loads its status in a single request instead of three parallel ones, and reports a failed save
+  instead of showing the setting as changed.
+- **Problem report: more identifiers are masked.** The Wi-Fi addresses of the adapter and the phone in some kernel
+  lines and a chip identifier stayed readable ([issue #5](https://github.com/lachyn/leanlink/issues/5)).
 - **`flash_windows.bat` checks the restart.** It sent the restart request once and printed DONE even when the adapter had
   not restarted ([issue #5](https://github.com/lachyn/leanlink/issues/5)). It now waits until the adapter is back and
   repeats the request if needed. Not tested on Windows yet.

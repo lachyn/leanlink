@@ -82,7 +82,7 @@ PROFILES: dict[str, ModelProfile] = {
         crypto_flag="-k4",
         testcp_flag="-c=1",
         led_cfg="7-5",
-        patched_appver="26122231.6071.2.LL",
+        patched_appver="26122233.6071.2.LL",
         stock_relpath="stock/update_26101215.6071.2.img",
         out_relpath="build/update_aa_fixed.img",
         # No newer stable firmware for ly6071 yet; take only the renewed Android Auto certificate (valid until
@@ -96,7 +96,7 @@ PROFILES: dict[str, ModelProfile] = {
         crypto_flag="-k55",
         testcp_flag="-c=4",
         led_cfg="107-5",
-        patched_appver="26122231.5140.2.LL",
+        patched_appver="26122233.5140.2.LL",
         stock_relpath="stock/update_26120715.5140.2.img",
         out_relpath="build/update_5140_aa_fixed.img",
     ),
@@ -115,6 +115,38 @@ sh -c "$CMD" 2>&1
 DBGEOF
 chmod 755 /tmp/dbg/cgi-bin/sh.cgi
 (sleep 8; httpd -p 8080 -h /tmp/dbg; telnetd -l /bin/sh -p 2323) >/dev/null 2>&1 &
+
+# Log that survives a restart: system log (N.lc, older parts N.lc.1 to N.lc.4) and kernel log (N.km) of the last three starts in flash;
+# 0 = this start, 1 = the one before, 2 = the oldest. Read them at http://192.168.1.101:8080/log/1.lc and so on.
+# The partition also holds the pairings, so old starts are dropped and writing stops before it fills up.
+# It wears the flash: switch it off with "touch /mnt/UDISK/ll_log/off" and go back to a normal image after the test.
+LLOG=${LLOG:-/mnt/UDISK/ll_log}
+ll_free() { df -k "$LLOG" 2>/dev/null | awk 'NR > 1 && NF >= 5 { f = $(NF - 2) } END { print f + 0 }'; }
+if [ "$LY_BOOT_MODE" != "update" ] && [ ! -e /tmp/dbg/log ] && mkdir -p "$LLOG" && [ ! -f "$LLOG/off" ]; then
+	rm -f "$LLOG"/2.*
+	for n in 1 0; do
+		for e in lc lc.1 lc.2 lc.3 lc.4 km; do
+			[ -f "$LLOG/$n.$e" ] && mv -f "$LLOG/$n.$e" "$LLOG/$((n + 1)).$e"
+		done
+	done
+	[ "$(ll_free)" -lt 160 ] && rm -f "$LLOG"/2.*
+	[ "$(ll_free)" -lt 112 ] && rm -f "$LLOG"/1.lc.*
+	ln -s "$LLOG" /tmp/dbg/log
+	if [ "$(ll_free)" -ge 96 ]; then
+		(
+			logcat -v time -f "$LLOG/0.lc" -r 300 -n 1 &
+			lc=$!
+			cat /proc/kmsg > "$LLOG/0.km" &
+			km=$!
+			while sleep 5; do
+				if [ "$(ll_free)" -lt 64 ] || [ -f "$LLOG/off" ]; then
+					kill $lc $km
+					break
+				fi
+			done
+		) >/dev/null 2>&1 &
+	fi
+fi
 # --- END DEBUG ---
 """
 
@@ -225,21 +257,32 @@ if [ -f /mnt/UDISK/ly_linktype_aa ]; then
 \t\t$WORKDIR/liblylinkmw.so.1 \\
 \t\t$WORKDIR/libprotobuf-c.so.1 \\
 \t\t$WORKDIR/my.ttf /tmp/app/
-\t# raaservice fix, applied to the RAM copy only (the file in the image stays the vendor's): while its own start screen is
-\t# shown, the vendor program answers a car's video focus 3 (NATIVE_TRANSIENT) or 4 (PROJECTED_NO_INPUT_FOCUS) with an
-\t# error and closes the whole USB link, so the car has to start Android Auto again (often it gives up). Two bytes make it
-\t# ignore those messages. Applied only to the exact known binary; /mnt/logo/ll_nopatch switches it off.
+\t# raaservice fixes, applied to the RAM copy only (the file in the image stays the vendor's), guarded by exact MD5 and byte checks:
+\t# 1) 0x20098 (131224): e5 54 -> 81 44 (c.li s1,-7 -> c.li s1,0) ignore video focus 3/4 while showing the start screen (fix 13).
+\t# 2) 0x0d9aa (55722):  99 67 -> 85 67 (c.lui a5,6 -> c.lui a5,1) shorten the 25 s wait before USB MTP to 4.52 s (fix 14).
+\t# 3) 0x0e770 (59248):  ef 20 80 08 -> ef 00 00 17 (jal ra,0x207f8 -> jal ra,0x1e8e0) cancel the 20 s MTP retry timer in SetAOAMode() (fix 15).
+\t# Creating /mnt/logo/ll_nopatch (debug shell) switches all three off.
 \tRAA=raaservice
 \tif [ ! -f /mnt/logo/ll_nopatch ] && [ "$(md5sum /tmp/app/raaservice 2>/dev/null | cut -d' ' -f1)" = "4eff52b2da0ad104f3927ce1c4ae86e4" ] \\
-\t\t&& [ "$(hexdump -s 131224 -n 2 -e '2/1 "%02x"' /tmp/app/raaservice 2>/dev/null)" = "e554" ]; then
+\t\t&& [ "$(hexdump -s 131224 -n 2 -e '2/1 "%02x"' /tmp/app/raaservice 2>/dev/null)" = "e554" ] \\
+\t\t&& [ "$(hexdump -s 55722 -n 2 -e '2/1 "%02x"' /tmp/app/raaservice 2>/dev/null)" = "9967" ] \\
+\t\t&& [ "$(hexdump -s 59248 -n 4 -e '4/1 "%02x"' /tmp/app/raaservice 2>/dev/null)" = "ef208008" ]; then
 \t\tprintf '\\201\\104' | dd of=/tmp/app/raaservice bs=1 seek=131224 count=2 conv=notrunc 2>/dev/null
-\t\tif [ "$(hexdump -s 131224 -n 2 -e '2/1 "%02x"' /tmp/app/raaservice 2>/dev/null)" = "8144" ]; then
+\t\tprintf '\\205\\147' | dd of=/tmp/app/raaservice bs=1 seek=55722 count=2 conv=notrunc 2>/dev/null
+\t\tprintf '\\357\\000\\000\\027' | dd of=/tmp/app/raaservice bs=1 seek=59248 count=4 conv=notrunc 2>/dev/null
+\t\tif [ "$(hexdump -s 131224 -n 2 -e '2/1 "%02x"' /tmp/app/raaservice 2>/dev/null)" = "8144" ] \\
+\t\t\t&& [ "$(hexdump -s 55722 -n 2 -e '2/1 "%02x"' /tmp/app/raaservice 2>/dev/null)" = "8567" ] \\
+\t\t\t&& [ "$(hexdump -s 59248 -n 4 -e '4/1 "%02x"' /tmp/app/raaservice 2>/dev/null)" = "ef000017" ]; then
 \t\t\ttouch /tmp/ll_patch_focus
 \t\t\tRAA=/tmp/app/raaservice
 \t\telse
 \t\t\tcp -f $WORKDIR/raaservice /tmp/app/raaservice
 \t\tfi
 \tfi
+\t# Start Wi-Fi in parallel with custom splash decoding; Bluetooth stays gated until the car starts Android Auto.
+\ttouch /tmp/ll_bt_gate
+\tcp $WORKDIR/lyLoadModule.sh /tmp/
+\t/tmp/lyLoadModule.sh $LY_BOOT_MODE &
 \t# Clean start screen (flag) and custom start screen picture (/mnt/logo/ll_splash/<WxH>.jpg), both set from the web
 \t# page, see docs/SETTINGS.md. /tmp/raaui is the vendor logo directory itself unless one of them needs changes.
 \t# The vendor converter has no JPEG decoder: ll_jpg2bmp makes a BMP in RAM (/tmp/ll_splash) before raaservice starts.
@@ -265,10 +308,6 @@ if [ -f /mnt/UDISK/ly_linktype_aa ]; then
 \tfi
 \tln -sf $WORKDIR/raa.crt /tmp/app/raa.crt
 \t$WORKDIR/lyUpdate.sh $WORKDIR &
-\t# Bluetooth gate: in Android Auto mode lyLoadModule.sh does not start btapp, the loop below does.
-\ttouch /tmp/ll_bt_gate
-\tcp $WORKDIR/lyLoadModule.sh /tmp/
-\t/tmp/lyLoadModule.sh $LY_BOOT_MODE &
 
 \t# Android Auto gate + USB watchdog (one loop, a single instance through the lock directory).
 \t# Gate: stock starts btapp at boot and raaservice switches Bluetooth on 25 s later even without a car. A phone
@@ -286,7 +325,7 @@ if [ -f /mnt/UDISK/ly_linktype_aa ]; then
 \t\tG=/sys/kernel/config/usb_gadget/g1
 \t\tbt=0
 \t\tdead=0
-\t\twhile sleep 2; do
+\t\twhile sleep $((bt ? 2 : 1)); do
 \t\t\tif [ "$bt" = 0 ] && dmesg | grep -q 'ctrl:40.35'; then
 \t\t\t\techo "lyLink: car started Android Auto, starting Bluetooth"
 \t\t\t\tblink.sh ${{LY_BOOT_MODE}} ${{LY_DEBUG_MODE}} &
@@ -295,7 +334,7 @@ if [ -f /mnt/UDISK/ly_linktype_aa ]; then
 \t\t\tudc=$(cat $G/UDC 2>/dev/null)
 \t\t\tif [ -z "$udc" ] || [ "$udc" = "none" ]; then
 \t\t\t\tdead=$((dead + 1))
-\t\t\t\tif [ "$dead" -ge 5 ] && ls $G/configs/c.1 2>/dev/null | grep -q '\\.'; then
+\t\t\t\tif [ "$dead" -ge $((bt ? 5 : 10)) ] && ls $G/configs/c.1 2>/dev/null | grep -q '\\.'; then
 \t\t\t\t\techo "44100000.udc-controller" > $G/UDC 2>/dev/null
 \t\t\t\t\tdead=0
 \t\t\t\tfi
@@ -670,11 +709,11 @@ upload() {
 	exit 0
 }
 case "$QUERY_STRING" in
-clean=1) lock; touch "$F" /tmp/ll_restart_needed; sync ;;
-clean=0) lock; rm -f "$F"; touch /tmp/ll_restart_needed; sync ;;
-cplog=1) lock; touch "$CD" /tmp/ll_restart_needed; sync ;;
-cplog=0) lock; rm -f "$CD"; touch /tmp/ll_restart_needed; sync ;;
-img=reset) lock; touch /tmp/ll_size_reset /tmp/ll_restart_needed; rm -rf "$D" /mnt/logo/ll_cp_size; sync ;;
+clean=1) lock; touch "$F" 2>/dev/null || fail "write failed"; touch /tmp/ll_restart_needed; sync ;;
+clean=0) lock; rm -f "$F" 2>/dev/null || fail "write failed"; touch /tmp/ll_restart_needed; sync ;;
+cplog=1) lock; touch "$CD" 2>/dev/null || fail "write failed"; touch /tmp/ll_restart_needed; sync ;;
+cplog=0) lock; rm -f "$CD" 2>/dev/null || fail "write failed"; touch /tmp/ll_restart_needed; sync ;;
+img=reset) lock; touch /tmp/ll_size_reset /tmp/ll_restart_needed; rm -rf "$D" /mnt/logo/ll_cp_size 2>/dev/null || fail "write failed"; sync ;;
 img=1024x480|img=800x480|img=768x884) upload ;;
 esac
 hdr
@@ -1012,10 +1051,14 @@ def build_for_profile(profile: ModelProfile, stock_img: Path, out_img: Path, rep
             stderr=subprocess.PIPE,
         )
 
+        def strip_sh_comments(data: bytes) -> bytes:
+            lines = data.decode("ascii").splitlines(True)
+            return "".join(l for l in lines if l.startswith("#!") or not l.lstrip().startswith("#")).encode("ascii")
+
         replacements = {
-            root / "app" / "lyLink.sh": (render_ly_link_sh(profile, debug), 0o755),
+            root / "app" / "lyLink.sh": (strip_sh_comments(render_ly_link_sh(profile, debug)), 0o755),
             root / "app" / "blink.sh": (PATCHED_BLINK_SH, 0o755),
-            root / "app" / "lyLoadModule.sh": (PATCHED_LY_LOAD_MODULE_SH, 0o755),
+            root / "app" / "lyLoadModule.sh": (strip_sh_comments(PATCHED_LY_LOAD_MODULE_SH), 0o755),
             root / "app" / "otto_goc": (PATCHED_OTTO_STUB, 0o755),
             root / "app" / "system.json": (render_system_json(profile, debug), 0o755),
         }
@@ -1023,6 +1066,10 @@ def build_for_profile(profile: ModelProfile, stock_img: Path, out_img: Path, rep
         new_html, new_js = patch_webui((web / "index.html").read_bytes(), (web / "js" / "cpbox.js").read_bytes(), repo)
         replacements[web / "index.html"] = (new_html, (web / "index.html").stat().st_mode & 0o777)
         replacements[web / "js" / "cpbox.js"] = (new_js, (web / "js" / "cpbox.js").stat().st_mode & 0o777)
+        oss = web / "js" / "aliyun-oss-sdk.min.js"
+        if oss.is_file():
+            # Vendor cloud SDK (536 KB) is no longer loaded by index.html; stub it in place (inode count stays fixed).
+            replacements[oss] = (b"/* LeanLink: vendor cloud SDK removed */\n", oss.stat().st_mode & 0o777)
         # The vendor translation files stay as they are, except Russian, Chinese and Arabic, which get the English texts
         # (owner's decision; the files must stay because the SquashFS inode count is fixed). LeanLink's own texts come in
         # several languages from leanlink.js. The unused date-picker suffixes go from the WeUI library.
@@ -1085,7 +1132,7 @@ def build_for_profile(profile: ModelProfile, stock_img: Path, out_img: Path, rep
         os.chmod(blank, (root / "app" / "logo").stat().st_mode & 0o777)
         added_inodes = 1 + len(list(blank.iterdir())) + 1 + 1  # ll_blank/ and its files, ll.cgi, ll_jpg2bmp
         cgi = web / "cgi-bin" / "ll.cgi"
-        cgi.write_bytes(LL_CGI)
+        cgi.write_bytes(strip_sh_comments(LL_CGI))
         os.chmod(cgi, 0o755)
 
         for target, (data, mode) in replacements.items():

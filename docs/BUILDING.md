@@ -1,8 +1,8 @@
 # Building LeanLink yourself
 
 The builder turns the vendor's stock update image into the LeanLink image. Vendor firmware is not stored in
-this repository, so you download the stock image from the vendor first. With the same stock image and the same
-tool versions the result is byte-identical to the published release.
+this repository, so you download the stock image from the vendor first. The built image has the same contents
+as the published release (file timestamps inside the SquashFS may differ slightly).
 
 ## Contents
 

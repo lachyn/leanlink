@@ -224,9 +224,10 @@ function llSettings(j) {
 			});
 		};
 	}
-	llClean();
-	llSplash();
-	llCplog();
+	var llSt = fetch("/cgi-bin/ll.cgi", { cache: "no-store" }).then(function (x) { return x.json(); }).catch(function () { return null; });
+	llClean(llSt);
+	llSplash(llSt);
+	llCplog(llSt);
 	/* Vendor reset (index.cgi): rst=1 forgets pairings and the start mode, rst=2 wipes /mnt/UDISK (also the
 	   settings). The vendor picker offered only rst=1 and read its label from txt19, which llHelp removes. */
 	llHelp("div_rst", "Restore factory settings", "Forget the paired phones only, or reset everything including the settings above. LeanLink stays installed.");
@@ -281,19 +282,19 @@ function llRestartBar(j) {
 
 /* Clean start screen: flag file on the box, read and set through /cgi-bin/ll.cgi (not the vendor index.cgi).
    Takes effect at the next start of the box; no restart is triggered here. */
-function llClean() {
+function llClean(st) {
 	llHelp("div_clean", "Clean start screen", "Hides the adapter's Bluetooth name, version and icons on the car screen while it waits for the phone. Useful with a custom background. Pair your phone first: the name is no longer shown.");
 	var r = document.getElementById("div_clean");
 	if (!r) return;
 	var show = function (on) { llSet("ll_clean", T(on ? "On" : "Off")); };
-	fetch("/cgi-bin/ll.cgi", { cache: "no-store" }).then(function (x) { return x.json(); })
-		.then(function (j) { show(j.clean == 1); llRestartBar(j); }).catch(function () { llSet("ll_clean", "?"); });
+	(st || fetch("/cgi-bin/ll.cgi", { cache: "no-store" }).then(function (x) { return x.json(); }).catch(function () { return null; }))
+		.then(function (j) { if (!j) { llSet("ll_clean", "?"); return; } show(j.clean == 1); llRestartBar(j); });
 	r.setAttribute("href", "javascript:;");
 	r.onclick = function (e) {
 		e.preventDefault();
 		llMenu("ll_clean", [{ label: T("On"), value: 1 }, { label: T("Off"), value: 0 }], function (v) {
 			llAsk(T("Clean start screen") + ": " + T(v ? "On" : "Off"), T(v ? "CLEAN_ON" : "CLEAN_OFF"), function () {
-				fetch("/cgi-bin/ll.cgi?clean=" + v).then(function (x) { return x.json(); })
+				llCgiRetry("clean=" + v)
 					.then(function (j) { llSet("ll_clean", T(j.clean == 1 ? "On" : "Off") + " \u00b7 " + T("after restart")); llRestartBar(j); })
 					.catch(function () { llSet("ll_clean", T("failed ({0})", ["?"])); });
 			});
@@ -428,12 +429,12 @@ function llCgiRetry(query) {
 }
 
 /* CarPlay diagnostics (issue #3): flag file read by the start script, which then logs the display size the car sends. */
-function llCplog() {
+function llCplog(st) {
 	llHelp("div_cplog", "CarPlay diagnostics", "For testers: writes the screen size the car sends in CarPlay to the system log, so that it is part of the problem report. Leave it off in normal use.");
 	var r = document.getElementById("div_cplog");
 	if (!r) return;
-	fetch("/cgi-bin/ll.cgi", { cache: "no-store" }).then(function (x) { return x.json(); })
-		.then(function (j) { llSet("ll_cplog", T(j.cplog == 1 ? "On" : "Off")); }).catch(function () { llSet("ll_cplog", "?"); });
+	(st || fetch("/cgi-bin/ll.cgi", { cache: "no-store" }).then(function (x) { return x.json(); }).catch(function () { return null; }))
+		.then(function (j) { llSet("ll_cplog", j ? T(j.cplog == 1 ? "On" : "Off") : "?"); });
 	r.setAttribute("href", "javascript:;");
 	r.onclick = function (e) {
 		e.preventDefault();
@@ -448,22 +449,23 @@ function llCplog() {
 }
 
 var llFreeKb = null, llSplashKb = 0, llSplashHave = [];
-function llSplashState() {
-	return fetch("/cgi-bin/ll.cgi", { cache: "no-store" }).then(function (x) { return x.json(); }).then(function (j) {
+function llSplashState(st) {
+	return (st || fetch("/cgi-bin/ll.cgi", { cache: "no-store" }).then(function (x) { return x.json(); }).catch(function () { return null; })).then(function (j) {
+		if (!j) { llSet("ll_splash", "?"); return false; }
 		var on = j.splash && j.splash.length > 0;
 		llSet("ll_splash", T(on ? "Custom" : "Default"));
 		if (typeof j.free_kb == "number") llFreeKb = j.free_kb;
 		llSplashKb = typeof j.splash_kb == "number" ? j.splash_kb : 0;
 		llSplashHave = j.splash || [];
 		return on;
-	}).catch(function () { llSet("ll_splash", "?"); return false; });
+	});
 }
 
-function llSplash() {
+function llSplash(st) {
 	llHelp("div_splash", "Start screen image", "SPLASH_HELP");
 	var r = document.getElementById("div_splash");
 	if (!r) return;
-	llSplashState();
+	llSplashState(st);
 	r.setAttribute("href", "javascript:;");
 	r.onclick = function (e) { e.preventDefault(); llSplashDialog(); };
 }
@@ -573,7 +575,7 @@ function llSplashDialog() {
 			});
 			return chain;
 		// A custom picture comes with the clean start screen: the Bluetooth name, version and icons would cover it.
-		}).then(function () { return fetch("/cgi-bin/ll.cgi?clean=1", { cache: "no-store" }).then(function (x) { return x.json(); }).catch(function () { return {}; }); })
+		}).then(function () { return llCgiRetry("clean=1"); })
 		.then(function (j) {
 			busy = false;
 			if (j.clean == 1) llSet("ll_clean", T("On") + " · " + T("after restart"));
@@ -677,6 +679,9 @@ function llRedact(t) {
 		.replace(/(GOC IND MI emit scope=\w+ |AVRCP GET_ELEMENT attr [^\n]*?value=)[^\n]*/g, "$1<redacted>")  /* songs */
 		.replace(/((?:device|local) name: |pairing name stored [^\n]*?-> )[^\n]*/g, "$1<redacted>")
 		.replace(/\b([0-9a-f]{2}[:-]){5}[0-9a-f]{2}\b/gi, function (m) { return m.slice(0, 9) + "xx:xx:xx"; })
+		.replace(/(interface add:(?:[0-9a-f]{2} ){3})[0-9a-f]{2} [0-9a-f]{2} [0-9a-f]{2}/gi, "$1xx xx xx")       /* kernel: Wi-Fi address with spaces */
+		.replace(/\b((?:[0-9a-f]{2},){3})[0-9a-f]{2},[0-9a-f]{2},[0-9a-f]{2}\b/gi, "$1xx,xx,xx")                    /* kernel: phone address with commas */
+		.replace(/(unique_id=)[0-9a-f]+/gi, "$1<redacted>")
 		.replace(/("sn":\s*")([0-9a-f]{8})[0-9a-f]+/gi, "$1$2xxxxxxxxxxxxxxxxxxxxxxxx")
 		.replace(/(\\[rn]|\b)(MX\d|MZ\d|SS|SV|JH|DB|mac=)([0-9A-F]{6})[0-9A-F]{6}/gi, "$1$2$3XXXXXX")   /* MACs without separators */
 		.replace(/(Device-?ID\W{1,6})(?:0x)?[0-9a-f]{10,}/gi, "$1<redacted>")               /* also a MAC as a decimal number */

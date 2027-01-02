@@ -50,8 +50,8 @@
   old one is deleted first. The vendor's splash converter (SDL_image in
   `liblyx264.so`) reads an uncompressed BMP named `<WxH>.png` but has no JPEG decoder and does not scale, so at every
   boot the start script decodes each JPEG with `ll_jpg2bmp` (a static RISC-V binary built from `tools/jpeg2bmp/`, stb_image
-  inside) into a 24-bit BMP in RAM (`/tmp/ll_splash`) before `raaservice` / `rcpservice` start, and links (Android Auto)
-  or copies (CarPlay) it in place of the vendor `<WxH>.png` / `cp_<WxH>.png`. A picture that does not decode is skipped.
+  inside) into a 24-bit BMP in RAM (`/tmp/ll_splash`) before `raaservice` / `rcpservice` start, and links
+  it in place of the vendor `<WxH>.png` / `cp_<WxH>.png`. A picture that does not decode is skipped.
   To make room for the 25 KB decoder in the ly5140 image, the vendor pictures `bt04_battery_*.png` and
   `ottopilot*.png` (BT04 remote and Ottopilot app, both disabled) are replaced by transparent PNGs of the same size.
 
@@ -78,8 +78,8 @@ update.swu = CPIO (newc with checksums): sw-description, customer (SquashFS), ke
 
 LeanLink takes the vendor's own update, changes files inside `customer` and packs it again in exactly the same
 format, so the adapter installs it like any vendor update. The kernel, bootloader, recovery and all vendor
-programs stay byte-for-byte the vendor's in the image. One fix (13 below) is applied at start to the copy of the
-Android Auto program in memory.
+programs stay byte-for-byte the vendor's in the image. Three small fixes (13–15 below) are applied at start to
+the copy of the Android Auto program in memory.
 
 ## Boot flow
 
@@ -169,16 +169,32 @@ additions are in [`tools/webui/leanlink.js`](../tools/webui/leanlink.js).
    ("show your own screen for a moment", "projection without touch focus"), treated them as an error and closed the
    link; the car had to start Android Auto again and some cars give up. It happened more often when the phone took
    long to join, for example after the car stood with the parking heater on. LeanLink changes two bytes of the
-   program's copy in memory at each start so these messages are accepted. It is applied only when the program is
-   exactly the known version; creating the file `/mnt/logo/ll_nopatch` switches it off. The settings page status
-   (`ll.cgi`) reports `"patch":1` when it is active.
+   program's copy in memory at each start (`0x20098`: `e5 54` → `81 44`) so these messages are accepted.
+14. **Slow Android Auto start (~30 s) while waiting for the car.** Without a phone connected first, `raaservice`
+   waited a hardcoded 25 s (`raa_delay`) before presenting itself to the car over USB (`SetMTPMode`). Together with
+   fix 11 (Bluetooth gate) that added about 20 s to every start and could exceed a head unit's start-up timeout
+   ([issue #5](https://github.com/lachyn/leanlink/issues/5)). LeanLink changes two bytes in memory (`0x0d9aa`:
+   `99 67` → `85 67`) so the wait is 4.5 s instead of 25 s (enough for Wi-Fi to come up first; the *Start-up delay*
+   setting still adds to it). Android Auto now starts about 20 s sooner while keeping the Bluetooth gate on.
+15. **Android Auto dropped right after connecting when the car connected late in the 20 s window.** `SetMTPMode`
+   starts a 20 s retry timer (`ly_timeout`) in case the car missed USB enumeration, but in `raa` mode `SetAOAMode`
+   never cancelled it. If the car started Android Auto near the end of that 20 s window, `ly_timeout` fired in the
+   middle of the active AOAP/TLS handshake and tore down the session (`OnAOAClose`), seen in the adapter's log on the
+   bench (the timing also resembles [issue #5](https://github.com/lachyn/leanlink/issues/5), not confirmed in that car
+   yet). LeanLink changes four bytes in memory (`0x0e770`: `ef 20 80 08` → `ef 00 00 17`) so `SetAOAMode` cancels
+   that timer immediately (replacing an always-failing write to `/sys/module/usbcore/parameters/usb_reverse_carlife`).
+
+Fixes 13–15 are applied only to the copy of `raaservice` in memory, only when its MD5 and original bytes match the
+exact known binary; creating `/mnt/logo/ll_nopatch` (via a debug shell) switches all three off. The settings page
+status (`ll.cgi`) reports `"patch":1` when they are active.
 
 ## What LeanLink does not change
 
 - Video quality: resolution, frame rate and codec are chosen by the car and the phone.
 - Wi-Fi speed on `ly5140`: its Realtek driver supports 802.11n only (HT40, up to 150 Mbit/s); Android Auto needs
   a few Mbit/s.
-- The vendor's Android Auto and CarPlay programs, kernel and bootloader.
+- The vendor's binaries on flash, kernel and bootloader (only the three guarded RAM patches 13–15 above are applied
+  to `raaservice` at start).
 - LED colours and brightness: the LED is RGB, but `raaservice` sets fixed colours per state; writing other values
   to the LED driver had no visible effect.
 

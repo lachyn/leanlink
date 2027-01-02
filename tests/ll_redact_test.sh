@@ -25,6 +25,9 @@ gone("dial command", "handle_line() SERIAL CMD[goc]: AT#CW123456789", "123456789
 gone("device name", "GOC MM set device name: somebody", "somebody");
 gone("CarPlay serial number", "SetSerialNumber=0123456789abcdef0123456789abcdef01234567", "89abcdef01234567");
 gone("MAC with separators", "bt A1:B2:C3:D4:E5:F6 (somebody)", "D4:E5", "somebody");
+gone("Wi-Fi MAC with spaces", "[ 1.0] interface add:a1 b2 c3 d4 e5 f6", "d4 e5 f6");
+gone("phone MAC with commas", "[ 2.0] sta a1,b2,c3,d4,e5,f6 connected", "d4,e5,f6");
+gone("chip unique_id", "unique_id=0123456789abcdef", "89abcdef");
 gone("serial number in the status", '"sn": "0123456789abcdef0123456789abcdef"', "89abcdef");
 gone("address split over two dump lines", "D [rcpp]  :         +0000: 1a646576 643d4131 |^deviceid=A1:B2:| (141 bytes)\nD [rcpp]  :         +0010: 43333a44 |C3:D4:E5:F6^feat|", "A1:B2", "D4:E5", "43333a44");
 gone("dump continued after a break", "D [rcpp]  : Info: 43333a44 |C3:D4:E5:F6^x|\n", "D4:E5", "43333a44");
