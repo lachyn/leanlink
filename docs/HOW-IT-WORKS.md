@@ -98,7 +98,9 @@ In CarPlay mode `lyLoadModule.sh` starts `blink.sh` itself, as on stock.
 `raaservice` acts as a phone towards the car (USB, first as a media device `2717:ff40`, then as an Android
 accessory `18d1:2d00`) and as a head unit towards the phone (Bluetooth to hand over the Wi-Fi credentials, then
 TCP over Wi-Fi). Video resolution and frame rate are negotiated between car and phone; the adapter only
-forwards the stream.
+forwards the stream. On the first Android Auto connection after an install, update or car/phone change,
+`raaservice` saves the stream's video format in `/mnt/UDISK/videoInfo` and restarts once so its own start screen
+matches the phone's stream on later starts.
 
 ## Files LeanLink replaces
 

@@ -69,7 +69,9 @@ The adapter's Wi-Fi has **no internet**. So first download everything you need, 
    Bluetooth pairings, which on stock firmware can make the Bluetooth chip restart again and again.
 9. **Done:** switch mobile data and Bluetooth back on. Plug the adapter into the car and start the car; once the
    car starts Android Auto the adapter shows up as `LeanLink-xxxx` and you pair the phone with it (in Android
-   Auto mode its Bluetooth stays off until then, so pairing on a charger does not work).
+   Auto mode its Bluetooth stays off until then, so pairing on a charger does not work). On the very first Android
+   Auto connection after installing or updating firmware, the adapter restarts once to save the car's display and
+   video format (`/mnt/UDISK/videoInfo`) and then reconnects normally.
 
 ## 3. Tools per device
 
@@ -162,7 +164,9 @@ adb shell sh /data/local/tmp/flash.sh -I wlan0 -r /data/local/tmp/leanlink-5140-
 
 Same as steps 1–7: download the new image, connect to `LeanLink-xxxx`, *Firmware update* → pick the file →
 *Upload and install*. The page links to the newest release and checks the file before sending it (complete,
-checksum correct, right model). Settings and pairings stay; no factory reset needed.
+checksum correct, right model). Settings and pairings stay; no factory reset needed. Because the vendor's
+update step clears the stored video format, the first Android Auto connection after an update restarts once to
+save it again, then connects normally.
 
 ## Going back to stock
 

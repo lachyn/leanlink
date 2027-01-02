@@ -98,7 +98,9 @@ the model.
 4. Upload the image: from stock with `flasher.html` (or the scripts), from LeanLink on <http://192.168.1.101/>
    → *Firmware update*. Wait about 2 minutes and do not unplug.
 5. After the first install from stock: *Restore factory settings* → *Forget phones*, then pair your phone again
-   in the car (the adapter's Bluetooth appears once the car starts Android Auto).
+   in the car (the adapter's Bluetooth appears once the car starts Android Auto). On the very first Android Auto
+   connection after installing or updating firmware, the adapter restarts once to save the car's display format and
+   then connects normally.
 
 All steps, scripts for Windows, macOS and Linux, and how to go back to stock:
 [Installing LeanLink](docs/FLASHING.md).
@@ -133,7 +135,9 @@ kontroluje.
    <http://192.168.1.101/> → *Aktualizace firmwaru* → *Nahrát a nainstalovat*. Počkejte asi 2 minuty a
    adaptér nevytahujte.
 5. Po první instalaci z původního firmwaru: *Obnovit tovární nastavení* → *Zapomenout telefony* a telefon
-   znovu spárujte v autě (Bluetooth adaptéru se objeví, až auto spustí Android Auto).
+   znovu spárujte v autě (Bluetooth adaptéru se objeví, až auto spustí Android Auto). Při úplně prvním připojení
+   Android Auto po instalaci nebo aktualizaci firmwaru se adaptér jednou restartuje, aby si uložil rozlišení
+   displeje auta, a pak se normálně připojí.
 
 Skripty pro Windows, macOS a Linux, návrat k původnímu firmwaru a řešení problémů:
 [Installing LeanLink](docs/FLASHING.md) (anglicky).
