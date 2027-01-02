@@ -8,7 +8,7 @@ A fixed and slimmed-down firmware for cheap wireless Android Auto / CarPlay USB 
 ---
 
 > **Recommended update before 23 December 2026.** The Android Auto certificate in older images (LeanLink up to
-> 26122222-LL and the stock firmware) expires that day. On the cars and phones we tested an expired certificate
+> 26122222-LL and the stock firmware) expires that day. On the cars and phones I tested an expired certificate
 > makes no difference, but a car or phone that checks it could refuse the adapter.
 > [26122223-LL](https://github.com/lachyn/leanlink/releases/latest) has a renewed certificate.
 
@@ -67,13 +67,13 @@ Where these are sold (search names, so you can recognise your box):
 | Ottocast Mini Pico – CarPlay kit | `CA525-T` | [product page](https://www.alza.cz/ottocast-mini-pico-d13244732.htm) | `MOTO98844` |
 | Ottocast Mini Cube 3.0 – CarPlay kit | `CP88-T` | [product page](https://www.alza.cz/ottocast-mini-cube-3-0-d13089339.htm) | `MOTO98755` |
 
-**Confirmed by users** (not tested by us):
+**Confirmed by users** (I have not tested these myself):
 
-| Model | Project ID | Connector | Confirmed with | Issue |
-|---|---|---|---|---|
-| Ottocast Mini Cube 3.0 `CP88-TC` | `ly5140` | USB-C | CarPlay, Volvo XC60 | [#3](https://github.com/lachyn/leanlink/issues/3) |
-| `CP88-TC2` | `ly5140` | USB-C | CarPlay, Volvo C40 Recharge 2023 | [#6](https://github.com/lachyn/leanlink/issues/6) |
-| XARI CP10 ("Mini Pebble CP10") | `ly6071` | USB-A | Android Auto, BMW CIC | [#5](https://github.com/lachyn/leanlink/issues/5) |
+| Model | Project ID | Confirmed with | Issue |
+|---|---|---|---|
+| Ottocast Mini Cube 3.0 `CP88-TC` (USB-C) | `ly5140` | CarPlay, Volvo XC60 | [#3](https://github.com/lachyn/leanlink/issues/3) |
+| `CP88-TC2` (USB-C) | `ly5140` | CarPlay, Volvo C40 Recharge 2023 | [#6](https://github.com/lachyn/leanlink/issues/6) |
+| XARI CP10 (the box also says Ottocast and "Mini Pebble CP10", sold in Poland) | `ly6071` | Android Auto, BMW X6 E71 (CIC with a community plugin) | [#5](https://github.com/lachyn/leanlink/issues/5) |
 
 `CP88-TC` is also on [Alza](https://www.alza.cz/ottocast-mini-cube-3-0-cp88-tc-d13205434.htm) (`MOTO98792`).
 

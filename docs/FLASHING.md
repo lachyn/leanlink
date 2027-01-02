@@ -79,20 +79,21 @@ Steps 1–9 above. Works on Android, iPhone, Windows, macOS and Linux.
 
 - **Android:** open `flasher.html` from the Files app in Chrome.
 - **iPhone / iPad:** save the files to *Files*; if Files only shows a preview of `flasher.html`, use
-  Share → Open in Safari. If the Upload button does not work, you can upload the image with
+  Share → Open in Safari. If the Upload button does not work, upload the image (the one for your model) with
   [a-Shell](https://apps.apple.com/app/a-shell/id1473805438) (free) and `curl`:
 
   ```bash
-  curl -4 -F "file=@leanlink-5140-<version>-LL.img" http://192.168.1.101/cgi-bin/index.cgi?id=ota
+  curl -4 -F "file=@leanlink-5140-<version>-LL.img;filename=blob;type=application/octet-stream" "http://192.168.1.101/cgi-bin/index.cgi?id=upload"
   ```
 
-  `-4` forces IPv4, which avoids connection timeouts on some iPhones. After the upload, check the status,
-  set 5 GHz channel 36 and reboot — same as steps 6–7 above, or with `curl`:
+  A user installed LeanLink this way, with only an iPhone ([issue #6](https://github.com/lachyn/leanlink/issues/6));
+  `-4` (IPv4 only) fixed a connection timeout there. I have not tested it myself. Then wait for `"update": 3`, set
+  5 GHz channel 36 and reboot (step 6 above), in `flasher.html` or with `curl`:
 
   ```bash
-  curl -4 http://192.168.1.101/cgi-bin/index.cgi?id=host          # wait for "update": 3
+  curl -4 "http://192.168.1.101/cgi-bin/index.cgi?id=host"          # wait for "update": 3
   curl -4 "http://192.168.1.101/cgi-bin/index.cgi?id=set&wifi=36"
-  curl -4 "http://192.168.1.101/cgi-bin/index.cgi?id=set&conn=aoa"  # reboot
+  curl -4 "http://192.168.1.101/cgi-bin/index.cgi?id=set&conn=aoa"  # restart
   ```
 
 ### Windows script

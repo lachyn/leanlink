@@ -5,7 +5,7 @@ Tap a setting to change it; LeanLink tells you what the chosen value does and as
 **Most changes restart the adapter** (about 20 s); a connected phone reconnects by itself.
 
 The vendor never documented these options. What follows comes from reading the firmware's own programs. Each
-setting says how sure we are:
+setting says how sure I am:
 
 - **verified**: tried on a real adapter;
 - **high**: the code path is clear, not every value was tried in a car;
@@ -120,7 +120,7 @@ Only affects CarPlay; no effect on Android Auto.
 | Re-sync after calls | When a phone call ends, the adapter takes the car's main audio channel back once. |
 
 **Change it when** music or navigation stays silent after a phone call in CarPlay. Confidence: **medium-high**.
-(The vendor page also offered two more values that no part of the firmware we could read uses; LeanLink does
+(The vendor page also offered two more values that no part of the firmware I could read uses; LeanLink does
 not show them.)
 
 ## CarPlay GPS source
@@ -249,7 +249,7 @@ an ly6071 and an ly5140 adapter** (upload, replacing the largest pictures, start
 ## CarPlay diagnostics
 
 For testers. The adapter writes the display size and view areas the car sends in CarPlay (at most 100 lines) to the system
-log, and so to the problem report. We need them to place the start screen picture by the car's real CarPlay window
+log, and so to the problem report. I need them to place the start screen picture by the car's real CarPlay window
 ([issue #3](https://github.com/lachyn/leanlink/issues/3)).
 
 | Value | What it does |
@@ -273,7 +273,7 @@ a real CarPlay car**.
 | Ford SYNC 2.0 Specific | Vendor adjustments for Ford SYNC 2.0 head units. |
 
 **Change it when** you have a Ford with SYNC 2.0 and CarPlay misbehaves. The adjustments live in the vendor's
-encrypted CarPlay module; we could not see what they do. Confidence: **low** (effect unknown).
+encrypted CarPlay module; I could not see what they do. Confidence: **low** (effect unknown).
 
 ## Restore factory settings
 
