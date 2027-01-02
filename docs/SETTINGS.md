@@ -26,7 +26,6 @@ Some options appear only on some models (the page hides what your model does not
 - [CarPlay video mode](#carplay-video-mode)
 - [CarPlay audio after calls](#carplay-audio-after-calls)
 - [CarPlay GPS source](#carplay-gps-source)
-- [Phone connection](#phone-connection)
 - [Clean start screen](#clean-start-screen)
 - [Start screen image](#start-screen-image)
 - [CarPlay diagnostics](#carplay-diagnostics)
@@ -46,7 +45,6 @@ Some options appear only on some models (the page hides what your model does not
 | CarPlay video mode | Standard, Compatibility | The CarPlay picture is black, frozen or distorted |
 | CarPlay audio after calls | Standard, Re-sync after calls | CarPlay music stays silent after a phone call |
 | CarPlay GPS source | Car GPS, Phone GPS only | The position in CarPlay maps jumps |
-| Phone connection | Wait for the car (default), Fast start | You want Android Auto sooner and your car is ready quickly |
 | Clean start screen | Off (default), On | You use a custom background and do not want the adapter's name, version and icons on the car screen |
 | Start screen image | Default, Custom | You want your own picture (e.g. a car logo) on the car screen while the adapter waits for the phone |
 | CarPlay diagnostics | Off (default), On | You were asked for the CarPlay screen size of your car |
@@ -138,28 +136,6 @@ Only affects CarPlay. Android Auto always uses the car's GPS when the car provid
 Confidence: **low-medium**: the switch exists in the CarPlay library, but which value turns it on is inferred
 from the code, not tested in a car.
 
-## Phone connection
-
-When the phone connects to the adapter in Android Auto mode.
-
-| Value | What it does |
-|---|---|
-| **Wait for the car** (default) | Bluetooth starts only after the car asks for Android Auto. |
-| Fast start | Bluetooth starts at power-on, so the phone connects while the car is still starting, about 20 s sooner. |
-
-**Change it when** you want Android Auto sooner and your car is ready quickly. Go back to *Wait for the car* when the phone
-connects to the adapter while the car is off, or when Android Auto keeps disconnecting after the car starts.
-
-With *Fast start*, a phone that arrives about 25 s after the adapter got power can lose the connection: the vendor's program
-sets up USB by itself at that moment. The start screen picture stays on; unplug the adapter and plug it in again.
-
-With *Wait for the car* the very first connection can drop once after a few seconds: the adapter does not know the picture
-format yet, stores it, restarts and connects again by itself. The same can happen when you change the phone or the car.
-
-Only affects Android Auto. Versions 26122221 to 26122231 always waited for the car. The page creates or deletes
-`/mnt/logo/ll_bt_fast` through `/cgi-bin/ll.cgi?btfast=1` / `btfast=0`. The setting survives updates; *Restore factory
-settings: Everything* returns it to *Wait for the car*.
-
 ## Clean start screen
 
 Hides the adapter's Bluetooth name, the version string and the Bluetooth and back-arrow icons on the car screen
@@ -177,7 +153,7 @@ It is not a vendor setting: the page writes a marker file `/mnt/logo/ll_clean_sp
 adapter starts (unplug it and plug it in again). The marker survives updates and is removed by *Restore factory
 settings: Everything*.
 
-**Restart banner.** Every change the page writes through `ll.cgi` (phone connection, clean start screen, start screen image, restore default, CarPlay diagnostics)
+**Restart banner.** Every change the page writes through `ll.cgi` (clean start screen, start screen image, restore default)
 also creates `/tmp/ll_restart_needed` (tmpfs, gone after a reboot); the status answer then contains `"restart":1`. The page
 shows an amber bar below the title: *Changes take effect after the adapter restarts.* with a *Restart now* button. It asks
 for confirmation and then calls `/cgi-bin/index.cgi?id=set&conn=aoa` (the vendor restart that flash.sh also uses). The
@@ -265,7 +241,7 @@ decodes completely to exactly that size (a wrong size shows a black screen, see
 every start the boot script decodes the files into 24-bit BMPs in RAM (`/tmp/ll_splash`, a second or two) and hands
 those to the vendor program; a file that does not decode is skipped and the LeanLink picture is shown. Pictures
 uploaded by earlier builds (`<WxH>.png`) keep working until you upload a new one.
-`/cgi-bin/ll.cgi?img=reset` deletes them (and the remembered CarPlay screen size; the Android Auto certificate `/mnt/logo/raa.crt` is never
+`/cgi-bin/ll.cgi?img=reset` deletes them (only that folder; the Android Auto certificate `/mnt/logo/raa.crt` is never
 touched); `/cgi-bin/ll.cgi` reports `{"clean":0,"splash":["1024x480"],"free_kb":504}`. The pictures survive
 updates and are removed by *Restore factory settings: Everything*. Confidence: **verified on
 an ly6071 and an ly5140 adapter** (upload, replacing the largest pictures, start screen in the Android Auto emulator).
@@ -307,7 +283,7 @@ mode (an iPhone switches the adapter to CarPlay by itself). Pair your phone agai
 | Choice | Request | What it clears |
 |---|---|---|
 | **Forget phones** | `id=set&rst=1` | Paired phones and the stored Android Auto / CarPlay mode; the settings on this page stay |
-| **Everything** | `id=set&rst=2` | Everything the adapter stores in `/mnt/UDISK` (`rm -rf`): also the settings on this page. The page first resets what LeanLink stores in `/mnt/logo`: the start screen picture, *Clean start screen*, *CarPlay diagnostics*, *Phone connection* and the copy of the picture format |
+| **Everything** | `id=set&rst=2` | Everything the adapter stores in `/mnt/UDISK` (`rm -rf`): also the settings on this page. The page first removes the custom start screen picture (`ll.cgi?img=reset`, stored in `/mnt/logo`) |
 
 *Forget phones* is enough for pairing problems. Confidence: **verified** for *Forget phones*, **medium** for
 *Everything* (taken from the firmware code, not tried in a car).

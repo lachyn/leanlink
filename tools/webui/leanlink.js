@@ -227,7 +227,6 @@ function llSettings(j) {
 	llClean();
 	llSplash();
 	llCplog();
-	llBtFast();
 	/* Vendor reset (index.cgi): rst=1 forgets pairings and the start mode, rst=2 wipes /mnt/UDISK (also the
 	   settings). The vendor picker offered only rst=1 and read its label from txt19, which llHelp removes. */
 	llHelp("div_rst", "Restore factory settings", "Forget the paired phones only, or reset everything including the settings above. LeanLink stays installed.");
@@ -240,9 +239,8 @@ function llSettings(j) {
 				"Forgets paired phones and the Android Auto / CarPlay start mode; the settings on this page stay. The box restarts; pair your phone again afterwards.",
 				"Also resets the settings on this page to their defaults and removes the custom start screen picture. LeanLink stays installed. The box restarts; pair your phone again afterwards."],
 				"Restore factory settings", false,
-				/* Both delete the copy of videoInfo (it holds the last phone's Bluetooth address); Everything also removes
-				   the custom start screen picture (before the vendor wipe) */
-				function (v) { return v == 2 ? llCgiRetry("img=reset").then(function () { return llCgiRetry("clean=0"); }).then(function () { return llCgiRetry("cplog=0"); }).then(function () { return llCgiRetry("btfast=0"); }).then(function () { return llCgiRetry("vinfo=reset"); }) : llCgiRetry("vinfo=reset").catch(function () { return null; }); });
+				/* Everything also removes the custom start screen picture (before the vendor wipe) */
+				function (v) { return v == 2 ? llCgiRetry("img=reset").then(function () { return llCgiRetry("clean=0"); }).then(function () { return llCgiRetry("cplog=0"); }) : null; });
 		};
 	}
 
@@ -295,7 +293,7 @@ function llClean() {
 		e.preventDefault();
 		llMenu("ll_clean", [{ label: T("On"), value: 1 }, { label: T("Off"), value: 0 }], function (v) {
 			llAsk(T("Clean start screen") + ": " + T(v ? "On" : "Off"), T(v ? "CLEAN_ON" : "CLEAN_OFF"), function () {
-				llCgiRetry("clean=" + v)
+				fetch("/cgi-bin/ll.cgi?clean=" + v).then(function (x) { return x.json(); })
 					.then(function (j) { llSet("ll_clean", T(j.clean == 1 ? "On" : "Off") + " \u00b7 " + T("after restart")); llRestartBar(j); })
 					.catch(function () { llSet("ll_clean", T("failed ({0})", ["?"])); });
 			});
@@ -449,27 +447,6 @@ function llCplog() {
 	};
 }
 
-/* When the phone connects in Android Auto mode: flag file read by the start script (Bluetooth at power-on or after the car's request). */
-function llBtFast() {
-	llHelp("div_btfast", "Phone connection", "Android Auto only. Fast start: the phone connects as soon as the adapter has power. Wait for the car: the phone connects only after the car starts Android Auto, about 30 s later.");
-	var r = document.getElementById("div_btfast");
-	if (!r) return;
-	var name = function (v) { return T(v == 1 ? "Fast start" : "Wait for the car"); };
-	fetch("/cgi-bin/ll.cgi", { cache: "no-store" }).then(function (x) { return x.json(); })
-		.then(function (j) { llSet("ll_btfast", name(j.btfast)); }).catch(function () { llSet("ll_btfast", "?"); });
-	r.setAttribute("href", "javascript:;");
-	r.onclick = function (e) {
-		e.preventDefault();
-		llMenu("ll_btfast", [{ label: T("Wait for the car"), value: 0 }, { label: T("Fast start"), value: 1 }], function (v) {
-			llAsk(T("Phone connection") + ": " + name(v), T(v ? "BTFAST_ON" : "BTFAST_OFF"), function () {
-				llCgiRetry("btfast=" + v)
-					.then(function (j) { llSet("ll_btfast", name(j.btfast) + " \u00b7 " + T("after restart")); llRestartBar(j); })
-					.catch(function () { llSet("ll_btfast", T("failed ({0})", ["?"])); });
-			});
-		});
-	};
-}
-
 var llFreeKb = null, llSplashKb = 0, llSplashHave = [];
 function llSplashState() {
 	return fetch("/cgi-bin/ll.cgi", { cache: "no-store" }).then(function (x) { return x.json(); }).then(function (j) {
@@ -596,7 +573,7 @@ function llSplashDialog() {
 			});
 			return chain;
 		// A custom picture comes with the clean start screen: the Bluetooth name, version and icons would cover it.
-		}).then(function () { return llCgiRetry("clean=1"); })
+		}).then(function () { return fetch("/cgi-bin/ll.cgi?clean=1", { cache: "no-store" }).then(function (x) { return x.json(); }).catch(function () { return {}; }); })
 		.then(function (j) {
 			busy = false;
 			if (j.clean == 1) llSet("ll_clean", T("On") + " · " + T("after restart"));
@@ -700,9 +677,6 @@ function llRedact(t) {
 		.replace(/(GOC IND MI emit scope=\w+ |AVRCP GET_ELEMENT attr [^\n]*?value=)[^\n]*/g, "$1<redacted>")  /* songs */
 		.replace(/((?:device|local) name: |pairing name stored [^\n]*?-> )[^\n]*/g, "$1<redacted>")
 		.replace(/\b([0-9a-f]{2}[:-]){5}[0-9a-f]{2}\b/gi, function (m) { return m.slice(0, 9) + "xx:xx:xx"; })
-		.replace(/(interface add:(?:[0-9a-f]{2} ){3})[0-9a-f]{2} [0-9a-f]{2} [0-9a-f]{2}/gi, "$1xx xx xx")       /* kernel: Wi-Fi address with spaces */
-		.replace(/\b((?:[0-9a-f]{2},){3})[0-9a-f]{2},[0-9a-f]{2},[0-9a-f]{2}\b/gi, "$1xx,xx,xx")                    /* kernel: phone address with commas */
-		.replace(/(unique_id=)[0-9a-f]+/gi, "$1<redacted>")
 		.replace(/("sn":\s*")([0-9a-f]{8})[0-9a-f]+/gi, "$1$2xxxxxxxxxxxxxxxxxxxxxxxx")
 		.replace(/(\\[rn]|\b)(MX\d|MZ\d|SS|SV|JH|DB|mac=)([0-9A-F]{6})[0-9A-F]{6}/gi, "$1$2$3XXXXXX")   /* MACs without separators */
 		.replace(/(Device-?ID\W{1,6})(?:0x)?[0-9a-f]{10,}/gi, "$1<redacted>")               /* also a MAC as a decimal number */

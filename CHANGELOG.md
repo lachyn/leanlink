@@ -3,18 +3,8 @@
 Release images and checksums: <https://github.com/lachyn/leanlink/releases>. Versions are the build number the
 adapter shows (*Build Number* `<version>.<project>.2.LL`).
 
-## 26122232-LL
+## Unreleased
 
-- **New setting *Phone connection*: *Fast start* for Android Auto.** The default stays as it was, *Wait for the car*. With
-  *Fast start* the phone connects right after power-on and Android Auto starts about 20 s sooner. Known weak spot: when the
-  phone arrives about 25 s after the adapter got power, Android Auto may not start. Unplug the adapter and plug it in
-  again. In cars that are ready late or keep the USB port powered when off, stay with *Wait for the car*.
-- **Fewer dropped first connections after an update (*Wait for the car*).** Every update deleted the stored picture format, so
-  the adapter restarted once in the middle of the first connection. It now keeps a copy. The copy does not exist yet
-  when you install this version, so it helps from the next update on.
-- **Settings page: a setting that could not be saved is reported as failed**, not as changed.
-- **Problem report: more identifiers are masked.** The Wi-Fi addresses of the adapter and the phone in some kernel lines and a
-  chip identifier stayed readable ([issue #5](https://github.com/lachyn/leanlink/issues/5)).
 - **`flash_windows.bat` checks the restart.** It sent the restart request once and printed DONE even when the adapter had
   not restarted ([issue #5](https://github.com/lachyn/leanlink/issues/5)). It now waits until the adapter is back and
   repeats the request if needed. Not tested on Windows yet.

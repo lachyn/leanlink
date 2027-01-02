@@ -82,7 +82,7 @@ PROFILES: dict[str, ModelProfile] = {
         crypto_flag="-k4",
         testcp_flag="-c=1",
         led_cfg="7-5",
-        patched_appver="26122232.6071.2.LL",
+        patched_appver="26122231.6071.2.LL",
         stock_relpath="stock/update_26101215.6071.2.img",
         out_relpath="build/update_aa_fixed.img",
         # No newer stable firmware for ly6071 yet; take only the renewed Android Auto certificate (valid until
@@ -96,7 +96,7 @@ PROFILES: dict[str, ModelProfile] = {
         crypto_flag="-k55",
         testcp_flag="-c=4",
         led_cfg="107-5",
-        patched_appver="26122232.5140.2.LL",
+        patched_appver="26122231.5140.2.LL",
         stock_relpath="stock/update_26120715.5140.2.img",
         out_relpath="build/update_5140_aa_fixed.img",
     ),
@@ -115,38 +115,6 @@ sh -c "$CMD" 2>&1
 DBGEOF
 chmod 755 /tmp/dbg/cgi-bin/sh.cgi
 (sleep 8; httpd -p 8080 -h /tmp/dbg; telnetd -l /bin/sh -p 2323) >/dev/null 2>&1 &
-
-# Log that survives a restart: system log (N.lc, older parts N.lc.1 to N.lc.4) and kernel log (N.km) of the last three starts in flash;
-# 0 = this start, 1 = the one before, 2 = the oldest. Read them at http://192.168.1.101:8080/log/1.lc and so on.
-# The partition also holds the pairings, so old starts are dropped and writing stops before it fills up.
-# It wears the flash: switch it off with "touch /mnt/UDISK/ll_log/off" and go back to a normal image after the test.
-LLOG=${LLOG:-/mnt/UDISK/ll_log}
-ll_free() { df -k "$LLOG" 2>/dev/null | awk 'NR > 1 && NF >= 5 { f = $(NF - 2) } END { print f + 0 }'; }
-if [ "$LY_BOOT_MODE" != "update" ] && [ ! -e /tmp/dbg/log ] && mkdir -p "$LLOG" && [ ! -f "$LLOG/off" ]; then
-	rm -f "$LLOG"/2.*
-	for n in 1 0; do
-		for e in lc lc.1 lc.2 lc.3 lc.4 km; do
-			[ -f "$LLOG/$n.$e" ] && mv -f "$LLOG/$n.$e" "$LLOG/$((n + 1)).$e"
-		done
-	done
-	[ "$(ll_free)" -lt 160 ] && rm -f "$LLOG"/2.*
-	[ "$(ll_free)" -lt 112 ] && rm -f "$LLOG"/1.lc.*
-	ln -s "$LLOG" /tmp/dbg/log
-	if [ "$(ll_free)" -ge 96 ]; then
-		(
-			logcat -v time -f "$LLOG/0.lc" -r 300 -n 1 &
-			lc=$!
-			cat /proc/kmsg > "$LLOG/0.km" &
-			km=$!
-			while sleep 5; do
-				if [ "$(ll_free)" -lt 64 ] || [ -f "$LLOG/off" ]; then
-					kill $lc $km
-					break
-				fi
-			done
-		) >/dev/null 2>&1 &
-	fi
-fi
 # --- END DEBUG ---
 """
 
@@ -257,18 +225,6 @@ if [ -f /mnt/UDISK/ly_linktype_aa ]; then
 \t\t$WORKDIR/liblylinkmw.so.1 \\
 \t\t$WORKDIR/libprotobuf-c.so.1 \\
 \t\t$WORKDIR/my.ttf /tmp/app/
-\t# raaservice keeps the car's resolution and the phone's stream header in /mnt/UDISK/videoInfo. When the car connects before
-\t# the phone and the file is missing (every update deletes it), it restarts the adapter in the middle of the first connection.
-\t# Keep a copy in /mnt/logo and put it back. Usable = 364 bytes with a width and a height; raaservice checks the CRC itself.
-\tll_vi() {{ [ "$(hexdump -v -n 400 -e '1/1 "%02x"' "$1" 2>/dev/null | wc -c)" = 728 ] && [ "$(hexdump -v -s 4 -n 2 -e '1/1 "%02x"' "$1")" != 0000 ] && [ "$(hexdump -v -s 8 -n 2 -e '1/1 "%02x"' "$1")" != 0000 ]; }}
-\tif ll_vi /mnt/UDISK/videoInfo; then
-\t\tif [ "$(md5sum < /mnt/UDISK/videoInfo)" != "$(cat /mnt/logo/ll_videoinfo 2>/dev/null | md5sum)" ]; then
-\t\t\tcp -f /mnt/UDISK/videoInfo /mnt/logo/ll_videoinfo.new && mv -f /mnt/logo/ll_videoinfo.new /mnt/logo/ll_videoinfo
-\t\t\tsync
-\t\tfi
-\telif ll_vi /mnt/logo/ll_videoinfo; then
-\t\tcp -f /mnt/logo/ll_videoinfo /mnt/UDISK/videoInfo
-\tfi
 \t# raaservice fix, applied to the RAM copy only (the file in the image stays the vendor's): while its own start screen is
 \t# shown, the vendor program answers a car's video focus 3 (NATIVE_TRANSIENT) or 4 (PROJECTED_NO_INPUT_FOCUS) with an
 \t# error and closes the whole USB link, so the car has to start Android Auto again (often it gives up). Two bytes make it
@@ -309,30 +265,26 @@ if [ -f /mnt/UDISK/ly_linktype_aa ]; then
 \tfi
 \tln -sf $WORKDIR/raa.crt /tmp/app/raa.crt
 \t$WORKDIR/lyUpdate.sh $WORKDIR &
-\t# Phone connection: by default lyLoadModule.sh does not start btapp, the loop below does when the car asks for Android
-\t# Auto. With "Fast start" on the settings page (/mnt/logo/ll_bt_fast) btapp starts at power-on. Weak spot of the fast
-\t# start: raaservice offers USB by itself 25 s after its start; a phone that joins right then loses the car.
-\t[ -f /mnt/logo/ll_bt_fast ] || touch /tmp/ll_bt_gate
+\t# Bluetooth gate: in Android Auto mode lyLoadModule.sh does not start btapp, the loop below does.
+\ttouch /tmp/ll_bt_gate
 \tcp $WORKDIR/lyLoadModule.sh /tmp/
 \t/tmp/lyLoadModule.sh $LY_BOOT_MODE &
 
 \t# Android Auto gate + USB watchdog (one loop, a single instance through the lock directory).
-\t# Gate (only with /tmp/ll_bt_gate): stock starts btapp at boot and raaservice switches Bluetooth on 25 s later even without a car. A phone
+\t# Gate: stock starts btapp at boot and raaservice switches Bluetooth on 25 s later even without a car. A phone
 \t# that connects while the car is not ready (before ignition, wall charger) opens a session that ends after
 \t# 10 s without data; raaservice then crashes and the phone may keep an unnamed car. So btapp starts only when
 \t# the car starts Android Auto (kernel log "ctrl:40.35" = AOAP start request); raaservice reopens the Bluetooth
 \t# link by itself every 2 s and the phone connects well inside the 20 s raaservice waits for it. After that the
 \t# vendor logic is enough: raaservice switches Bluetooth off when the phone's session starts and on again only
 \t# at the next AOAP, so a car in after-run does not pull the phone back. btapp is never stopped here (stopping
-\t# it after a projection restarted the adapter on the bench). The price: without a phone raaservice shows the adapter to
-\t# the car only 25 s after its start, so the phone joins about 20 s later than with Bluetooth on from power-on.
+\t# it after a projection restarted the adapter on the bench).
 \t# Watchdog: a raaservice that crashed while the gadget was unbound may leave it unbound; re-bind after
 \t# ~10 s, but only when a USB function is linked (without one the write only fails).
 \t(
 \t\tmkdir /tmp/ll_gate.lock 2>/dev/null || exit 0
 \t\tG=/sys/kernel/config/usb_gadget/g1
-\t\tbt=1
-\t\t[ -f /tmp/ll_bt_gate ] && bt=0
+\t\tbt=0
 \t\tdead=0
 \t\twhile sleep 2; do
 \t\t\tif [ "$bt" = 0 ] && dmesg | grep -q 'ctrl:40.35'; then
@@ -531,7 +483,7 @@ fi
 # Fix Bug B: raaservice (src/wpa.c) reads & rewrites /tmp/udhcpd.conf directly
 cp -rf /tmp/udhcpd_ap.conf /tmp/udhcpd.conf
 
-# Android Auto mode: btapp is started by the gate in lyLink.sh (/tmp/ll_bt_gate) unless "Fast start" is on.
+# Android Auto mode: btapp is started by the gate in lyLink.sh (/tmp/ll_bt_gate).
 if [ ! -f /tmp/blink ] && [ ! -f /tmp/ll_bt_gate ]; then
 \tblink.sh ${LY_BOOT_MODE} ${LY_DEBUG_MODE} &
 \ttouch /tmp/blink
@@ -595,13 +547,12 @@ LL_CGI = b"""#!/bin/sh
 # never in /mnt/UDISK (512 KB, holds the pairing and settings). /mnt/logo/raa.crt (Android Auto certificate) is never
 # touched: reset removes only /mnt/logo/ll_splash. The flag and the lock stay in /mnt/UDISK (tiny).
 # Every successful mutating request also touches /tmp/ll_restart_needed (tmpfs, gone after a reboot): the status shows restart 1.
-# Every mutating request (upload, img=reset, clean=0/1, cplog=0/1, btfast=0/1, vinfo=reset) runs under the lock directory /mnt/UDISK/ll_splash.lock
+# Every mutating request (upload, img=reset, clean=0/1, cplog=0/1) runs under the lock directory /mnt/UDISK/ll_splash.lock
 # (mkdir is atomic). A lock older than 120 s is stale (crashed request) and is taken over.
 MAXSIZE=300000
 J=/mnt/customer/app/ll_jpg2bmp
 F=/mnt/logo/ll_clean_splash
 CD=/mnt/logo/ll_cp_debug
-BF=/mnt/logo/ll_bt_fast
 D=/mnt/logo/ll_splash
 LK=/mnt/UDISK/ll_splash.lock
 T=
@@ -719,14 +670,11 @@ upload() {
 	exit 0
 }
 case "$QUERY_STRING" in
-clean=1) lock; touch "$F" 2>/dev/null || fail "write failed"; touch /tmp/ll_restart_needed; sync ;;
-clean=0) lock; rm -f "$F" 2>/dev/null || fail "write failed"; touch /tmp/ll_restart_needed; sync ;;
-cplog=1) lock; touch "$CD" 2>/dev/null || fail "write failed"; touch /tmp/ll_restart_needed; sync ;;
-cplog=0) lock; rm -f "$CD" 2>/dev/null || fail "write failed"; touch /tmp/ll_restart_needed; sync ;;
-btfast=1) lock; touch "$BF" 2>/dev/null || fail "write failed"; touch /tmp/ll_restart_needed; sync ;;
-btfast=0) lock; rm -f "$BF" 2>/dev/null || fail "write failed"; touch /tmp/ll_restart_needed; sync ;;
-img=reset) lock; touch /tmp/ll_size_reset /tmp/ll_restart_needed; rm -rf "$D" /mnt/logo/ll_cp_size 2>/dev/null || fail "write failed"; sync ;;
-vinfo=reset) lock; rm -f /mnt/logo/ll_videoinfo 2>/dev/null || fail "write failed"; sync ;;
+clean=1) lock; touch "$F" /tmp/ll_restart_needed; sync ;;
+clean=0) lock; rm -f "$F"; touch /tmp/ll_restart_needed; sync ;;
+cplog=1) lock; touch "$CD" /tmp/ll_restart_needed; sync ;;
+cplog=0) lock; rm -f "$CD"; touch /tmp/ll_restart_needed; sync ;;
+img=reset) lock; touch /tmp/ll_size_reset /tmp/ll_restart_needed; rm -rf "$D" /mnt/logo/ll_cp_size; sync ;;
 img=1024x480|img=800x480|img=768x884) upload ;;
 esac
 hdr
@@ -736,14 +684,13 @@ for s in 1024x480 800x480 768x884; do
 done
 if [ -f "$F" ]; then C=1; else C=0; fi
 if [ -f "$CD" ]; then CP=1; else CP=0; fi
-if [ -f "$BF" ]; then B=1; else B=0; fi
 if [ -f /tmp/ll_restart_needed ]; then R=1; else R=0; fi
 if [ -f /tmp/ll_patch_focus ]; then P=1; else P=0; fi
 FK=$(freekb)
 case "$FK" in ''|*[!0-9]*) FK=0 ;; esac
 SK=$(ls -l "$D"/*.jpg 2>/dev/null | awk '{ b += $5 } END { print int((b + 1023) / 1024) }' 2>/dev/null)
 case "$SK" in ''|*[!0-9]*) SK=0 ;; esac
-echo "{\\"clean\\":$C,\\"splash\\":[$SP],\\"free_kb\\":$FK,\\"splash_kb\\":$SK,\\"restart\\":$R,\\"patch\\":$P,\\"cplog\\":$CP,\\"btfast\\":$B}"
+echo "{\\"clean\\":$C,\\"splash\\":[$SP],\\"free_kb\\":$FK,\\"splash_kb\\":$SK,\\"restart\\":$R,\\"patch\\":$P,\\"cplog\\":$CP}"
 """
 
 
@@ -989,9 +936,6 @@ def patch_webui(index_html: bytes, cpbox_js: bytes, repo: str = DEFAULT_REPO) ->
     sub("\t\t\tqueryNewVer();\n", "\t\t\tllInit(j);\n")
     # LeanLink row: clean start screen (state lives in /mnt/logo/ll_clean_splash, read and set via cgi-bin/ll.cgi)
     sub('\t\t<a class="weui-cell weui-cell_access" id="div_led" ',
-        '\t\t<a class="weui-cell weui-cell_access" id="div_btfast" href="javascript:;">\n'
-        '\t\t\t<div class="weui-cell__bd"><p>Phone connection</p></div>\n'
-        '\t\t\t<div class="weui-cell__ft" id="ll_btfast"></div>\n\t\t</a>\n'
         '\t\t<a class="weui-cell weui-cell_access" id="div_clean" href="javascript:;">\n'
         '\t\t\t<div class="weui-cell__bd"><p>Clean start screen</p></div>\n'
         '\t\t\t<div class="weui-cell__ft" id="ll_clean"></div>\n\t\t</a>\n'

@@ -7,10 +7,10 @@ A fixed and slimmed-down firmware for cheap wireless Android Auto / CarPlay USB 
 
 ---
 
-> **Still on an older version? Update.** The Android Auto certificate in LeanLink up to 26122222-LL and in the stock
-> firmware expired on 23 December 2026. On the cars and phones tested so far that makes no difference, but one tester
-> reported that the adapter stopped working. Newer versions have a renewed certificate:
-> [latest release](https://github.com/lachyn/leanlink/releases/latest).
+> **Recommended update before 23 December 2026.** The Android Auto certificate in older images (LeanLink up to
+> 26122222-LL and the stock firmware) expires that day. On the cars and phones we tested an expired certificate
+> makes no difference, but a car or phone that checks it could refuse the adapter.
+> [26122223-LL](https://github.com/lachyn/leanlink/releases/latest) has a renewed certificate.
 
 ## Contents
 
@@ -18,7 +18,6 @@ A fixed and slimmed-down firmware for cheap wireless Android Auto / CarPlay USB 
 - [Why](#why)
 - [Who it is for](#who-it-is-for)
 - [How to install](#how-to-install)
-- [Fast start or wait for the car](#fast-start-or-wait-for-the-car)
 - [Česky](#česky)
 - [Documentation](#documentation)
 - [Changelog](CHANGELOG.md)
@@ -38,8 +37,8 @@ On the stock firmware these adapters:
 
 - drop the phone every few seconds;
 - leave the car's USB port dead until you unplug the adapter;
-- let the phone connect before the car is ready, which in some cars ends in a crash and repeated disconnecting (see
-  [Fast start or wait for the car](#fast-start-or-wait-for-the-car));
+- let the phone connect before the car is ready (before the ignition, on a charger), which ends in a crash and
+  can leave an unnamed car in the phone's Android Auto list;
 - start in CarPlay after a reset or an update, so Android-only cars never see Android Auto;
 - stay in CarPlay once an iPhone has used them and ignore Android phones;
 - waste the radio on features nobody needs (a phone app link that scans all the time, Huawei HiCar);
@@ -85,8 +84,8 @@ below before installing anything): Ottocast Mini Nova `CA530-T`
 
 Other adapters that report project `ly6071` or `ly5140` should work too. To find yours: power the adapter from
 USB, join its Wi-Fi (`CAR2-xxxx`, password `88888888`), open <http://192.168.1.101/> and look at
-*Build Number*: it ends with `.6071.2` or `.5140.2`. The two images are not interchangeable.
-`flasher.html` does not check the model, so compare it yourself; the scripts and the LeanLink page do.
+*Build Number*: it ends with `.6071.2` or `.5140.2`. The two images are not interchangeable; every tool checks
+the model.
 
 ## How to install
 
@@ -99,30 +98,10 @@ USB, join its Wi-Fi (`CAR2-xxxx`, password `88888888`), open <http://192.168.1.1
 4. Upload the image: from stock with `flasher.html` (or the scripts), from LeanLink on <http://192.168.1.101/>
    → *Firmware update*. Wait about 2 minutes and do not unplug.
 5. After the first install from stock: *Restore factory settings* → *Forget phones*, then pair your phone again
-   in the car.
+   in the car (the adapter's Bluetooth appears once the car starts Android Auto).
 
 All steps, scripts for Windows, macOS and Linux, and how to go back to stock:
 [Installing LeanLink](docs/FLASHING.md).
-
-## Fast start or wait for the car
-
-In Android Auto mode you choose on the settings page (*Phone connection*) when the phone connects:
-
-| | Wait for the car (default) | Fast start |
-|---|---|---|
-| The phone connects | after the car asks for Android Auto | as soon as the adapter has power |
-| The car sees the adapter after | about 30 s | about 10 s |
-| Good for | every car | cars that are ready quickly and switch the USB port off with the ignition |
-
-**Why waiting is the default.** Some cars keep the USB port powered when they are off, or are ready later than the phone. The
-phone then connects, gets no answer, disconnects after 10 s and the adapter's Android Auto program crashes. *Wait for the
-car* prevents that, but every start takes about 20 s longer.
-
-**Known weak spot of *Fast start*.** Without a phone, the vendor's program shows the adapter to the car by itself after 25 s. A
-phone that arrives just then can lose the connection, and the start screen picture stays on. Unplug the adapter and plug it
-in again.
-
-CarPlay is not affected by this setting.
 
 ## Česky
 
@@ -133,16 +112,16 @@ adaptér, který po iPhonu ignoruje Android. Na úvodní obrazovku v autě si m�
 obrázek** (libovolnou fotku nebo logo). Instaluje se jako běžná aktualizace přes Wi-Fi adaptéru a jde se vrátit
 k původnímu firmwaru.
 
-**Máte starší verzi? Aktualizujte.** Certifikát Android Auto v LeanLinku do verze 26122222-LL a v původním firmwaru
-vypršel 23. 12. 2026. Na dosud vyzkoušených autech a telefonech to nevadí, ale jeden tester hlásil, že mu adaptér přestal
-fungovat. Novější verze mají nový certifikát: [poslední vydání](https://github.com/lachyn/leanlink/releases/latest).
+**Doporučená aktualizace do 23. 12. 2026:** certifikát Android Auto ve starších verzích ten den vyprší. Na
+vyzkoušených autech a telefonech to nevadí, ale auto nebo telefon, které ho kontrolují, by adaptér mohly odmítnout.
+[26122223-LL](https://github.com/lachyn/leanlink/releases/latest) má nový certifikát.
 
 ### Instalace
 
 Nejdřív zjistěte model: napájejte adaptér z USB, připojte se k jeho Wi-Fi (`CAR2-xxxx` nebo `LeanLink-xxxx`,
 heslo `88888888`), otevřete <http://192.168.1.101/> a podívejte se na *Build Number*. Končí na `.6071.2`
-(Mini Pico) nebo `.5140.2` (Mini Cube 3.0). Obrazy pro oba modely nejsou zaměnitelné.
-`flasher.html` model nekontroluje, porovnejte ho sami; skripty a stránka LeanLinku ho kontrolují.
+(Mini Pico) nebo `.5140.2` (Mini Cube 3.0). Obrazy pro oba modely nejsou zaměnitelné, každý nástroj model
+kontroluje.
 
 1. Dokud máte internet, stáhněte z [posledního vydání](https://github.com/lachyn/leanlink/releases/latest)
    obraz pro svůj model (`leanlink-6071-…` nebo `leanlink-5140-…`), a pokud adaptér ještě běží na původním
@@ -154,28 +133,7 @@ heslo `88888888`), otevřete <http://192.168.1.101/> a podívejte se na *Build N
    <http://192.168.1.101/> → *Aktualizace firmwaru* → *Nahrát a nainstalovat*. Počkejte asi 2 minuty a
    adaptér nevytahujte.
 5. Po první instalaci z původního firmwaru: *Obnovit tovární nastavení* → *Zapomenout telefony* a telefon
-   znovu spárujte v autě.
-
-### Rychlý start, nebo čekat na auto
-
-V režimu Android Auto si na stránce nastavení (*Připojení telefonu*) vyberete, kdy se telefon připojí:
-
-| | Čekat na auto (výchozí) | Rychlý start |
-|---|---|---|
-| Telefon se připojí | až si auto řekne o Android Auto | hned, jak má adaptér napájení |
-| Auto uvidí adaptér asi za | 30 s | 10 s |
-| Pro koho | pro všechna auta | pro auta, která jsou rychle připravená a USB vypínají se zapalováním |
-
-**Proč je výchozí čekání.** Některá auta nechávají USB pod napětím i po vypnutí nebo jsou připravená později než telefon.
-Telefon se pak připojí, auto neodpoví, po 10 s se telefon odpojí a program Android Auto v adaptéru spadne. *Čekat na auto*
-tomu zabrání, ale každý start trvá asi o 20 s déle.
-
-**Známá slabina *Rychlého startu*.** Když telefon nepřijde, program výrobce po 25 s ukáže adaptér autu sám. Telefon, který
-přijde zrovna v tu chvíli, může o spojení přijít a na obrazovce zůstane úvodní obrázek. Adaptér vytáhněte a znovu zapojte.
-
-CarPlay se tohle nastavení netýká.
-
-### Další návody
+   znovu spárujte v autě (Bluetooth adaptéru se objeví, až auto spustí Android Auto).
 
 Skripty pro Windows, macOS a Linux, návrat k původnímu firmwaru a řešení problémů:
 [Installing LeanLink](docs/FLASHING.md) (anglicky).
